@@ -1,8 +1,20 @@
+# 忽略编译文件夹
 build/
-__pycache__/
+cmake-build-debug/
+
+# 忽略 C++ 编译产物
 *.o
 *.so
-*.bin
+*.a
+*.dylib
+*.dll
+
+# 忽略 llama.cpp 的可执行文件
+llama-cli
+llama-server
+main
+server
+
+# 忽略巨大的模型文件
 *.gguf
-.vscode/
-.DS_Store
+models/
