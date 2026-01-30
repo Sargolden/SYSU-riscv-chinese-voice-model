@@ -1,7 +1,9 @@
 # 忽略编译文件夹
 build/
 cmake-build-debug/
-
+ASR/
+LLAMA/
+TTS/
 # 忽略 C++ 编译产物
 *.o
 *.so
