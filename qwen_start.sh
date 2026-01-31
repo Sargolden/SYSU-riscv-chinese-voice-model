@@ -1,6 +1,6 @@
 
-LLAMA_BIN="/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/build/bin/llama-cli"
-MODEL_PATH="/home/sargolden/SYSU-riscv-chinese-voice-model/models/Qwen3-4B-Q8_0.gguf"
+LLAMA_BIN="./third_party/llama.cpp/build/bin/llama-cli"
+MODEL_PATH="./models/Qwen3-4B-Q8_0.gguf"
 
 
 THREADS=$(nproc)
