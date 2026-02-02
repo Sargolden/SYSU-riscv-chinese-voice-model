@@ -3,20 +3,23 @@
 
 # 孩子们，我发现你们直接clone我的仓库后在third_party里那三个对应的文件夹里编译就可以了！不用再clone它们!
 
+clone下来没有第三方库，请执行
+<pre>
+git submodule update --init --recursive
+</pre>
+
 ## 模型准备
 - ASR采用whisper.cpp
 - LLM采用llama.cpp引擎，模型选用Qwen3-4B-Q8_0.gguf
 - TTS采用sherpa-onnx引擎，模型选用vitis-melo-tts-zh_en
 
 ## 具体使用安装可以参考他们的github官方文档与ai
-### Clone仓库后，记得在项目文件夹里自己新建ASR、LLAMA、TTS文件夹
+### Clone仓库后，记得在项目文件夹里自己新建models文件夹
 ### ASR部署教程
 
 Step1.下载whisper仓库（Skip）
 
 <pre>
-mkdir ASR
-cd ASR
 git clone https://github.com/ggml-org/whisper.cpp.git
 </pre>
 
@@ -58,7 +61,10 @@ sudo apt update
 sudo apt install aria2 -y
 </pre>
 下载模型
+
+回到主文件夹
 <pre>
+mkdir models
 cd models
 aria2c -x 16 -s 16 -c -o Qwen3-4B-Q8_0.gguf \
 https://hf-mirror.com/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf

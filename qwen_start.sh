@@ -18,6 +18,7 @@ $LLAMA_BIN \
     -m "$MODEL_PATH" \
     --color on\
     -cnv \
+    --simple-io \ # 解决中文输入问题
     -t $THREADS \
     -c 4096 \
     --temp 0.6 \
