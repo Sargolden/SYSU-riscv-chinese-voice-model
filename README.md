@@ -1,7 +1,9 @@
-# 截止至week2（26.2.1）
+# 截止至week4（26.2.9）
 以下是在x86平台Ubuntu 22.04LTS上进行的测试，我想通过在x86上先成功搭建这么一条交互链，然后我们在想办法移植在虚拟环境里试一下。
 
 # 孩子们，我发现你们直接clone我的仓库后在third_party里那三个对应的文件夹里编译就可以了！不用再clone它们!
+
+# 我们正在尝试用python库来直接调用各个模型，不过在RISC-V上的表现有待测定
 
 clone下来没有第三方库，请执行
 <pre>
@@ -117,4 +119,15 @@ python3 src/app/tts.py
 
 ---
 ## 把它们串在一起！
-正在进展中.......
+
+这里需要多下载一个模型
+<pre>
+wget https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium-q5_0.bin
+</pre>
+
+运行launch.py即可
+<pre>
+python3 launch.py
+</pre>
+
+所需的python库自行查阅
