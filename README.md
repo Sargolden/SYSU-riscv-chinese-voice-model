@@ -120,7 +120,7 @@ python3 src/app/tts.py
 ---
 ## 把它们串在一起！
 
-这里需要多下载一个模型
+这里需要多下载一个模型(下到model文件夹里)
 <pre>
 wget https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium-q5_0.bin
 </pre>
