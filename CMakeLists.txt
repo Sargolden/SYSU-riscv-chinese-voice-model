@@ -8,16 +8,22 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # 引入第三方库
-# --- 1. 编译 Llama.cpp ---
+# 编译 Llama.cpp 
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 add_subdirectory(third_party/llama.cpp)
 
-# --- 2. 编译 Whisper.cpp  ---
+# 编译 Whisper.cpp 
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory(third_party/whisper.cpp)
+
+# 编译 Sherpa-onnx 
+set(SHERPA_ONNX_ENABLE_PYTHON OFF CACHE BOOL "" FORCE)
+set(SHERPA_ONNX_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+set(SHERPA_ONNX_ENABLE_C_API ON CACHE BOOL "" FORCE)
+add_subdirectory(third_party/sherpa-onnx)
 
 # 查找系统库 (SDL2)
 find_package(SDL2 REQUIRED)
@@ -28,6 +34,7 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/third_party/llama.cpp/include
     ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/include
     ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/ggml/include
+    ${CMAKE_SOURCE_DIR}/third_party/sherpa-onnx
     )
 
 # --- 【关键步骤 1】先生成可执行文件！ ---
@@ -37,6 +44,7 @@ add_executable(voice_bot
     src/AudioDevice.cpp
     src/ASR.cpp
     src/LLM.cpp
+    src/TTS.cpp
 )
 
 # --- 【关键步骤 2】然后再链接库 ---
@@ -46,7 +54,7 @@ target_link_libraries(voice_bot
     SDL2::SDL2
     whisper
     llama
-    # llama # 如果你后面加了llama.cpp
+    sherpa-onnx-c-api
 )
 
 # Linux 只有时需要的额外链接

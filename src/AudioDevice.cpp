@@ -45,7 +45,7 @@ bool AudioDevice::init() {
     // --- 2. 配置播放 ---
     SDL_AudioSpec want_play, have_play;
     SDL_zero(want_play);
-    want_play.freq = SAMPLE_RATE;
+    want_play.freq = 44100;
     want_play.format = AUDIO_F32;
     want_play.channels = 1;
     want_play.samples = SAMPLES;

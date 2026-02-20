@@ -2,77 +2,75 @@
 #include <thread>
 #include <chrono>
 #include "AudioDevice.hpp"
-#include "ASR.hpp"
-#include "LLM.hpp" 
+#include "ASR.hpp"     
+#include "LLM.hpp"     
+#include "TTS.hpp"     
 
-// 扩展状态机，加入生成状态
 enum class TestState {
     IDLE,
     RECORDING,
     RECOGNIZING,
-    GENERATING, // <--- 新增：大模型正在思考和输出的状态
+    GENERATING,
     PLAYBACK
 };
 
 int main(int argc, char* argv[]) {
-    std::cout << "--- Voice Bot (ASR + LLM Pipeline Test) ---" << std::endl;
+    std::cout << "--- Voice Bot (Full Pipeline) ---" << std::endl;
     
-    // 1. 初始化硬件 (麦克风和按键)
+    // 1. 初始化音频硬件
     AudioDevice audio_dev;
     if (!audio_dev.init()) return -1;
 
-    // 2. 初始化 ASR (加载 Whisper 模型)
-    std::cout << "Loading Whisper model..." << std::endl;
+    // 2. 加载 ASR
+    std::cout << "Loading Whisper (ASR)..." << std::endl;
     ASRContext asr;
-    // 使用 ../models/ 是因为你在 build 目录下运行程序
-    if (!asr.load_model("../models/ggml-medium-q5_0.bin")) {
-        std::cerr << "Failed to load ASR model!" << std::endl;
-        return -1;
-    }
-    std::cout << "ASR Model loaded." << std::endl;
+    if (!asr.load_model("../models/ggml-medium-q5_0.bin")) return -1;
 
-    // 3. 初始化 LLM (加载大语言模型)
-    std::cout << "Loading LLM model..." << std::endl;
+    // 3. 加载 LLM
+    std::cout << "Loading Qwen (LLM)..." << std::endl;
     LLMContext llm;
-    // 请确保下面这个 gguf 文件名和你下载的 Qwen 模型名字完全一致！
-    if (!llm.load_model("../models/Qwen3-4B-Q8_0.gguf")) {
-        std::cerr << "Failed to load LLM model!" << std::endl;
+    if (!llm.load_model("../models/Qwen3-8B-Q5_K_M.gguf")) return -1;
+
+    // 4. 加载 TTS
+    std::cout << "Loading Sherpa-onnx (TTS)..." << std::endl;
+    TTSContext tts;
+    if (!tts.load_model("../models/vits-melo-tts-zh_en")) {
+        std::cerr << "Failed to load TTS model. Check path!" << std::endl;
         return -1;
     }
-    std::cout << "LLM Model loaded. System Fully Ready!" << std::endl;
 
-    std::cout << "------------------------------------------" << std::endl;
-    std::cout << "Hold [SPACE] to speak. Release to send." << std::endl;
-    std::cout << "Press [ESC] to quit." << std::endl;
-    std::cout << "------------------------------------------" << std::endl;
+    std::cout << "\n==========================================" << std::endl;
+    std::cout << "  System Fully Ready!" << std::endl;
+    std::cout << "  Hold [SPACE] to speak. Release to send." << std::endl;
+    std::cout << "  Press [ESC] to quit." << std::endl;
+    std::cout << "==========================================\n" << std::endl;
 
     bool running = true;
     TestState state = TestState::IDLE;
     std::vector<float> audio_buffer;
-    std::string user_text = ""; // 用于保存 ASR 识别的结果
+    std::string user_text = "";
 
     while (running) {
         int input = audio_dev.process_input();
-        if (input == 2) running = false; // 捕捉 ESC 键退出
+        if (input == 2) running = false;
 
         switch (state) {
             case TestState::IDLE:
                 if (input == 1) {
                     audio_dev.start_recording();
                     state = TestState::RECORDING;
-                    std::cout << "\n[Recording]..." << std::flush;
+                    std::cout << "\n[Listening]..." << std::flush;
                 }
                 break;
 
             case TestState::RECORDING:
-                if (input == 3) { // 松开空格
+                if (input == 3) {
                     std::cout << " Done." << std::endl;
                     audio_buffer = audio_dev.stop_recording();
-                    
                     if (audio_buffer.empty()) {
                         state = TestState::IDLE;
                     } else {
-                        state = TestState::RECOGNIZING; // 音频有效，进入识别态
+                        state = TestState::RECOGNIZING;
                     }
                 }
                 break;
@@ -80,18 +78,13 @@ int main(int argc, char* argv[]) {
             case TestState::RECOGNIZING:
                 {
                     std::cout << "[Recognizing]..." << std::flush;
-                    
-                    // 调用 Whisper 进行语音转文字
                     user_text = asr.transcribe(audio_buffer);
-                    
-                    // 覆盖掉 [Recognizing] 提示，打印用户真实说的话
-                    std::cout << "\r[User]: " << user_text << "               " << std::endl;
+                    std::cout << "\r[You]: " << user_text << "               " << std::endl;
 
-                    // 判断是否听到了有效的声音 (避免只录了噪音)
                     if (user_text.empty() || user_text.length() < 3) {
                         state = TestState::IDLE;
                     } else {
-                        state = TestState::GENERATING; // 听清楚了，交给大模型
+                        state = TestState::GENERATING;
                     }
                 }
                 break;
@@ -100,14 +93,66 @@ int main(int argc, char* argv[]) {
                 {
                     std::cout << "[AI]: " << std::flush;
                     
-                    // 调用大模型进行推理，并使用 Lambda 表达式作为回调接收流式 Token
-                    llm.generate_response(user_text, [](std::string token) {
-                        // 每当 LLM 吐出一个词，就立刻打印到屏幕上
-                        std::cout << token << std::flush;
+                    std::string sentence_buffer = "";
+                    
+                    // 【新增】：状态机标志位，默认不在思考状态
+                    bool is_thinking = false; 
+
+                    llm.generate_response(user_text, [&](std::string token) {
+                        // --- 1. 状态转移逻辑 (State Transition) ---
+                        // 检测是否进入思考状态
+                        if (token.find("<think>") != std::string::npos) {
+                            is_thinking = true;
+                            // 使用 ANSI 转义码，把终端字体变成暗灰色，极其炫酷
+                            std::cout << "\033[90m\n[Thinking process...]\n" << std::flush; 
+                            return; // 抛弃这个标签 Token，不往下走
+                        }
+                        // 检测是否退出思考状态
+                        if (token.find("</think>") != std::string::npos) {
+                            is_thinking = false;
+                            // 恢复终端默认颜色，并给出说话提示
+                            std::cout << "\033[0m\n[Speaking...]\n" << std::flush; 
+                            return; // 抛弃这个标签 Token
+                        }
+
+                        // --- 2. 数据路由逻辑 (Data Routing) ---
+                        if (is_thinking) {
+                            // 正在思考：数据只流向终端显示，绝不流入 TTS 缓冲区
+                            std::cout << token << std::flush;
+                        } else {
+                            // 正常说话：数据流向终端，同时流向 TTS 缓冲区
+                            std::cout << token << std::flush;
+                            sentence_buffer += token;
+
+                            // 【原有的句级截断和 TTS 触发逻辑】
+                            if (sentence_buffer.find("。") != std::string::npos ||
+                                sentence_buffer.find("！") != std::string::npos ||
+                                sentence_buffer.find("？") != std::string::npos ||
+                                sentence_buffer.find("，") != std::string::npos ||
+                                sentence_buffer.find("\n") != std::string::npos ||
+                                sentence_buffer.find(".") != std::string::npos ||
+                                sentence_buffer.find("!") != std::string::npos ||
+                                sentence_buffer.find("?") != std::string::npos) {
+                                
+                                std::vector<float> tts_audio = tts.synthesize(sentence_buffer);
+                                if (!tts_audio.empty()) {
+                                    audio_dev.play_audio(tts_audio);
+                                }
+                                sentence_buffer.clear();
+                            }
+                        }
                     });
                     
-                    std::cout << std::endl;  // 这句话回答完了，换行
-                    state = TestState::IDLE; // 重新回到闲置状态，等待你的下一句语音
+                    // 扫尾工作
+                    if (!sentence_buffer.empty()) {
+                        std::vector<float> tts_audio = tts.synthesize(sentence_buffer);
+                        if (!tts_audio.empty()) {
+                            audio_dev.play_audio(tts_audio);
+                        }
+                    }
+
+                    std::cout << "\033[0m" << std::endl; // 确保最终恢复终端颜色
+                    state = TestState::IDLE; 
                 }
                 break;
             
@@ -116,7 +161,6 @@ int main(int argc, char* argv[]) {
                 break;
         }
 
-        // 睡眠 10 毫秒，避免 CPU 核心被 100% 占满
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 

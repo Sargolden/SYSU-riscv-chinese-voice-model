@@ -65,7 +65,7 @@ std::string LLMContext::token_to_str(llama_token token) {
 void LLMContext::generate_response(const std::string& prompt, std::function<void(std::string)> on_token) {
     if (!ctx || !model) return;
 
-    std::string formatted_prompt = "<|im_start|>system\n你是一个有用的中文语音助手。请简短地回答。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
+    std::string formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的助手。请简短地回答用户的问题，输出的数字全部采用中文数字或英文读法，不使用阿拉伯数字。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
     std::vector<llama_token> tokens = tokenize(formatted_prompt, true, true);
 
     llama_batch batch = llama_batch_init(512, 0, 1);
