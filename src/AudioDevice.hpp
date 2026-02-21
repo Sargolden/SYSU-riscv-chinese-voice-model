@@ -4,9 +4,9 @@
 #include <vector>
 #include <iostream>
 #include <mutex>
-#include <termios.h> // <--- 新增：Linux 终端控制库
-#include <unistd.h>  // <--- 新增：POSIX 标准库
-#include <fcntl.h>   // <--- 新增：文件控制
+#include <termios.h> 
+#include <unistd.h>  
+#include <fcntl.h>   
 
 class AudioDevice {
 public:

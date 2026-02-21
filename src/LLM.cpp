@@ -42,7 +42,7 @@ bool LLMContext::load_model(const std::string& model_path) {
 
 std::vector<llama_token> LLMContext::tokenize(const std::string& text, bool add_special, bool parse_special) {
     std::vector<llama_token> res(text.size() + (add_special ? 1 : 0));
-    // <--- 更新：必须先获取 vocab
+    // 必须先获取 vocab
     const llama_vocab * vocab = llama_model_get_vocab(model);
     int n_tokens = llama_tokenize(vocab, text.c_str(), text.length(), res.data(), res.size(), add_special, parse_special);
     if (n_tokens < 0) {
@@ -65,7 +65,7 @@ std::string LLMContext::token_to_str(llama_token token) {
 void LLMContext::generate_response(const std::string& prompt, std::function<void(std::string)> on_token) {
     if (!ctx || !model) return;
 
-    std::string formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的助手。请简短地回答用户的问题，输出的数字全部采用中文数字或英文读法，不使用阿拉伯数字。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
+    std::string formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的生活朋友。请简短但温柔随和而耐心地回答用户的问题，语言口语化，输出的数字全部采用中文数字或英文读法，不使用阿拉伯数字。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
     std::vector<llama_token> tokens = tokenize(formatted_prompt, true, true);
 
     llama_batch batch = llama_batch_init(512, 0, 1);

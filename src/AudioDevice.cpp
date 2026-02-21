@@ -9,24 +9,23 @@ AudioDevice::AudioDevice() {
 }
 
 AudioDevice::~AudioDevice() {
-    // 析构时一定要恢复键盘，否则你的终端会看不到光标
-    restore_keyboard();
+    // 析构函数
+    restore_keyboard(); // 恢复键盘，还原程序启动前的键盘配置
 
+    // 关闭已启用的音频设备
     if (recording_device_id > 0) SDL_CloseAudioDevice(recording_device_id);
     if (playback_device_id > 0) SDL_CloseAudioDevice(playback_device_id);
-    SDL_Quit();
+    SDL_Quit(); // 退出SDL
 }
 
-// ... init(), start_recording(), stop_recording() 等函数保持不变 ...
-// ... 请保留之前的 SDL 音频初始化代码 ...
-
+// 初始化SDL设置与音频设备
 bool AudioDevice::init() {
     if (SDL_Init(SDL_INIT_AUDIO) < 0) {
         std::cerr << "SDL Init Failed: " << SDL_GetError() << std::endl;
-        return false;
+        return false; // 如果初始化错误，进行报错
     }
 
-    // --- 1. 配置录音 ---
+    // 配置录音
     SDL_AudioSpec want_rec, have_rec;
     SDL_zero(want_rec);
     want_rec.freq = SAMPLE_RATE;
@@ -36,37 +35,37 @@ bool AudioDevice::init() {
     want_rec.callback = AudioRecordingCallback; // 录音需要回调
     want_rec.userdata = this;
 
+    // 打开录音设备
     recording_device_id = SDL_OpenAudioDevice(NULL, 1, &want_rec, &have_rec, 0);
     if (recording_device_id == 0) {
         std::cerr << "Failed to open recording device: " << SDL_GetError() << std::endl;
         return false;
     }
 
-    // --- 2. 配置播放 ---
+    // 配置播放
     SDL_AudioSpec want_play, have_play;
     SDL_zero(want_play);
     want_play.freq = 44100;
     want_play.format = AUDIO_F32;
     want_play.channels = 1;
     want_play.samples = SAMPLES;
-    want_play.callback = NULL; // <--- 关键！播放使用 QueueAudio 必须设为 NULL
+    want_play.callback = NULL; 
     want_play.userdata = NULL;
 
+    // 打开播放设备
     playback_device_id = SDL_OpenAudioDevice(NULL, 0, &want_play, &have_play, 0);
     if (playback_device_id == 0) {
         std::cerr << "Failed to open playback device: " << SDL_GetError() << std::endl;
-        // 播放设备打开失败可以选择不退出，或者返回 false
         return false; 
     }
 
-    // 3. 初始化键盘
+    // 初始化键盘
     init_keyboard();
     
     return true;
 }
 
-// --- 新增的核心键盘逻辑 ---
-
+// 键盘配置
 void AudioDevice::init_keyboard() {
     tcgetattr(STDIN_FILENO, &old_t); // 保存当前终端设置
     struct termios new_t = old_t;
@@ -86,6 +85,7 @@ void AudioDevice::restore_keyboard() {
     tcsetattr(STDIN_FILENO, TCSANOW, &old_t);
 }
 
+// 读取键盘输入的相关特殊处理
 int AudioDevice::process_input() {
     char ch = 0;
     // 尝试读取一个字符
@@ -105,7 +105,7 @@ int AudioDevice::process_input() {
     }
 
     // 即使没读到字符，也要判断“松开”逻辑
-    
+    // 平滑化体验
     if (current_time - last_key_time < 600 && last_key_time != 0) {
         return 1; // 认为还在按住
     }
@@ -119,7 +119,6 @@ int AudioDevice::process_input() {
     return 0;
 }
 
-// ... AudioRecordingCallback 和 play_audio 保持不变 ...
 void AudioDevice::AudioRecordingCallback(void* userdata, Uint8* stream, int len) {
     AudioDevice* device = (AudioDevice*)userdata;
     float* float_stream = (float*)stream;
@@ -135,13 +134,11 @@ void AudioDevice::play_audio(const std::vector<float>& pcm_data) {
     SDL_PauseAudioDevice(playback_device_id, 0);
 }
 
-// ... start_recording, stop_recording 保持不变 ...
 void AudioDevice::start_recording() {
     std::lock_guard<std::mutex> lock(buffer_mutex);
     recording_buffer.clear();
     is_recording = true;
     SDL_PauseAudioDevice(recording_device_id, 0); 
-    // std::cout << "--- Recording ---" << std::endl; // 可以把这行注释掉，避免刷屏
 }
 
 std::vector<float> AudioDevice::stop_recording() {
