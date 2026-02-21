@@ -1,9 +1,9 @@
-# 截止至week4（26.2.9）
+# 截止至week5（26.2.21）
 以下是在x86平台Ubuntu 22.04LTS上进行的测试，我想通过在x86上先成功搭建这么一条交互链，然后我们在想办法移植在虚拟环境里试一下。
 
 # 孩子们，我发现你们直接clone我的仓库后在third_party里那三个对应的文件夹里编译就可以了！不用再clone它们!
 
-# 我们正在尝试用python库来直接调用各个模型，不过在RISC-V上的表现有待测定
+# 2.21内容已更新至文末
 
 clone下来没有第三方库，请执行
 <pre>
@@ -131,3 +131,39 @@ python3 launch.py
 </pre>
 
 所需的python库自行查阅
+
+## 2.21 Update
+
+我们已经实现了Pipeline原型的设计，src中包括了源码
+
+模型列表：
+- ASR: whisper.cpp + ggml-medium-q5_0
+- LLM: llama.cpp + Qwen3-8B-Q5_K_M
+- TTS: Sherpa-onnx + vits-melo-tts_zh_en
+
+ASR和TTS安装和之前的教程中所说的一样（记得自己开个models文件夹）
+<pre>
+mkdir models
+</pre>
+
+下载Qwen3-8B-Q5_K_M模型（需要安装好aria2c工具）
+<pre>
+cd models
+aria2c -x 16 -s 16 -k 1M --continue --console-log-level=warn \
+https://hf-mirror.com/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_K_M.gguf
+</pre>
+下载完成后请自行更改模型文件名字为Qwen3-8B-Q5_K_M.gguf
+
+程序使用方法：
+<pre>
+mkdir build
+cd build
+cmake ..
+make -j4
+./voice_bot
+</pre>
+编译过程可能需要一定时间
+
+运行./voice_bot后理论上就可以进入程序了！
+
+团队成员可以尝试自己理解一下代码，以便进行之后的优化与改进。
