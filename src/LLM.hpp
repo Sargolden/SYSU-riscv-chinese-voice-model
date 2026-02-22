@@ -22,6 +22,11 @@ private:
     llama_context* ctx = nullptr;
     llama_sampler* sampler = nullptr;
 
+    // 用于记录上下文的变量
+    int n_past = 0;
+    // 设置最大上下文
+    int max_context = 4096;
+
     // 辅助函数：将字符串转为 token
     std::vector<llama_token> tokenize(const std::string& text, bool add_special, bool parse_special);
     // 辅助函数：将 token 转为字符串

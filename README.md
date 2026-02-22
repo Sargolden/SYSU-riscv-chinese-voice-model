@@ -1,9 +1,10 @@
-# 截止至week5（26.2.21）
+# 截止至week5（26.2.22）
+
 以下是在x86平台Ubuntu 22.04LTS上进行的测试，我想通过在x86上先成功搭建这么一条交互链，然后我们在想办法移植在虚拟环境里试一下。
 
 # 孩子们，我发现你们直接clone我的仓库后在third_party里那三个对应的文件夹里编译就可以了！不用再clone它们!
 
-# 2.21内容已更新至文末
+# 2.21/2.22内容已更新至文末
 
 clone下来没有第三方库，请执行
 <pre>
@@ -137,22 +138,35 @@ python3 launch.py
 我们已经实现了Pipeline原型的设计，src中包括了源码
 
 模型列表：
-- ASR: whisper.cpp + ggml-medium-q5_0
+- ASR: whisper.cpp + ggml-large-v3-q5_0
 - LLM: llama.cpp + Qwen3-8B-Q5_K_M
-- TTS: Sherpa-onnx + vits-melo-tts_zh_en
+- TTS: Sherpa-onnx + kokoro-multi-lang-v1_1
 
-ASR和TTS安装和之前的教程中所说的一样（记得自己开个models文件夹）
+记得自己开个models文件夹
 <pre>
 mkdir models
 </pre>
 
-下载Qwen3-8B-Q5_K_M模型（需要安装好aria2c工具）
+下载Qwen3-8B-Q5_K_M模型(LLM)（需要安装好aria2c工具）
 <pre>
 cd models
 aria2c -x 16 -s 16 -k 1M --continue --console-log-level=warn \
 https://hf-mirror.com/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_K_M.gguf
 </pre>
 下载完成后请自行更改模型文件名字为Qwen3-8B-Q5_K_M.gguf
+
+下载ggml-large-v3-q5_0(ASR)
+<pre>
+cd models
+aria2c -c -x 4 -s 4 -o ggml-large-v3-q5_0.bin 'https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-q5_0.bin?download=true'
+</pre>
+
+下载kokoro-multi-lang-v1_1(TTS)
+<pre>
+cd models
+aria2c -c -x 4 -s 4 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2'
+tar xvf kokoro-multi-lang-v1_1.tar.bz2
+</pre>
 
 程序使用方法：
 <pre>

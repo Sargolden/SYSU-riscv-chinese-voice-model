@@ -2,6 +2,7 @@
 #include <chrono>
 
 const int SAMPLE_RATE = 16000;
+const int PLAY_RATE = 24000;
 const int SAMPLES = 1024;
 
 AudioDevice::AudioDevice() {
@@ -45,8 +46,8 @@ bool AudioDevice::init() {
     // 配置播放
     SDL_AudioSpec want_play, have_play;
     SDL_zero(want_play);
-    want_play.freq = 44100;
-    want_play.format = AUDIO_F32;
+    want_play.freq = PLAY_RATE;
+    want_play.format = AUDIO_F32;                    
     want_play.channels = 1;
     want_play.samples = SAMPLES;
     want_play.callback = NULL; 

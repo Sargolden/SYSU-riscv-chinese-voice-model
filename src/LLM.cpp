@@ -23,7 +23,7 @@ bool LLMContext::load_model(const std::string& model_path) {
     }
 
     llama_context_params ctx_params = llama_context_default_params();
-    ctx_params.n_ctx = 4096; 
+    ctx_params.n_ctx = max_context; 
     ctx_params.n_threads = 4; 
 
     // <--- 更新为新版 API
@@ -65,15 +65,41 @@ std::string LLMContext::token_to_str(llama_token token) {
 void LLMContext::generate_response(const std::string& prompt, std::function<void(std::string)> on_token) {
     if (!ctx || !model) return;
 
-    std::string formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的生活朋友。请简短但温柔随和而耐心地回答用户的问题，语言口语化，输出的数字全部采用中文数字或英文读法，不使用阿拉伯数字。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
-    std::vector<llama_token> tokens = tokenize(formatted_prompt, true, true);
+    std::string formatted_prompt;
+    bool add_special = false;
+
+    // --- 1. 记忆路由逻辑 (Memory Routing) ---
+    if (n_past == 0) {
+        // 第一轮对话：冷启动，需要加载 System Prompt
+        formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的生活朋友。请简短但温柔随和而耐心地回答用户的问题，语言口语化，输出的数字全部采用中文数字或英文读法，不使用阿拉伯数字，不使用表情符号如emoji等。请务必极度精简你的思考过程。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
+        add_special = true; 
+    } else {
+        // 后续对话：热运行中，只需追加新的 User Prompt
+        formatted_prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
+        add_special = false;
+    }
+
+    std::vector<llama_token> tokens = tokenize(formatted_prompt, add_special, true);
+
+    // 溢出保护 (Overflow Protection) ---
+    // 如果累积的记忆（KV Cache）快要超过我们在 init 时设置的 4096 长度上限
+    if (n_past + tokens.size() + 200 > max_context) {
+        std::cout << "\n\033[33m[System: Memory Full. Resetting KV Cache...]\033[0m\n" << std::endl;
+        // 只有在内存快爆了的时候，才迫不得已清空缓存
+        llama_memory_seq_rm(llama_get_memory(ctx), -1, -1, -1);
+        n_past = 0;                // 指针归零
+        // 作为全新的第一轮重新开始
+        generate_response(prompt, on_token);
+        return;
+    }
 
     llama_batch batch = llama_batch_init(512, 0, 1);
     
-    // <--- 更新：手动实现 batch_add 的逻辑
+    // 填入 Batch (带地址偏移) 
     for (size_t i = 0; i < tokens.size(); i++) {
         batch.token[batch.n_tokens] = tokens[i];
-        batch.pos[batch.n_tokens] = i;
+        // 【核心魔法】：新词的绝对物理地址 = 历史词数 (n_past) + 相对偏移量 (i)
+        batch.pos[batch.n_tokens] = n_past + i; 
         batch.n_seq_id[batch.n_tokens] = 1;
         batch.seq_id[batch.n_tokens][0] = 0;
         batch.logits[batch.n_tokens] = false;
@@ -81,34 +107,39 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     }
     batch.logits[batch.n_tokens - 1] = true; 
 
-    // <--- 更新：使用新的清空缓存 API，-1 表示清空所有序列
-    llama_memory_seq_rm(llama_get_memory(ctx), -1, -1, -1);
+    // 【重要提示】：把原先写在这里的 llama_memory_seq_rm 删掉了！千万别再清空了！
 
-    int n_cur = batch.n_tokens;
-    int max_predict = 4096; 
-    const llama_vocab * vocab = llama_model_get_vocab(model); // 提前获取词表
+    const llama_vocab * vocab = llama_model_get_vocab(model);
 
-    while (n_cur <= batch.n_tokens + max_predict) {
+    while (true) {
+        // 解码当前的 batch
         if (llama_decode(ctx, batch) != 0) break;
+        
+        // 【更新写指针】：解码完成后，KV Cache 被填充了 batch.n_tokens 个数据，指针向后移动
+        n_past += batch.n_tokens; 
 
         llama_token new_token_id = llama_sampler_sample(sampler, ctx, batch.n_tokens - 1);
 
-        // <--- 更新：使用新的 EOS 判定 API
-        if (llama_vocab_is_eog(vocab, new_token_id)) break;
+        // 遇到结束符，跳出。结束符不进入 KV cache。
+        if (llama_vocab_is_eog(vocab, new_token_id)) {
+            break; 
+        }
 
         std::string piece = token_to_str(new_token_id);
         on_token(piece);
 
-        // <--- 更新：手动清空并添加新 token 到 batch
+        // 准备预测下一个词
         batch.n_tokens = 0; 
         batch.token[batch.n_tokens] = new_token_id;
-        batch.pos[batch.n_tokens] = n_cur;
+        // 新生成的词的位置，就是现在的 n_past 写指针位置
+        batch.pos[batch.n_tokens] = n_past; 
         batch.n_seq_id[batch.n_tokens] = 1;
         batch.seq_id[batch.n_tokens][0] = 0;
         batch.logits[batch.n_tokens] = true;
         batch.n_tokens++;
         
-        n_cur += 1;
+        // 双重保险，防止模型抽风无限生成超过上限
+        if (n_past > max_context - 10) break; 
     }
 
     llama_batch_free(batch);

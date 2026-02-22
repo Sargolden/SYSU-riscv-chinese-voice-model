@@ -24,7 +24,7 @@ int main(int argc, char* argv[]) {
     // 2. 加载 ASR
     std::cout << "Loading Whisper (ASR)..." << std::endl;
     ASRContext asr;
-    if (!asr.load_model("../models/ggml-medium-q5_0.bin")) return -1;
+    if (!asr.load_model("../models/ggml-large-v3-q5_0.bin")) return -1;
 
     // 3. 加载 LLM
     std::cout << "Loading Qwen (LLM)..." << std::endl;
@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
     // 4. 加载 TTS
     std::cout << "Loading Sherpa-onnx (TTS)..." << std::endl;
     TTSContext tts;
-    if (!tts.load_model("../models/vits-melo-tts-zh_en")) {
+    if (!tts.load_model("../models/kokoro-multi-lang-v1_1")) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
         return -1;
     }
@@ -124,19 +124,29 @@ int main(int argc, char* argv[]) {
                             std::cout << token << std::flush;
                             sentence_buffer += token;
 
-                            // 【原有的句级截断和 TTS 触发逻辑】
                             if (sentence_buffer.find("。") != std::string::npos ||
                                 sentence_buffer.find("！") != std::string::npos ||
                                 sentence_buffer.find("？") != std::string::npos ||
-                                sentence_buffer.find("，") != std::string::npos ||
                                 sentence_buffer.find("\n") != std::string::npos ||
                                 sentence_buffer.find(".") != std::string::npos ||
                                 sentence_buffer.find("!") != std::string::npos ||
                                 sentence_buffer.find("?") != std::string::npos) {
-                                
-                                std::vector<float> tts_audio = tts.synthesize(sentence_buffer);
-                                if (!tts_audio.empty()) {
-                                    audio_dev.play_audio(tts_audio);
+
+                                bool has_valid_char = false;
+                                for (char c : sentence_buffer) {
+                                    // 只要有一个不是空格、不是换行、不是回车的字符，就认为是有效句子
+                                    if (c != ' ' && c != '\n' && c != '\r' && c != '\t') {
+                                        has_valid_char = true;
+                                        break;
+                                    }
+                                }
+
+
+                                if (has_valid_char){
+                                    std::vector<float> tts_audio = tts.synthesize(sentence_buffer);
+                                    if (!tts_audio.empty()) {
+                                        audio_dev.play_audio(tts_audio);
+                                    }
                                 }
                                 sentence_buffer.clear();
                             }
