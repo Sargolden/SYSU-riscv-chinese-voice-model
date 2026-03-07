@@ -1,0 +1,8 @@
+models/
+build/
+temp/
+tts_output/
+
+.gitignore
+.gitmodules
+
