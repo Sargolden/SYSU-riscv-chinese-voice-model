@@ -13,7 +13,9 @@ ASRContext::~ASRContext() {
 bool ASRContext::load_model(const std::string& model_path) {
     // 1. 初始化 Whisper 上下文
     // 这里的 whisper_init_from_file 会自动处理 mmap，加载速度很快
-    ctx = whisper_init_from_file(model_path.c_str());
+
+    whisper_context_params cparams = whisper_context_default_params();
+    ctx = whisper_init_from_file_with_params(model_path.c_str(), cparams);
     
     if (ctx == nullptr) {
         std::cerr << "Failed to load whisper model from " << model_path << std::endl;

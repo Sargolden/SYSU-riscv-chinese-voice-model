@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/src/include",
+                "${workspaceFolder}/third_party/vad",
+                "${workspaceFolder}/third_party/llama.cpp/include",
+                "${workspaceFolder}/third_party/whisper.cpp/include",
+                "${workspaceFolder}/third_party/whisper.cpp/ggml/include",
+                "${workspaceFolder}/third_party/sherpa-onnx",
+                "${workspaceFolder}/third_party/miniaudio"
+            ],
+            "compilerPath": "/usr/bin/g++",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}

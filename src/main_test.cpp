@@ -1,7 +1,7 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
-#include "AudioDevice.hpp"
+#include "AudioDevice_v1.0.hpp"
 #include "ASR.hpp"     
 #include "LLM.hpp"     
 #include "TTS.hpp"     
@@ -24,7 +24,7 @@ int main(int argc, char* argv[]) {
     // 2. 加载 ASR
     std::cout << "Loading Whisper (ASR)..." << std::endl;
     ASRContext asr;
-    if (!asr.load_model("../models/ggml-large-v3-q5_0.bin")) return -1;
+    if (!asr.load_model("../models/ggml-small-q5_1.bin")) return -1;
 
     // 3. 加载 LLM
     std::cout << "Loading Qwen (LLM)..." << std::endl;
@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
     if (!llm.load_model("../models/Qwen3-8B-Q5_K_M.gguf")) return -1;
 
     // 4. 加载 TTS
-    std::cout << "Loading Sherpa-onnx (TTS)..." << std::endl;
+    std::cout << "Loading Piper (TTS)..." << std::endl;
     TTSContext tts;
     if (!tts.load_model("../models/kokoro-multi-lang-v1_1")) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
