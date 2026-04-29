@@ -11,8 +11,8 @@
 - 各模块介绍
     - VAD采用Google WebRtcVAD，源码存放在third_party/vad文件夹中
     - AudioDevice模块采用Miniaudio
-    - ASR采用Whisper.cpp框架，模型暂定ggml-small-q5_1
-    - LLM采用Llama.cpp框架，模型暂定Qwen3-8B-Q5_K_M
+    - ASR采用Whisper.cpp框架，模型暂定ggml-tiny
+    - LLM采用Llama.cpp框架，模型暂定Qwen3.5-0.8B-Q5_K_M
     - TTS采用sherpa-onnx框架，模型暂定vits-melo-tts-zh_en
     - 正式模型待选定，预计于五月初选定
 - 模块详解项目文件夹下的Core_docs.md，该文档由GLM5.1整理
@@ -23,25 +23,26 @@
 在项目文件夹下自行创建models文件夹
 安装aria2c工具
 
-#### 下载ggml-large-v3-q5_0(ASR)
+#### 下载ggml-tiny(ASR)
 <pre>
 cd models
-aria2c -c -x 4 -s 4 -o ggml-large-v3-q5_0.bin 'https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-q5_0.bin?download=true'
+aria2c -c -x 4 -s 4 -o ggml-tiny.bin 'https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin?download=true'
 </pre>
 
-#### 下载Qwen3-8B-Q5_K_M模型(LLM)（需要安装好aria2c工具）
+#### 下载Qwen3.5-0.8B-Q5_K_M模型(LLM)（需要安装好aria2c工具）
 <pre>
 cd models
 aria2c -x 16 -s 16 -k 1M --continue --console-log-level=warn \
-https://hf-mirror.com/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q5_K_M.gguf
+https://hf-mirror.com/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q5_K_M.gguf
 </pre>
-下载完成后请自行更改模型文件名字为Qwen3-8B-Q5_K_M.gguf
+下载完成后请自行更改模型文件名字为Qwen3.5-0.8B-Q5_K_M.gguf
 
-#### 下载kokoro-multi-lang-v1_1(TTS)
+#### 下载vits-melo-tts-zh_en(TTS)
 <pre>
 cd models
 wget https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2
 tar xvf vits-melo-tts-zh_en.tar.bz2
+rm vits-melo-tts-zh_en.tar.bz2
 </pre>
 
 ### 编译程序

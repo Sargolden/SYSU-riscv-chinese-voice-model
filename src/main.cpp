@@ -102,15 +102,15 @@ int main(int argc, char* argv[]) {
     // 3. 加载 ASR
     std::cout << "Loading Whisper (ASR)..." << std::endl;
     ASRContext asr;
-    if (!asr.load_model("../models/ggml-small-q5_1.bin")) return -1;
+    if (!asr.load_model("../models/ggml-tiny.bin")) return -1;
 
     // 4. 加载 LLM
     std::cout << "Loading Qwen (LLM)..." << std::endl;
     LLMContext llm;
-    if (!llm.load_model("../models/Qwen3-8B-Q5_K_M.gguf")) return -1;
+    if (!llm.load_model("../models/Qwen3.5-0.8B-Q5_K_M.gguf")) return -1;
 
     // 5. 加载 TTS
-    std::cout << "Loading Piper (TTS)..." << std::endl;
+    std::cout << "Loading Shepra (TTS)..." << std::endl;
     TTSContext tts;
     if (!tts.load_model("../models/vits-melo-tts-zh_en")) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
