@@ -1,5 +1,6 @@
 # 忽略文件夹
 build/
+build_riscv/
 cmake-build-debug/
 tts_output/
 temp/
