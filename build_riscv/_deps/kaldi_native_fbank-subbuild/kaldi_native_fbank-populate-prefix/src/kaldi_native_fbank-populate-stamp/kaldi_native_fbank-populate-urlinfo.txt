@@ -1,0 +1,3 @@
+repository='external project URL'
+module='https://github.com/csukuangfj/kaldi-native-fbank/archive/refs/tags/v1.22.3.tar.gz;https://hf-mirror.com/csukuangfj/sherpa-ncnn-cmake-deps/resolve/main/kaldi-native-fbank-1.22.3.tar.gz'
+tag='SHA256=9176cc66fc7ce1edf85cf355b06e320c57db6297df74277f575183468893cf61'

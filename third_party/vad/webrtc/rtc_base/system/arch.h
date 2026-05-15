@@ -23,6 +23,18 @@
 #define WEBRTC_ARCH_X86_64
 #define WEBRTC_ARCH_64_BITS
 #define WEBRTC_ARCH_LITTLE_ENDIAN
+#elif defined(__riscv)
+#define WEBRTC_ARCH_RISCV
+#if __riscv_xlen == 64
+typedef int64_t  WebRtc_Word64;
+typedef uint64_t WebRtc_UWord64;
+#else
+typedef int32_t  WebRtc_Word64;
+typedef uint32_t WebRtc_UWord64;
+#endif
+#define WEBRTC_ARCH_LITTLE_ENDIAN
+#define WEBRTC_ARCH_32_OR_64_BITS (__riscv_xlen == 64 ? 64 : 32)
+
 #elif defined(__aarch64__)
 #define WEBRTC_ARCH_ARM_FAMILY
 #define WEBRTC_ARCH_64_BITS

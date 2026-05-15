@@ -1,0 +1,14 @@
+# Target labels
+ kaldifst-populate
+# Source files and their labels
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/CMakeFiles/kaldifst-populate
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/CMakeFiles/kaldifst-populate.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/CMakeFiles/kaldifst-populate-complete.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-build.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-configure.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-download.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-install.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-mkdir.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-patch.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-test.rule
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldifst-subbuild/kaldifst-populate-prefix/src/kaldifst-populate-stamp/kaldifst-populate-update.rule

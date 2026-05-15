@@ -1,0 +1,3 @@
+repository='external project URL'
+module='/home/sargolden/Downloads/kissfft-febd4caeed32e33ad8b2e0bb5ea77542c40f18ec.zip'
+tag='SHA256=497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd'

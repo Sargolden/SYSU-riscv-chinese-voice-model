@@ -1,0 +1,2 @@
+/opt/spacemit/bin/riscv64-unknown-linux-gnu-ar qc ../../../../lib/libucd.a CMakeFiles/ucd.dir/src/case.c.o CMakeFiles/ucd.dir/src/categories.c.o CMakeFiles/ucd.dir/src/ctype.c.o CMakeFiles/ucd.dir/src/proplist.c.o CMakeFiles/ucd.dir/src/scripts.c.o CMakeFiles/ucd.dir/src/tostring.c.o
+/opt/spacemit/bin/riscv64-unknown-linux-gnu-ranlib ../../../../lib/libucd.a

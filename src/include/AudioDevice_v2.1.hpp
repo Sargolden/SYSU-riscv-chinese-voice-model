@@ -15,12 +15,13 @@
 
 class AudioFormat{
     public:
-        static constexpr int sample_rate = 16000;
+        static constexpr int sample_rate = 44100;
         static constexpr int play_rate = 44100;
         static constexpr int channels = 1;
         static constexpr int play_channels = 2;
         static constexpr int buffer_frames = 32768;
         static constexpr ma_format format = ma_format_f32;
+        static constexpr int asr_rate = 16000;
 };
 
 class AudioDevice{

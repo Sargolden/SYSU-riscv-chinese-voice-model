@@ -2,6 +2,7 @@
 #include <thread>
 #include <chrono>
 #include <cstring>
+#include <atomic>
 #include "AudioDevice_v2.1.hpp"
 #include "VAD.hpp"
 #include "ASR.hpp"
@@ -26,39 +27,6 @@ enum class RunMode {
     MANUAL,
     VAD
 };
-
-/**
- * @brief 从环形缓冲区中提取数据并逐帧送入 VAD 检测
- *
- * @param audio_dev  音频设备
- * @param vad        VAD 检测器
- * @param out_buffer 输出缓冲区，累积所有采集到的音频数据
- * @return VADDetector::SpeechState 当前 VAD 状态
- */
-static VADDetector::SpeechState pollVAD(
-    AudioDevice& audio_dev,
-    VADDetector& vad,
-    std::vector<float>& out_buffer)
-{
-    // 从环形缓冲区取出当前可用数据
-    std::vector<float> chunk = audio_dev.fetchRecordedData();
-    if (chunk.empty()) {
-        return vad.getSpeechState();
-    }
-
-    // 累积到输出缓冲区
-    out_buffer.insert(out_buffer.end(), chunk.begin(), chunk.end());
-
-    // 逐帧送入 VAD
-    const int frame_samples = vad.getFrameSamples();
-    size_t offset = 0;
-    while (offset + frame_samples <= chunk.size()) {
-        vad.processFrame(chunk.data() + offset, frame_samples);
-        offset += frame_samples;
-    }
-
-    return vad.getSpeechState();
-}
 
 int main(int argc, char* argv[]) {
     // ============ 解析命令行参数 ============
@@ -86,17 +54,34 @@ int main(int argc, char* argv[]) {
     VADDetector vad;
     if (run_mode == RunMode::VAD) {
         // 如果你的麦克风收音很小，可以把 QUALITY 改成 LOW_QUALITY
-        if (!vad.init(AudioFormat::sample_rate, VADDetector::VADMode::QUALITY)) {
+        if (!vad.init(AudioFormat::asr_rate, VADDetector::VADMode::QUALITY)) {
             std::cerr << "VAD 初始化失败，回退到手动模式" << std::endl;
             run_mode = RunMode::MANUAL;
         } else {
-            // 【关键调整1】缩短语音确认时长：默认 300ms 太难触发，改为 100ms（约3帧）
-            // 只要稍微发出点声音，立刻进入 CONFIRMED 状态开始录音
-            vad.setSpeechConfirmMs(100); 
-            
-            // 【关键调整2】延长静音超时时长：默认 800ms，说话稍微停顿就会切断，改为 1200ms
-            vad.setSilenceTimeoutMs(1200); 
+            // 【关键调整1】语音确认时长：默认 450ms（含能量预过滤后更合理）
+            // 原始设为 100ms 太容易误触发，现改为 450ms
+            vad.setSpeechConfirmMs(450);
+
+            // 【关键调整2】静音超时时长：默认 800ms，说话稍微停顿就会切断，改为 1200ms
+            vad.setSilenceTimeoutMs(1200);
+
+            // 【关键调整3】启用能量预过滤，防止噪声误触发
+            // 默认已启用，此处显式设置参数以便调优
+            vad.setEnergyFilterEnabled(true);
+            vad.setEnergyThreshold(0.012f);      // 绝对最低 RMS ≈ -38 dBFS
+            vad.setEnergySNRThreshold(2.5f);     // 噪声底 × 2.5 作为有效阈值
         }
+    }
+
+    // P0-1 修复：打断检测使用独立 VAD 实例
+    // 与主流程 vad 互不干扰，各自维护独立的状态机
+    VADDetector barge_in_vad;
+    if (run_mode == RunMode::VAD) {
+        barge_in_vad.init(AudioFormat::asr_rate, VADDetector::VADMode::AGGRESSIVE);
+        barge_in_vad.setSpeechConfirmMs(300);       // 打断确认 300ms
+        barge_in_vad.setEnergyFilterEnabled(true);
+        barge_in_vad.setEnergyThreshold(0.015f);    // 打断阈值略高，避免噪声误触发
+        barge_in_vad.setEnergySNRThreshold(3.0f);   // 打断 SNR 更严格
     }
 
     // 3. 加载 ASR
@@ -107,12 +92,12 @@ int main(int argc, char* argv[]) {
     // 4. 加载 LLM
     std::cout << "Loading Qwen (LLM)..." << std::endl;
     LLMContext llm;
-    if (!llm.load_model("../models/Qwen3.5-0.8B-Q5_K_M.gguf")) return -1;
+    if (!llm.load_model("../models/Qwen3VL-2B-Instruct-Q4_K_M.gguf")) return -1;
 
-    // 5. 加载 TTS
-    std::cout << "Loading Shepra (TTS)..." << std::endl;
-    TTSContext tts;
-    if (!tts.load_model("../models/vits-melo-tts-zh_en")) {
+    // 5. 加载 TTS（使用流水线模式，LLM 生成时 TTS 并行合成）
+    std::cout << "Loading Sherpa (TTS)..." << std::endl;
+    TTSPipeline tts_pipeline;
+    if (!tts_pipeline.init("../models/vits-melo-tts-zh_en")) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
         return -1;
     }
@@ -139,6 +124,17 @@ int main(int argc, char* argv[]) {
 
     // VAD 模式专用状态
     bool vad_confirmed = false;  // 是否已确认语音开始
+
+    // P1-3 修复：主流程残留样本缓冲区（跨轮次保留，凑齐 VAD 帧长）
+    std::vector<float> vad_residual;
+
+    // VAD 修改：打断检测专用变量
+    std::vector<float> barge_in_residual;           // 打断检测残留缓冲区
+    std::atomic<bool> barge_in_triggered{false};    // 打断触发标志（原子变量，LLM回调线程安全）
+
+    // P0-2 修复：LLM 回调中仅设置标志位，不直接操作 AudioDevice/VAD
+    // 所有 AudioDevice 和 VAD 操作都在主循环中执行，保证线程安全
+    std::atomic<bool> barge_in_detected_in_callback{false};
 
     while (running) {
         // 键盘输入始终检测（ESC 退出在两种模式下都需要）
@@ -171,13 +167,17 @@ int main(int argc, char* argv[]) {
                         vad.reset();
                         vad_confirmed = false;
                         audio_buffer.clear();
+                        vad_residual.clear();          // P1-3：清理残留缓冲区
+                        barge_in_residual.clear();      // VAD 修改：清理打断残留
+                        barge_in_triggered = false;     // VAD 修改：重置打断标志
+                        barge_in_detected_in_callback = false;  // P0-2：重置回调打断标志
                     }
 
-                    // 从环形缓冲区取数据并送入 VAD
-                    VADDetector::SpeechState vs = pollVAD(audio_dev, vad, audio_buffer);
+                    // P1-3 修复：传入 residual_buffer
+                    VADPollResult vr = pollVAD(audio_dev, vad, audio_buffer, vad_residual);
 
                     // 检测到确认语音 → 进入 RECORDING
-                    if (vs == VADDetector::SpeechState::CONFIRMED && !vad_confirmed) {
+                    if (vr.speech_confirmed && !vad_confirmed) {
                         vad_confirmed = true;
                         state = TestState::RECORDING;
                         std::cout << "\n[VAD] Speech detected, recording..." << std::flush;
@@ -205,7 +205,7 @@ int main(int argc, char* argv[]) {
 
                         // 裁剪首尾静音
                         audio_buffer = VADDetector::trimSilence(
-                            audio_buffer, AudioFormat::sample_rate);
+                            audio_buffer, AudioFormat::asr_rate);
 
                         if (audio_buffer.empty()) {
                             state = TestState::IDLE;
@@ -215,13 +215,15 @@ int main(int argc, char* argv[]) {
                     }
                 } else {
                     // ---- VAD 模式：持续采集 + 检测端点 ----
-                    VADDetector::SpeechState vs = pollVAD(audio_dev, vad, audio_buffer);
+                    // P1-3 修复：传入 residual_buffer
+                    VADPollResult vr = pollVAD(audio_dev, vad, audio_buffer, vad_residual);
 
                     // VAD 检测到端点（静音超时）→ 结束录音
-                    if (vs == VADDetector::SpeechState::ENDPOINT) {
+                    if (vr.endpoint_detected) {
                         std::cout << " [VAD] Endpoint detected." << std::endl;
 
                         // 取出环形缓冲区中剩余数据
+
                         std::vector<float> remaining = audio_dev.fetchRecordedData();
                         audio_buffer.insert(audio_buffer.end(),
                                             remaining.begin(), remaining.end());
@@ -230,7 +232,7 @@ int main(int argc, char* argv[]) {
 
                         // 裁剪首尾静音
                         audio_buffer = VADDetector::trimSilence(
-                            audio_buffer, AudioFormat::sample_rate);
+                            audio_buffer, AudioFormat::asr_rate);
 
                         if (audio_buffer.empty()) {
                             state = TestState::IDLE;
@@ -248,7 +250,7 @@ int main(int argc, char* argv[]) {
                         audio_dev.stopRecording();
 
                         audio_buffer = VADDetector::trimSilence(
-                            audio_buffer, AudioFormat::sample_rate);
+                            audio_buffer, AudioFormat::asr_rate);
 
                         if (audio_buffer.empty()) {
                             state = TestState::IDLE;
@@ -287,8 +289,28 @@ int main(int argc, char* argv[]) {
                     bool is_thinking = false;
 
                     audio_dev.startPlaying();
+                    tts_pipeline.start(audio_dev);
 
+                    // VAD 修改：VAD 模式下，进入 GENERATING 时启动录音设备用于打断检测
+                    if (run_mode == RunMode::VAD) {
+                        if (!audio_dev.isRecording()) {
+                            audio_dev.startRecording();
+                        }
+                        // P0-1 修复：重置打断检测专用 VAD 实例（而非主流程 vad）
+                        barge_in_vad.reset();
+                        barge_in_residual.clear();
+                        barge_in_triggered = false;
+                        barge_in_detected_in_callback = false;
+                    }
+
+                    // P0-2 修复：LLM 回调中仅设置标志位，不直接操作 AudioDevice/VAD
+                    // 所有 AudioDevice 和 VAD 操作都在主循环中执行，保证线程安全
                     llm.generate_response(user_text, [&](std::string token) {
+                        // P0-2 修复：回调中仅设置标志位，由主循环执行打断
+                        if (run_mode == RunMode::VAD && !barge_in_triggered) {
+                            barge_in_detected_in_callback = true;
+                        }
+
                         if (token.find("<think") != std::string::npos) {
                             is_thinking = true;
                             std::cout << "\033[90m\n[Thinking process...]\n" << std::flush;
@@ -323,42 +345,101 @@ int main(int argc, char* argv[]) {
                                 }
 
                                 if (has_valid_char) {
-                                    std::vector<float> tts_audio = tts.synthesize(sentence_buffer);
-                                    if (!tts_audio.empty()) {
-                                        audio_dev.queueAudio(tts_audio);
-                                    }
+                                    tts_pipeline.pushSentence(sentence_buffer);
                                 }
                                 sentence_buffer.clear();
                             }
                         }
                     });
 
-                    // 扫尾工作
-                    if (!sentence_buffer.empty()) {
-                        std::vector<float> tts_audio = tts.synthesize(sentence_buffer);
-                        if (!tts_audio.empty()) {
-                            audio_dev.queueAudio(tts_audio);
+                    // P0-2 修复：LLM 生成完成后，在主循环中执行打断检测
+                    // 如果回调中检测到用户说话，在此处处理打断
+                    if (barge_in_detected_in_callback && !barge_in_triggered) {
+                        // 使用独立 VAD 实例进行打断确认
+                        if (detectBargeIn(audio_dev, barge_in_vad, barge_in_residual)) {
+                            barge_in_triggered = true;
                         }
                     }
 
+                    // VAD 修改：如果被打断，跳过扫尾工作，直接停止
+                    if (barge_in_triggered) {
+                        std::cout << "\n\033[31m[VAD][BARGE-IN] User interrupted during generation.\033[0m" << std::endl;
+                        tts_pipeline.stop();
+                        audio_dev.stopRecording();
+                        audio_dev.stopPlaying();
+                        audio_buffer.clear();
+                        vad_residual.clear();
+                        barge_in_residual.clear();
+                        barge_in_vad.reset();
+                        barge_in_triggered = false;
+                        barge_in_detected_in_callback = false;
+                        state = TestState::IDLE;
+                        break;
+                    }
+
+                    // 扫尾工作：推送剩余句子，等待 TTS 线程全部合成完毕
+                    if (!sentence_buffer.empty()) {
+                        tts_pipeline.pushSentence(sentence_buffer);
+                    }
+                    tts_pipeline.finish();
+
                     std::cout << "\033[0m" << std::endl;
+
+                    // VAD 修改：GENERATING 结束后停止录音（PLAYBACK 阶段会按需重启）
+                    if (run_mode == RunMode::VAD && audio_dev.isRecording()) {
+                        audio_dev.stopRecording();
+                    }
 
                     state = TestState::PLAYBACK;
                 }
                 break;
 
+            // ============================================================
+            // PLAYBACK 状态
+            // ============================================================
             case TestState::PLAYBACK:
                 // 持续检测 TTS 缓冲区是否已经播完
                 if (audio_dev.isPlayBufferEmpty()) {
-                    // 缓冲区播空了，安全地停止播放设备，切回 IDLE
                     audio_dev.stopPlaying();
+                    if (run_mode == RunMode::VAD && audio_dev.isRecording()) {
+                        audio_dev.stopRecording();
+                    }
                     state = TestState::IDLE;
+                    break;  // ← 关键：立即跳出，防止下面的 barge-in 块重新启动录音
                 }
-        
-                // 【可选增强】：在播放期间，如果用户按了空格，允许打断 TTS
+
+                // VAD 模式下，播放期间持续检测用户语音打断
+                if (run_mode == RunMode::VAD && !barge_in_triggered) {
+                    if (!audio_dev.isRecording()) {
+                        audio_dev.startRecording();
+                        barge_in_vad.reset();
+                        barge_in_residual.clear();
+                    }
+
+                    if (detectBargeIn(audio_dev, barge_in_vad, barge_in_residual)) {
+                        barge_in_triggered = true;
+                        std::cout << "\n\033[31m[VAD][BARGE-IN] User interrupted during playback.\033[0m" << std::endl;
+                        audio_dev.stopPlaying();
+                        audio_dev.stopRecording();
+                        audio_buffer.clear();
+                        vad_residual.clear();
+                        barge_in_residual.clear();
+                        barge_in_vad.reset();
+                        barge_in_triggered = false;
+                        barge_in_detected_in_callback = false;
+                        state = TestState::IDLE;
+                        break;  // ← 打断后也立即跳出
+                    }
+                }
+
+                // 空格打断 TTS
                 if (input == 1) {
                     audio_dev.stopPlaying();
+                    if (run_mode == RunMode::VAD && audio_dev.isRecording()) {
+                        audio_dev.stopRecording();
+                    }
                     state = TestState::IDLE;
+                    break;  // ← 空格打断后也立即跳出
                 }
                 break;
             }

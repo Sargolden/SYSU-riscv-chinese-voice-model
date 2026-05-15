@@ -1,0 +1,3 @@
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-subbuild/CMakeFiles/openfst-populate.dir
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-subbuild/CMakeFiles/edit_cache.dir
+/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-subbuild/CMakeFiles/rebuild_cache.dir

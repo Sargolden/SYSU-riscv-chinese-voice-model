@@ -1,0 +1,33 @@
+CMakeFiles/webrtc-vad.dir/third_party/vad/webrtc/common_audio/signal_processing/complex_fft.c.o: \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/common_audio/signal_processing/complex_fft.c \
+ /opt/spacemit/sysroot/usr/include/stdc-predef.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/common_audio/signal_processing/complex_fft_tables.h \
+ /opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/stdint.h \
+ /opt/spacemit/sysroot/usr/include/stdint.h \
+ /opt/spacemit/sysroot/usr/include/bits/libc-header-start.h \
+ /opt/spacemit/sysroot/usr/include/features.h \
+ /opt/spacemit/sysroot/usr/include/features-time64.h \
+ /opt/spacemit/sysroot/usr/include/bits/wordsize.h \
+ /opt/spacemit/sysroot/usr/include/bits/timesize.h \
+ /opt/spacemit/sysroot/usr/include/sys/cdefs.h \
+ /opt/spacemit/sysroot/usr/include/bits/long-double.h \
+ /opt/spacemit/sysroot/usr/include/gnu/stubs.h \
+ /opt/spacemit/sysroot/usr/include/gnu/stubs-lp64d.h \
+ /opt/spacemit/sysroot/usr/include/bits/types.h \
+ /opt/spacemit/sysroot/usr/include/bits/typesizes.h \
+ /opt/spacemit/sysroot/usr/include/bits/time64.h \
+ /opt/spacemit/sysroot/usr/include/bits/wchar.h \
+ /opt/spacemit/sysroot/usr/include/bits/stdint-intn.h \
+ /opt/spacemit/sysroot/usr/include/bits/stdint-uintn.h \
+ /opt/spacemit/sysroot/usr/include/bits/stdint-least.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/common_audio/signal_processing/include/signal_processing_library.h \
+ /opt/spacemit/sysroot/usr/include/string.h \
+ /opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/stddef.h \
+ /opt/spacemit/sysroot/usr/include/bits/types/locale_t.h \
+ /opt/spacemit/sysroot/usr/include/bits/types/__locale_t.h \
+ /opt/spacemit/sysroot/usr/include/strings.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/common_audio/signal_processing/dot_product_with_scale.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/common_audio/signal_processing/include/spl_inl.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/rtc_base/compile_assert_c.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/common_audio/third_party/spl_sqrt_floor/spl_sqrt_floor.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad/webrtc/rtc_base/system/arch.h

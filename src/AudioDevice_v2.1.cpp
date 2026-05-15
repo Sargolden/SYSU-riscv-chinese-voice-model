@@ -260,21 +260,31 @@ int AudioDevice::processInput() {
 void AudioDevice::queueAudio(const std::vector<float>& pcm_data) {
     if (pcm_data.empty()) return;
     
-    const float* data_ptr = pcm_data.data();
-    ma_uint32 total_frames = pcm_data.size() / AudioFormat::play_channels;
+    // TTS 输出单声道，播放设备需要双声道 → 逐样本复制到 L/R
+    std::vector<float> stereo_data;
+    stereo_data.reserve(pcm_data.size() * AudioFormat::play_channels);
+    for (float sample : pcm_data) {
+        stereo_data.push_back(sample);  // L
+        stereo_data.push_back(sample);  // R
+    }
+    
+    const float* data_ptr = stereo_data.data();
+    ma_uint32 total_frames = stereo_data.size() / AudioFormat::play_channels;
     ma_uint32 frames_written = 0;
 
     while (frames_written < total_frames) {
         ma_uint32 frames_to_write = total_frames - frames_written;
-        ma_uint32 actual_written = writePlayData(data_ptr + frames_written * AudioFormat::play_channels, frames_to_write);
+        ma_uint32 actual_written = writePlayData(
+            data_ptr + frames_written * AudioFormat::play_channels, 
+            frames_to_write);
         
         if (actual_written == 0) {
-            // 缓冲区满了，稍微休眠等待播放设备消费
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         frames_written += actual_written;
     }
 }
+
 
 std::vector<float> AudioDevice::fetchRecordedData() {
     std::vector<float> out;
@@ -286,8 +296,25 @@ std::vector<float> AudioDevice::fetchRecordedData() {
         out.insert(out.end(), temp_buf, temp_buf + frames_read * AudioFormat::channels);
         frames_read = readCaptureData(temp_buf, CHUNK_FRAMES);
     }
+    
+    // 44100 → 16000 重采样（简单线性插值）
+    if (AudioFormat::sample_rate != AudioFormat::asr_rate && !out.empty()) {
+        double ratio = static_cast<double>(AudioFormat::asr_rate) / AudioFormat::sample_rate;
+        size_t new_len = static_cast<size_t>(out.size() * ratio);
+        std::vector<float> resampled(new_len);
+        for (size_t i = 0; i < new_len; ++i) {
+            double src_idx = i / ratio;
+            size_t idx0 = static_cast<size_t>(src_idx);
+            size_t idx1 = std::min(idx0 + 1, out.size() - 1);
+            double frac = src_idx - idx0;
+            resampled[i] = static_cast<float>(out[idx0] * (1.0 - frac) + out[idx1] * frac);
+        }
+        return resampled;
+    }
+    
     return out;
 }
+
 
 bool AudioDevice::isPlayBufferEmpty() const {
     // 如果播放环形缓冲区里没有可读的数据了，说明播完了

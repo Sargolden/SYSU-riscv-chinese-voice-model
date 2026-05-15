@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 # 1. 定义项目名称
-project(VoiceAssistant VERSION 2.1)
+project(VoiceAssistant VERSION 3.0)
 
 # 设置 C++ 标准
 set(CMAKE_CXX_STANDARD 17)
@@ -9,6 +9,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # ==========================================================================
 # 2. 架构识别 (x86 / RISC-V)
+#    注意：RISC-V 的 -march 由 toolchain 文件负责设置，
+#    CMakeLists 不做任何 march 判断，避免与工具链冲突。
 # ==========================================================================
 if(NOT DEFINED ARCH_DETECTED)
     if(DEFINED CMAKE_SYSTEM_PROCESSOR)
@@ -36,20 +38,12 @@ if(ARCH_LOWER MATCHES "^(x86_64|amd64|i686|i386|x86)$")
     if(COMPILER_SUPPORTS_FMA)
         add_compile_options(-mfma)
     endif()
+
 elseif(ARCH_LOWER MATCHES "^(riscv64|riscv32|riscv)$")
     set(TARGET_ARCH "riscv")
     message(STATUS "[架构检测] 检测到 RISC-V 架构: ${ARCH_DETECTED}")
-    include(CheckCXXCompilerFlag)
-    check_cxx_compiler_flag("-march=rv64gc" COMPILER_SUPPORTS_RV64GC)
-    check_cxx_compiler_flag("-march=rv64imafdc" COMPILER_SUPPORTS_RV64IMAFDC)
-    check_cxx_compiler_flag("-march=rv64imac" COMPILER_SUPPORTS_RV64IMAC)
-    if(COMPILER_SUPPORTS_RV64GC)
-        add_compile_options(-march=rv64gc -mabi=lp64d)
-    elseif(COMPILER_SUPPORTS_RV64IMAFDC)
-        add_compile_options(-march=rv64imafdc -mabi=lp64d)
-    elseif(COMPILER_SUPPORTS_RV64IMAC)
-        add_compile_options(-march=rv64imac -mabi=lp64)
-    endif()
+    message(STATUS "[架构检测] -march 由 toolchain 文件控制，CMakeLists 不做额外设置")
+
     set(GGML_NATIVE OFF CACHE BOOL "禁用 GGML_NATIVE 以避免 x86 检测" FORCE)
 else()
     set(TARGET_ARCH "unknown")
@@ -102,19 +96,12 @@ set(VAD_ROOT_DIR "${CMAKE_SOURCE_DIR}/third_party/vad")
 # 收集原版 C 源码 (在 webrtc/common_audio/ 下递归查找)
 file(GLOB_RECURSE VAD_SOURCES "${VAD_ROOT_DIR}/webrtc/common_audio/*.c")
 
-set(VAD_STUB_SOURCES "${VAD_ROOT_DIR}/vad_stubs.c")
+set(VAD_STUB_SOURCES "${VAD_ROOT_DIR}/webrtc/common_audio/vad/vad_stubs.c")
 
 if(VAD_SOURCES)
-    # 编译为静态库
-    add_library(webrtc-vad STATIC ${VAD_SOURCES})
-    
-    # 关键：头文件搜索路径设为 third_party/vad/
-    # 这样源码里的 #include "webrtc/common_audio/..." 才能正确拼接找到
+    add_library(webrtc-vad STATIC ${VAD_SOURCES} ${VAD_STUB_SOURCES})
     target_include_directories(webrtc-vad PUBLIC ${VAD_ROOT_DIR})
-    
-    # 强制按 C 语言编译链接
     set_target_properties(webrtc-vad PROPERTIES LINKER_LANGUAGE C)
-    
     message(STATUS "[VAD] 成功找到 WebRTC VAD C 源文件，将编译为静态库")
 else()
     message(WARNING "[VAD] 未在 ${VAD_ROOT_DIR}/webrtc/common_audio/ 下找到 .c 源文件，VAD 功能将被禁用！")

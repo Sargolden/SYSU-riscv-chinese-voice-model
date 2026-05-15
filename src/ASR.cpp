@@ -31,7 +31,7 @@ bool ASRContext::load_model(const std::string& model_path) {
     wparams.print_realtime = false; 
     
     // 设置语言，设置成 "auto" 让它自动识别，或者强制 "zh" (中文)
-    wparams.language = "auto"; 
+    wparams.language = "zh"; 
     
     // 启用单片段模式（因为我们是一句话一句话录的）
     wparams.single_segment = true; 

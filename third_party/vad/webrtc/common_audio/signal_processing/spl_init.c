@@ -17,6 +17,9 @@
 #include "webrtc/common_audio/signal_processing/include/signal_processing_library.h"
 #include "webrtc/system_wrappers/include/cpu_features_wrapper.h"
 
+
+
+
 /* Declare function pointers. */
 MaxAbsValueW16 WebRtcSpl_MaxAbsValueW16;
 MaxAbsValueW32 WebRtcSpl_MaxAbsValueW32;
@@ -127,6 +130,14 @@ static void once(void (*func)(void)) {
  * system should pick it up.
  */
 #endif  /* WEBRTC_POSIX */
+
+/* RISC-V / non-Apple 平台兼容 */
+#ifndef __APPLE__
+#include <pthread.h>
+static pthread_once_t spl_init_once = PTHREAD_ONCE_INIT;
+static void spl_init_once_fn(void) { InitFunctionPointers(); }
+#define once(fn) pthread_once(&spl_init_once, spl_init_once_fn)
+#endif
 
 void WebRtcSpl_Init(void) {
   once(InitFunctionPointers);

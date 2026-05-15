@@ -1,0 +1,3 @@
+repository='external project URL'
+module='https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz;https://hf-mirror.com/csukuangfj/sherpa-onnx-cmake-deps/resolve/main/simple-sentencepiece-0.7.tar.gz'
+tag='SHA256=1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af'

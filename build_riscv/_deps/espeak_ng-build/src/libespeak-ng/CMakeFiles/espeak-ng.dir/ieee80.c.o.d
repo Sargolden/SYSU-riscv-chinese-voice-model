@@ -1,0 +1,36 @@
+_deps/espeak_ng-build/src/libespeak-ng/CMakeFiles/espeak-ng.dir/ieee80.c.o: \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/espeak_ng-src/src/libespeak-ng/ieee80.c \
+ /opt/spacemit/sysroot/usr/include/stdc-predef.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/espeak_ng-src/src/include/compat/math.h \
+ /opt/spacemit/sysroot/usr/include/math.h \
+ /opt/spacemit/sysroot/usr/include/bits/libc-header-start.h \
+ /opt/spacemit/sysroot/usr/include/features.h \
+ /opt/spacemit/sysroot/usr/include/features-time64.h \
+ /opt/spacemit/sysroot/usr/include/bits/wordsize.h \
+ /opt/spacemit/sysroot/usr/include/bits/timesize.h \
+ /opt/spacemit/sysroot/usr/include/sys/cdefs.h \
+ /opt/spacemit/sysroot/usr/include/bits/long-double.h \
+ /opt/spacemit/sysroot/usr/include/gnu/stubs.h \
+ /opt/spacemit/sysroot/usr/include/gnu/stubs-lp64d.h \
+ /opt/spacemit/sysroot/usr/include/bits/types.h \
+ /opt/spacemit/sysroot/usr/include/bits/typesizes.h \
+ /opt/spacemit/sysroot/usr/include/bits/time64.h \
+ /opt/spacemit/sysroot/usr/include/bits/math-vector.h \
+ /opt/spacemit/sysroot/usr/include/bits/libm-simd-decl-stubs.h \
+ /opt/spacemit/sysroot/usr/include/bits/floatn.h \
+ /opt/spacemit/sysroot/usr/include/bits/floatn-common.h \
+ /opt/spacemit/sysroot/usr/include/bits/flt-eval-method.h \
+ /opt/spacemit/sysroot/usr/include/bits/fp-logb.h \
+ /opt/spacemit/sysroot/usr/include/bits/fp-fast.h \
+ /opt/spacemit/sysroot/usr/include/bits/mathcalls-helper-functions.h \
+ /opt/spacemit/sysroot/usr/include/bits/mathcalls.h \
+ /opt/spacemit/sysroot/usr/include/bits/mathcalls-narrow.h \
+ /opt/spacemit/sysroot/usr/include/bits/iscanonical.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/espeak_ng-src/src/include/compat/stdint.h \
+ /opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/stdint.h \
+ /opt/spacemit/sysroot/usr/include/stdint.h \
+ /opt/spacemit/sysroot/usr/include/bits/wchar.h \
+ /opt/spacemit/sysroot/usr/include/bits/stdint-intn.h \
+ /opt/spacemit/sysroot/usr/include/bits/stdint-uintn.h \
+ /opt/spacemit/sysroot/usr/include/bits/stdint-least.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/espeak_ng-src/src/libespeak-ng/ieee80.h

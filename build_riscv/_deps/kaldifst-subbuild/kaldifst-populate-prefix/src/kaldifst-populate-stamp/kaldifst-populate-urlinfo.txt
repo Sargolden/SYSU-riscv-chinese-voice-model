@@ -1,0 +1,3 @@
+repository='external project URL'
+module='https://github.com/k2-fsa/kaldifst/archive/refs/tags/v1.7.17.tar.gz;https://hf-mirror.com/csukuangfj/sherpa-onnx-cmake-deps/resolve/main/kaldifst-1.7.17.tar.gz'
+tag='SHA256=c4b701a23a400bda8032586b02c7e0d5e813a765832df60c23e6df9e62b010f4'

@@ -1,0 +1,2 @@
+/opt/spacemit/bin/riscv64-unknown-linux-gnu-ar qc ../../../../lib/libsherpa-onnx-cxx-api.a CMakeFiles/sherpa-onnx-cxx-api.dir/cxx-api.cc.o
+/opt/spacemit/bin/riscv64-unknown-linux-gnu-ranlib ../../../../lib/libsherpa-onnx-cxx-api.a
