@@ -1,6 +1,0 @@
-include README.md
-include LICENSE
-include CMakeLists.txt
-recursive-include ssentencepiece *.*
-recursive-include cmake *.*
-global-exclude */__pycache__/*

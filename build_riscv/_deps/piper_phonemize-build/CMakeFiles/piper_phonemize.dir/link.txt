@@ -1,2 +1,0 @@
-"/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc-ar" cr ../../lib/libpiper_phonemize.a CMakeFiles/piper_phonemize.dir/src/phonemize.cpp.o CMakeFiles/piper_phonemize.dir/src/phoneme_ids.cpp.o CMakeFiles/piper_phonemize.dir/src/shared.cpp.o
-"/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc-ranlib" ../../lib/libpiper_phonemize.a

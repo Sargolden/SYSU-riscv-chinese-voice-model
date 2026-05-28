@@ -1,3 +1,0 @@
-repository='external project URL'
-module='https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz;https://hf-mirror.com/csukuangfj/sherpa-onnx-cmake-deps/resolve/main/json-3.12.0.tar.gz'
-tag='SHA256=4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187'

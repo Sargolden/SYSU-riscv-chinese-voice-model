@@ -1,3 +1,0 @@
-repository='external project URL'
-module='/home/sargolden/Downloads/kaldi-decoder-0.2.10.tar.gz'
-tag='SHA256=a3d602edc1f422acfe663153faf3f0a716305ec1f95b8fcf9d28d301d6827309'
