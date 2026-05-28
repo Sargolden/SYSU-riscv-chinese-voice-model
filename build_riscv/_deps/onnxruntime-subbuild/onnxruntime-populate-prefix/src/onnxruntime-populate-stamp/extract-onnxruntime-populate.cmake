@@ -1,6 +1,6 @@
 # Make file names absolute:
 #
-get_filename_component(filename "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip" ABSOLUTE)
+get_filename_component(filename "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz" ABSOLUTE)
 get_filename_component(directory "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src" ABSOLUTE)
 
 message(STATUS "extracting...

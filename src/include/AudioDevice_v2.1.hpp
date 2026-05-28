@@ -16,7 +16,7 @@
 class AudioFormat{
     public:
         static constexpr int sample_rate = 44100;
-        static constexpr int play_rate = 44100;
+        static constexpr int play_rate = 24000;
         static constexpr int channels = 1;
         static constexpr int play_channels = 2;
         static constexpr int buffer_frames = 32768;

@@ -257,25 +257,27 @@ third_party/sherpa-onnx/sherpa-onnx/csrc/CMakeFiles/sherpa-onnx-core.dir/offline
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src/include/onnxruntime_cxx_inline.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/functional \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h \
- /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/offline-funasr-nano-model-config.h \
- /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/parse-options.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/sstream \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/istream \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/ios \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/streambuf_iterator.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/streambuf \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/ios_base.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/locale_classes.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/locale_classes.tcc \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/system_error \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/riscv64-unknown-linux-gnu/bits/error_constants.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/streambuf \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/streambuf.tcc \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/offline-funasr-nano-model-config.h \
+ /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/parse-options.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/sstream \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/istream \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/ios \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_ios.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/locale_facets.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/cwctype \
  /opt/spacemit/sysroot/usr/include/wctype.h \
  /opt/spacemit/sysroot/usr/include/bits/wctype-wchar.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/riscv64-unknown-linux-gnu/bits/ctype_base.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/streambuf_iterator.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/riscv64-unknown-linux-gnu/bits/ctype_inline.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/locale_facets.tcc \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/basic_ios.tcc \
@@ -352,8 +354,6 @@ third_party/sherpa-onnx/sherpa-onnx/csrc/CMakeFiles/sherpa-onnx-core.dir/offline
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_stack.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/weight.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/util.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/list \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/list.tcc \

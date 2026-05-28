@@ -10,10 +10,8 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/3.22.1/CMakeSystem.cmake"
   "CMakeLists.txt"
   "kaldi_decoder-populate-prefix/tmp/kaldi_decoder-populate-cfgcmd.txt.in"
-  "/usr/share/cmake-3.22/Modules/CMakeDetermineSystem.cmake"
   "/usr/share/cmake-3.22/Modules/CMakeGenericSystem.cmake"
   "/usr/share/cmake-3.22/Modules/CMakeInitializeConfigs.cmake"
-  "/usr/share/cmake-3.22/Modules/CMakeSystem.cmake.in"
   "/usr/share/cmake-3.22/Modules/CMakeSystemSpecificInformation.cmake"
   "/usr/share/cmake-3.22/Modules/CMakeSystemSpecificInitialize.cmake"
   "/usr/share/cmake-3.22/Modules/ExternalProject-verify.cmake.in"
@@ -31,7 +29,6 @@ set(CMAKE_MAKEFILE_OUTPUTS
 
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
-  "CMakeFiles/3.22.1/CMakeSystem.cmake"
   "kaldi_decoder-populate-prefix/src/kaldi_decoder-populate-stamp/kaldi_decoder-populate-urlinfo.txt"
   "kaldi_decoder-populate-prefix/src/kaldi_decoder-populate-stamp/verify-kaldi_decoder-populate.cmake"
   "kaldi_decoder-populate-prefix/tmp/kaldi_decoder-populate-cfgcmd.txt"

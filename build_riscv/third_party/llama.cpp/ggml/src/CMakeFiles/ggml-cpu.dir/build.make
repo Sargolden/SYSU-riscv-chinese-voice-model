@@ -73,211 +73,211 @@ third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o: th
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c > CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c > CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.c -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/repack.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/hbm.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/quants.c
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/quants.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/quants.c
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/quants.c > CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/quants.c > CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/quants.c -o CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/quants.c -o CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/traits.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/amx.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/amx/mmq.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/binary-ops.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/unary-ops.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/vec.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ops.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/llamafile/sgemm.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c > CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c > CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/quants.c -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.s
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/flags.make
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o: ../third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o -MF CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o.d -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp > CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.i
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/arch/riscv/repack.cpp -o CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.s
 
 # Object files for target ggml-cpu
 ggml__cpu_OBJECTS = \
@@ -300,29 +300,38 @@ ggml__cpu_OBJECTS = \
 # External object files for target ggml-cpu
 ggml__cpu_EXTERNAL_OBJECTS =
 
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/build.make
-third_party/llama.cpp/ggml/src/libggml-cpu.a: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Linking CXX static library libggml-cpu.a"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && $(CMAKE_COMMAND) -P CMakeFiles/ggml-cpu.dir/cmake_clean_target.cmake
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/quants.c.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/riscv/repack.cpp.o
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/build.make
+bin/libggml-cpu.so.0.9.7: bin/libggml-base.so.0.9.7
+bin/libggml-cpu.so.0.9.7: /opt/spacemit/sysroot/lib/libgomp.so
+bin/libggml-cpu.so.0.9.7: /opt/spacemit/sysroot/usr/lib/libpthread.a
+bin/libggml-cpu.so.0.9.7: third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/link.txt
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Linking CXX shared library ../../../../bin/libggml-cpu.so"
 	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/ggml-cpu.dir/link.txt --verbose=$(VERBOSE)
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/llama.cpp/ggml/src && $(CMAKE_COMMAND) -E cmake_symlink_library ../../../../bin/libggml-cpu.so.0.9.7 ../../../../bin/libggml-cpu.so.0 ../../../../bin/libggml-cpu.so
+
+bin/libggml-cpu.so.0: bin/libggml-cpu.so.0.9.7
+	@$(CMAKE_COMMAND) -E touch_nocreate bin/libggml-cpu.so.0
+
+bin/libggml-cpu.so: bin/libggml-cpu.so.0.9.7
+	@$(CMAKE_COMMAND) -E touch_nocreate bin/libggml-cpu.so
 
 # Rule to build all files generated by this target.
-third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/build: third_party/llama.cpp/ggml/src/libggml-cpu.a
+third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/build: bin/libggml-cpu.so
 .PHONY : third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/build
 
 third_party/llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/clean:

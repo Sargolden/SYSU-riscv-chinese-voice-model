@@ -97,7 +97,7 @@ int main(int argc, char* argv[]) {
     // 5. 加载 TTS（使用流水线模式，LLM 生成时 TTS 并行合成）
     std::cout << "Loading Sherpa (TTS)..." << std::endl;
     TTSPipeline tts_pipeline;
-    if (!tts_pipeline.init("../models/vits-melo-tts-zh_en")) {
+    if (!tts_pipeline.init("../models/kokoro-int8-multi-lang-v1_1")) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
         return -1;
     }

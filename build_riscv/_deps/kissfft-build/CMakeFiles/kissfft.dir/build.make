@@ -73,71 +73,71 @@ _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.o: _deps/kissfft-build/CMa
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.o: _deps/kissfft-src/kiss_fft.c
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.o -MF CMakeFiles/kissfft.dir/kiss_fft.c.o.d -o CMakeFiles/kissfft.dir/kiss_fft.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fft.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.o -MF CMakeFiles/kissfft.dir/kiss_fft.c.o.d -o CMakeFiles/kissfft.dir/kiss_fft.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fft.c
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/kissfft.dir/kiss_fft.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fft.c > CMakeFiles/kissfft.dir/kiss_fft.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fft.c > CMakeFiles/kissfft.dir/kiss_fft.c.i
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fft.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/kissfft.dir/kiss_fft.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fft.c -o CMakeFiles/kissfft.dir/kiss_fft.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fft.c -o CMakeFiles/kissfft.dir/kiss_fft.c.s
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/flags.make
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.o: _deps/kissfft-src/kfc.c
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.o -MF CMakeFiles/kissfft.dir/kfc.c.o.d -o CMakeFiles/kissfft.dir/kfc.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kfc.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.o -MF CMakeFiles/kissfft.dir/kfc.c.o.d -o CMakeFiles/kissfft.dir/kfc.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kfc.c
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/kissfft.dir/kfc.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kfc.c > CMakeFiles/kissfft.dir/kfc.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kfc.c > CMakeFiles/kissfft.dir/kfc.c.i
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kfc.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/kissfft.dir/kfc.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kfc.c -o CMakeFiles/kissfft.dir/kfc.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kfc.c -o CMakeFiles/kissfft.dir/kfc.c.s
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/flags.make
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.o: _deps/kissfft-src/kiss_fftnd.c
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.o -MF CMakeFiles/kissfft.dir/kiss_fftnd.c.o.d -o CMakeFiles/kissfft.dir/kiss_fftnd.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftnd.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.o -MF CMakeFiles/kissfft.dir/kiss_fftnd.c.o.d -o CMakeFiles/kissfft.dir/kiss_fftnd.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftnd.c
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/kissfft.dir/kiss_fftnd.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftnd.c > CMakeFiles/kissfft.dir/kiss_fftnd.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftnd.c > CMakeFiles/kissfft.dir/kiss_fftnd.c.i
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftnd.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/kissfft.dir/kiss_fftnd.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftnd.c -o CMakeFiles/kissfft.dir/kiss_fftnd.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftnd.c -o CMakeFiles/kissfft.dir/kiss_fftnd.c.s
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/flags.make
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.o: _deps/kissfft-src/kiss_fftndr.c
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.o -MF CMakeFiles/kissfft.dir/kiss_fftndr.c.o.d -o CMakeFiles/kissfft.dir/kiss_fftndr.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftndr.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.o -MF CMakeFiles/kissfft.dir/kiss_fftndr.c.o.d -o CMakeFiles/kissfft.dir/kiss_fftndr.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftndr.c
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/kissfft.dir/kiss_fftndr.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftndr.c > CMakeFiles/kissfft.dir/kiss_fftndr.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftndr.c > CMakeFiles/kissfft.dir/kiss_fftndr.c.i
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftndr.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/kissfft.dir/kiss_fftndr.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftndr.c -o CMakeFiles/kissfft.dir/kiss_fftndr.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftndr.c -o CMakeFiles/kissfft.dir/kiss_fftndr.c.s
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/flags.make
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.o: _deps/kissfft-src/kiss_fftr.c
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.o: _deps/kissfft-build/CMakeFiles/kissfft.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.o -MF CMakeFiles/kissfft.dir/kiss_fftr.c.o.d -o CMakeFiles/kissfft.dir/kiss_fftr.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftr.c
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.o -MF CMakeFiles/kissfft.dir/kiss_fftr.c.o.d -o CMakeFiles/kissfft.dir/kiss_fftr.c.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftr.c
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/kissfft.dir/kiss_fftr.c.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftr.c > CMakeFiles/kissfft.dir/kiss_fftr.c.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftr.c > CMakeFiles/kissfft.dir/kiss_fftr.c.i
 
 _deps/kissfft-build/CMakeFiles/kissfft.dir/kiss_fftr.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/kissfft.dir/kiss_fftr.c.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftr.c -o CMakeFiles/kissfft.dir/kiss_fftr.c.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-build && /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc --sysroot=/opt/spacemit/sysroot $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kissfft-src/kiss_fftr.c -o CMakeFiles/kissfft.dir/kiss_fftr.c.s
 
 # Object files for target kissfft
 kissfft_OBJECTS = \

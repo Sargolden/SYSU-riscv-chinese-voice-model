@@ -25,27 +25,32 @@ bool TTSContext::load_model(const std::string& model_dir) {
     SherpaOnnxOfflineTtsConfig config;
     memset(&config, 0, sizeof(config));
 
-    std::string vits_model = model_dir + "/model.onnx";
-    std::string vits_lexicon = model_dir + "/lexicon.txt";
-    std::string vits_tokens = model_dir + "/tokens.txt";
-    std::string vits_dict_dir = model_dir + "/dict";
+    std::string kokoro_model = model_dir + "/model.int8.onnx";
+    std::string kokoro_voices = model_dir + "/voices.bin";
+    std::string kokoro_tokens = model_dir + "/tokens.txt";
+    std::string kokoro_lexicon = model_dir + "/lexicon-zh.txt," + model_dir + "/lexicon-gb-en.txt,"+ model_dir + "/lexicon-us-en.txt";
 
-    config.model.vits.model = vits_model.c_str();
-    config.model.vits.lexicon = vits_lexicon.c_str();
-    config.model.vits.tokens = vits_tokens.c_str();
-    config.model.vits.dict_dir = vits_dict_dir.c_str();
-
+    std::string kokoro_data_dir = model_dir + "/espeak-ng-data";
+    std::string kokoro_dict_dir = model_dir + "/dict";
+    std::string rule_fst = model_dir + "/date-zh.fst,"+ model_dir + "/number-zh.fst,"+ model_dir + "/phone-zh.fst";
+    config.model.kokoro.model = kokoro_model.c_str();
+    config.model.kokoro.voices = kokoro_voices.c_str();
+    config.model.kokoro.tokens = kokoro_tokens.c_str();
+    config.model.kokoro.lexicon = kokoro_lexicon.c_str();
+    config.model.kokoro.data_dir = kokoro_data_dir.c_str();
+    config.model.kokoro.dict_dir = kokoro_dict_dir.c_str();
+        
     // 根据硬件配置线程数
-    config.model.num_threads = 2;
+    config.model.num_threads = 4;
     config.model.debug = 0;
 
     // 生成规则
-    config.rule_fsts = "";
+    config.rule_fsts = rule_fst.c_str();
     config.max_num_sentences = 1;
 
     tts = SherpaOnnxCreateOfflineTts(&config);
     if (!tts) {
-        std::cerr << "TTS Error: Failed to create Sherpa-onnx TTS." << std::endl;
+        std::cerr << "TTS Error: Failed to create Kokoro TTS." << std::endl;
         return false;
     }
     return true;
@@ -54,27 +59,64 @@ bool TTSContext::load_model(const std::string& model_dir) {
 std::vector<float> TTSContext::synthesize(const std::string& text) {
     if (!tts || text.empty()) return {};
 
-    const SherpaOnnxGeneratedAudio* audio =
-        SherpaOnnxOfflineTtsGenerate(tts, text.c_str(), 0, 1.0f);
-
+    const SherpaOnnxGeneratedAudio* audio = SherpaOnnxOfflineTtsGenerate(tts, text.c_str(), 12, 1.0f);
+    
     if (!audio) {
         std::cerr << "TTS Error: Generation failed." << std::endl;
         return {};
     }
 
-    std::cout << "[TTS] sample_rate=" << audio->sample_rate << " | samples=" << audio->n << std::endl;
-        
-    // sherpa-onnx TTS 输出单声道，播放设备需要双声道，做 mono→stereo 转换
-    std::vector<float> result;
-    result.reserve(audio->n * 2);
-    for (int i = 0; i < audio->n; ++i) {
-        result.push_back(audio->samples[i]);  // L
-        result.push_back(audio->samples[i]);  // R
-    }
+    std::cout << "[TTS] sample_rate=" << audio->sample_rate 
+              << " | samples=" << audio->n << std::endl;
 
+    // ====== 调试：保存为立体声 WAV 文件 ======
+    {
+        FILE* f = fopen("/tmp/tts_debug_stereo.wav", "wb");
+        if (f) {
+            uint32_t num_channels = 2;
+            uint32_t data_size = audio->n * num_channels * sizeof(int16_t);
+            uint32_t file_size = 36 + data_size;
+            uint16_t one = 1, ch = num_channels;
+            uint32_t sr = audio->sample_rate;
+            uint32_t byte_rate = sr * num_channels * sizeof(int16_t);
+            uint16_t block_align = num_channels * sizeof(int16_t);
+            uint16_t bits = 16;
+            
+            fwrite("RIFF", 1, 4, f);
+            fwrite(&file_size, 4, 1, f);
+            fwrite("WAVE", 1, 4, f);
+            fwrite("fmt ", 1, 4, f);
+            uint32_t fmt_size = 16;
+            fwrite(&fmt_size, 4, 1, f);
+            fwrite(&one, 2, 1, f);
+            fwrite(&ch, 2, 1, f);
+            fwrite(&sr, 4, 1, f);
+            fwrite(&byte_rate, 4, 1, f);
+            fwrite(&block_align, 2, 1, f);
+            fwrite(&bits, 2, 1, f);
+            fwrite("data", 1, 4, f);
+            fwrite(&data_size, 4, 1, f);
+            
+            // float32 → int16，mono→stereo（每个样本复制到 L 和 R）
+            for (int i = 0; i < audio->n; i++) {
+                float s = audio->samples[i];
+                if (s > 1.0f) s = 1.0f;
+                if (s < -1.0f) s = -1.0f;
+                int16_t s16 = (int16_t)(s * 32767.0f);
+                fwrite(&s16, 2, 1, f);  // L
+                fwrite(&s16, 2, 1, f);  // R
+            }
+            fclose(f);
+            std::cout << "[TTS] 已保存立体声调试WAV: /tmp/tts_debug_stereo.wav" << std::endl;
+        }
+    }
+    // ====== 调试结束 ======
+
+    std::vector<float> result(audio->samples, audio->samples + audio->n);
     SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
     return result;
 }
+
 
 // ============================================================
 // TTSPipeline 实现

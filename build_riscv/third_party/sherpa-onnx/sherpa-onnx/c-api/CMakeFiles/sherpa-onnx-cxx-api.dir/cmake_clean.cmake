@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "../../../../lib/libsherpa-onnx-cxx-api.a"
   "../../../../lib/libsherpa-onnx-cxx-api.pdb"
+  "../../../../lib/libsherpa-onnx-cxx-api.so"
   "CMakeFiles/sherpa-onnx-cxx-api.dir/cxx-api.cc.o"
   "CMakeFiles/sherpa-onnx-cxx-api.dir/cxx-api.cc.o.d"
 )

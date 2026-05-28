@@ -73,15 +73,15 @@ third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o: third_party/wh
 third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o: ../third_party/whisper.cpp/src/whisper.cpp
 third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o -MF CMakeFiles/whisper.dir/whisper.cpp.o.d -o CMakeFiles/whisper.dir/whisper.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/src/whisper.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o -MF CMakeFiles/whisper.dir/whisper.cpp.o.d -o CMakeFiles/whisper.dir/whisper.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/src/whisper.cpp
 
 third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/whisper.dir/whisper.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/src/whisper.cpp > CMakeFiles/whisper.dir/whisper.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/src/whisper.cpp > CMakeFiles/whisper.dir/whisper.cpp.i
 
 third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/whisper.dir/whisper.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/src/whisper.cpp -o CMakeFiles/whisper.dir/whisper.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/src/whisper.cpp -o CMakeFiles/whisper.dir/whisper.cpp.s
 
 # Object files for target whisper
 whisper_OBJECTS = \
@@ -90,15 +90,24 @@ whisper_OBJECTS = \
 # External object files for target whisper
 whisper_EXTERNAL_OBJECTS =
 
-third_party/whisper.cpp/src/libwhisper.a: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o
-third_party/whisper.cpp/src/libwhisper.a: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/build.make
-third_party/whisper.cpp/src/libwhisper.a: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX static library libwhisper.a"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && $(CMAKE_COMMAND) -P CMakeFiles/whisper.dir/cmake_clean_target.cmake
+third_party/whisper.cpp/src/libwhisper.so.1.8.3: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/whisper.cpp.o
+third_party/whisper.cpp/src/libwhisper.so.1.8.3: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/build.make
+third_party/whisper.cpp/src/libwhisper.so.1.8.3: bin/libggml.so.0.9.7
+third_party/whisper.cpp/src/libwhisper.so.1.8.3: bin/libggml-cpu.so.0.9.7
+third_party/whisper.cpp/src/libwhisper.so.1.8.3: bin/libggml-base.so.0.9.7
+third_party/whisper.cpp/src/libwhisper.so.1.8.3: third_party/whisper.cpp/src/CMakeFiles/whisper.dir/link.txt
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX shared library libwhisper.so"
 	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/whisper.dir/link.txt --verbose=$(VERBOSE)
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/whisper.cpp/src && $(CMAKE_COMMAND) -E cmake_symlink_library libwhisper.so.1.8.3 libwhisper.so.1 libwhisper.so
+
+third_party/whisper.cpp/src/libwhisper.so.1: third_party/whisper.cpp/src/libwhisper.so.1.8.3
+	@$(CMAKE_COMMAND) -E touch_nocreate third_party/whisper.cpp/src/libwhisper.so.1
+
+third_party/whisper.cpp/src/libwhisper.so: third_party/whisper.cpp/src/libwhisper.so.1.8.3
+	@$(CMAKE_COMMAND) -E touch_nocreate third_party/whisper.cpp/src/libwhisper.so
 
 # Rule to build all files generated by this target.
-third_party/whisper.cpp/src/CMakeFiles/whisper.dir/build: third_party/whisper.cpp/src/libwhisper.a
+third_party/whisper.cpp/src/CMakeFiles/whisper.dir/build: third_party/whisper.cpp/src/libwhisper.so
 .PHONY : third_party/whisper.cpp/src/CMakeFiles/whisper.dir/build
 
 third_party/whisper.cpp/src/CMakeFiles/whisper.dir/clean:

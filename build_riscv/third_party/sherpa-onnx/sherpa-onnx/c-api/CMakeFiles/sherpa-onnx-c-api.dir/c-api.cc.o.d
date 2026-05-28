@@ -305,6 +305,8 @@ third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src/include/onnxruntime_cxx_inline.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/functional \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/macros.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/online-stream.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldi_decoder-src/kaldi-decoder/csrc/faster-decoder.h \
@@ -346,8 +348,6 @@ third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_stack.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/weight.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/util.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/list \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/list.tcc \

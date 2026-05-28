@@ -15,8 +15,11 @@ AudioDevice::AudioDevice(){
     capture_config.dataCallback = captureCallback;
     capture_config.pUserData = this;
 
+    static ma_device_id capture_device_id;
+    strcpy(capture_device_id.alsa, "plughw:CARD=Device_1,DEV=0");
+    capture_config.capture.pDeviceID = &capture_device_id;
+
     // 预分配录音环形缓冲区内存
-    // 字节数 = 帧数 × 通道数 × 每采样字节数
     size_t capture_buffer_bytes = AudioFormat::buffer_frames * 
                                   AudioFormat::channels * 
                                   sizeof(float);
@@ -39,7 +42,8 @@ AudioDevice::AudioDevice(){
     if (result != MA_SUCCESS) {
         throw std::runtime_error("录音设备初始化失败，错误码: " + std::to_string(result));
     }
-    std::cout << "录音设备初始化成功" << std::endl;
+    std::cout << "录音设备初始化成功，采样率: " << capture_device.sampleRate 
+              << "，声道: " << capture_device.capture.channels << std::endl;
 
     // ==================== 播放设备初始化 ====================
     play_config = ma_device_config_init(ma_device_type_playback);
@@ -48,6 +52,11 @@ AudioDevice::AudioDevice(){
     play_config.sampleRate = AudioFormat::play_rate;
     play_config.dataCallback = playCallback;
     play_config.pUserData = this;
+
+
+    static ma_device_id playback_device_id;
+    strcpy(playback_device_id.alsa, "plughw:CARD=Device,DEV=0");
+    play_config.playback.pDeviceID = &playback_device_id;
 
     // 预分配播放环形缓冲区内存
     size_t play_buffer_bytes = AudioFormat::buffer_frames * 
@@ -74,7 +83,8 @@ AudioDevice::AudioDevice(){
         ma_device_uninit(&capture_device);
         throw std::runtime_error("播放设备初始化失败，错误码: " + std::to_string(result));
     }
-    std::cout << "播放设备初始化成功" << std::endl;
+    std::cout << "播放设备初始化成功，采样率: " << play_device.sampleRate 
+              << "，声道: " << play_device.playback.channels << std::endl;
 
     init_keyboard();
     std::cout << "AudioDevice 构造完成" << std::endl;

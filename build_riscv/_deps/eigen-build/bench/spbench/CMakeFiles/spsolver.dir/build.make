@@ -73,15 +73,15 @@ _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.o: _deps/e
 _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.o: _deps/eigen-src/bench/spbench/sp_solver.cpp
 _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.o: _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.o -MF CMakeFiles/spsolver.dir/sp_solver.cpp.o.d -o CMakeFiles/spsolver.dir/sp_solver.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/sp_solver.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.o -MF CMakeFiles/spsolver.dir/sp_solver.cpp.o.d -o CMakeFiles/spsolver.dir/sp_solver.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/sp_solver.cpp
 
 _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/spsolver.dir/sp_solver.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/sp_solver.cpp > CMakeFiles/spsolver.dir/sp_solver.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/sp_solver.cpp > CMakeFiles/spsolver.dir/sp_solver.cpp.i
 
 _deps/eigen-build/bench/spbench/CMakeFiles/spsolver.dir/sp_solver.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/spsolver.dir/sp_solver.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/sp_solver.cpp -o CMakeFiles/spsolver.dir/sp_solver.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/sp_solver.cpp -o CMakeFiles/spsolver.dir/sp_solver.cpp.s
 
 # Object files for target spsolver
 spsolver_OBJECTS = \

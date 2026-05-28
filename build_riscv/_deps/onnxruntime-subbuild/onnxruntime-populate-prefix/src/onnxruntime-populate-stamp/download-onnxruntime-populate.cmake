@@ -22,16 +22,16 @@ function(check_file_hash has_hash hash_is_good)
   set("${has_hash}" TRUE PARENT_SCOPE)
 
   message(STATUS "verifying file...
-       file='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip'")
+       file='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz'")
 
-  file("SHA256" "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip" actual_value)
+  file("SHA256" "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz" actual_value)
 
-  if(NOT "${actual_value}" STREQUAL "77ecc51d8caf0953755db6edcdec2fc03bce3f6d379bedd635be50bb95f88da5")
+  if(NOT "${actual_value}" STREQUAL "8a15035aca34d5fd95f24444d4c7843265c1a81f49d84ec6fe9c6d0fdf5b55cf")
     set("${hash_is_good}" FALSE PARENT_SCOPE)
     message(STATUS "SHA256 hash of
-    /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip
+    /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz
   does not match expected value
-    expected: '77ecc51d8caf0953755db6edcdec2fc03bce3f6d379bedd635be50bb95f88da5'
+    expected: '8a15035aca34d5fd95f24444d4c7843265c1a81f49d84ec6fe9c6d0fdf5b55cf'
       actual: '${actual_value}'")
   else()
     set("${hash_is_good}" TRUE PARENT_SCOPE)
@@ -71,40 +71,40 @@ function(sleep_before_download attempt)
   execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep "${sleep_seconds}")
 endfunction()
 
-if("/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip" STREQUAL "")
+if("/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz" STREQUAL "")
   message(FATAL_ERROR "LOCAL can't be empty")
 endif()
 
-if("https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.18.0/onnxruntime-linux-riscv64-static_lib-1.18.0.zip;https://hf-mirror.com/csukuangfj/onnxruntime-libs/resolve/main/onnxruntime-linux-riscv64-static_lib-1.18.0.zip" STREQUAL "")
+if("https://archive.spacemit.com/spacemit-ai/onnxruntime/spacemit-ort.riscv64.2.0.1.tar.gz" STREQUAL "")
   message(FATAL_ERROR "REMOTE can't be empty")
 endif()
 
-if(EXISTS "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip")
+if(EXISTS "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz")
   check_file_hash(has_hash hash_is_good)
   if(has_hash)
     if(hash_is_good)
       message(STATUS "File already exists and hash match (skip download):
-  file='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip'
-  SHA256='77ecc51d8caf0953755db6edcdec2fc03bce3f6d379bedd635be50bb95f88da5'"
+  file='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz'
+  SHA256='8a15035aca34d5fd95f24444d4c7843265c1a81f49d84ec6fe9c6d0fdf5b55cf'"
       )
       return()
     else()
       message(STATUS "File already exists but hash mismatch. Removing...")
-      file(REMOVE "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip")
+      file(REMOVE "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz")
     endif()
   else()
     message(STATUS "File already exists but no hash specified (use URL_HASH):
-  file='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip'
+  file='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz'
 Old file will be removed and new file downloaded from URL."
     )
-    file(REMOVE "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip")
+    file(REMOVE "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz")
   endif()
 endif()
 
 set(retry_number 5)
 
 message(STATUS "Downloading...
-   dst='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip'
+   dst='/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz'
    timeout='none'
    inactivity timeout='none'"
 )
@@ -115,7 +115,7 @@ foreach(i RANGE ${retry_number})
   if(status_code IN_LIST download_retry_codes)
     sleep_before_download(${i})
   endif()
-  foreach(url https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.18.0/onnxruntime-linux-riscv64-static_lib-1.18.0.zip;https://hf-mirror.com/csukuangfj/onnxruntime-libs/resolve/main/onnxruntime-linux-riscv64-static_lib-1.18.0.zip)
+  foreach(url https://archive.spacemit.com/spacemit-ai/onnxruntime/spacemit-ort.riscv64.2.0.1.tar.gz)
     if(NOT url IN_LIST skip_url_list)
       message(STATUS "Using src='${url}'")
 
@@ -126,7 +126,7 @@ foreach(i RANGE ${retry_number})
 
       file(
         DOWNLOAD
-        "${url}" "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip"
+        "${url}" "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz"
         SHOW_PROGRESS
         # no TIMEOUT
         # no INACTIVITY_TIMEOUT
@@ -143,7 +143,7 @@ foreach(i RANGE ${retry_number})
         check_file_hash(has_hash hash_is_good)
         if(has_hash AND NOT hash_is_good)
           message(STATUS "Hash mismatch, removing...")
-          file(REMOVE "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/onnxruntime-linux-riscv64-static_lib-1.18.0.zip")
+          file(REMOVE "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-subbuild/onnxruntime-populate-prefix/src/spacemit-ort.riscv64.2.0.1.tar.gz")
         else()
           message(STATUS "Downloading... done")
           return()

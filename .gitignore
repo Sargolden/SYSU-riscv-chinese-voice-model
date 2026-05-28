@@ -6,6 +6,7 @@ tts_output/
 temp/
 tests/
 backup/
+spacemit-ort/
 # 忽略 C++ 编译产物
 *.o
 *.so

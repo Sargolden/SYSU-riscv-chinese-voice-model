@@ -307,6 +307,8 @@ third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api
   _deps/onnxruntime-src/include/onnxruntime_cxx_inline.h \
   /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/functional \
   /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h \
+  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
+  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
   ../third_party/sherpa-onnx/sherpa-onnx/csrc/macros.h \
   ../third_party/sherpa-onnx/sherpa-onnx/csrc/online-stream.h \
   _deps/kaldi_decoder-src/kaldi-decoder/csrc/faster-decoder.h \
@@ -348,8 +350,6 @@ third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api
   /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_stack.h \
   _deps/openfst-src/src/include/fst/weight.h \
   _deps/openfst-src/src/include/fst/util.h \
-  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
-  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
   /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/list \
   /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h \
   /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/list.tcc \
@@ -1727,6 +1727,14 @@ _deps/eigen-src/Eigen/src/Eigenvalues/RealQZ.h:
 
 /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h:
 
+_deps/eigen-src/Eigen/src/Geometry/ParametrizedLine.h:
+
+/opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator:
+
+/opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_abs.h:
+
+/opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h:
+
 ../third_party/sherpa-onnx/sherpa-onnx/csrc/offline-transducer-model-config.h:
 
 _deps/openfst-src/src/include/fst/properties.h:
@@ -1806,14 +1814,6 @@ _deps/openfst-src/src/include/fst/expectation-weight.h:
 /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/stack:
 
 /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_deque.h:
-
-_deps/eigen-src/Eigen/src/Geometry/ParametrizedLine.h:
-
-/opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator:
-
-/opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_abs.h:
-
-/opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h:
 
 _deps/eigen-src/Eigen/src/Core/products/TriangularSolverVector.h:
 

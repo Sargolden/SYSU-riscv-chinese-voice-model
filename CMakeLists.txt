@@ -72,6 +72,7 @@ add_subdirectory(third_party/llama.cpp)
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 if(TARGET_ARCH STREQUAL "riscv")
+    set(GGML_RVV ON CACHE BOOL "启用 RISC-V 向量扩展" FORCE)
     set(WHISPER_BLAS OFF CACHE BOOL "RISC-V 下关闭 BLAS" FORCE)
     set(WHISPER_CUBLAS OFF CACHE BOOL "RISC-V 下关闭 CUBLAS" FORCE)
     set(WHISPER_OPENBLAS OFF CACHE BOOL "RISC-V 下关闭 OpenBLAS" FORCE)
@@ -81,6 +82,17 @@ add_subdirectory(third_party/whisper.cpp)
 set(SHERPA_ONNX_ENABLE_PYTHON OFF CACHE BOOL "" FORCE)
 set(SHERPA_ONNX_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(SHERPA_ONNX_ENABLE_C_API ON CACHE BOOL "" FORCE)
+
+# ---- SpacemiT ORT 加速 (仅 RISC-V) ----
+# 启用后 sherpa-onnx 使用 SpacemiT 官方 ORT (含 spacemit_ep，自动检测 X60 启用 RVV+IME)
+# SpacemiT ORT 只提供 .so，因此必须 BUILD_SHARED_LIBS=ON
+# llama.cpp / whisper.cpp 在此之前已 add_subdirectory，不受影响
+if(TARGET_ARCH STREQUAL "riscv")
+    set(SHERPA_ONNX_ENABLE_SPACEMIT ON CACHE BOOL "启用 SpacemiT ORT (RVV+IME 加速)" FORCE)
+    set(BUILD_SHARED_LIBS ON CACHE BOOL "SpacemiT ORT 需要动态链接" FORCE)
+    message(STATUS "[SpacemiT] 已启用 SpacemiT ORT 加速 (RVV+IME)")
+endif()
+
 add_subdirectory(third_party/sherpa-onnx)
 
 # ==========================================================================
@@ -142,6 +154,15 @@ target_link_libraries(voice_bot
         sherpa-onnx-c-api
 )
 
+# RISC-V 动态库 RPATH（SpacemiT ORT 运行时依赖 libonnxruntime.so + libspacemit_ep.so）
+# $ORIGIN/lib = 可执行文件同目录下的 lib/ 子目录
+if(TARGET_ARCH STREQUAL "riscv")
+    set_target_properties(voice_bot PROPERTIES
+        BUILD_RPATH "$ORIGIN/lib"
+        INSTALL_RPATH "$ORIGIN/lib"
+    )
+endif()
+
 # 链接 WebRTC VAD 静态库（如果成功创建）
 if(TARGET webrtc-vad)
     target_link_libraries(voice_bot PRIVATE webrtc-vad)
@@ -182,5 +203,9 @@ message(STATUS " 目标架构: ${TARGET_ARCH} (${ARCH_DETECTED})")
 message(STATUS " C++ 标准: C++${CMAKE_CXX_STANDARD}")
 message(STATUS " 构建类型: ${CMAKE_BUILD_TYPE}")
 message(STATUS " 音频后端: miniaudio (v2.1)")
+if(TARGET_ARCH STREQUAL "riscv")
+message(STATUS " SpacemiT ORT: ON (RVV+IME 加速)")
+message(STATUS " 动态链接: ON (libonnxruntime.so + libspacemit_ep.so)")
+endif()
 message(STATUS "========================================")
 message(STATUS "")

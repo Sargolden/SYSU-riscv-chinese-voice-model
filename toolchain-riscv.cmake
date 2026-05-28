@@ -1,15 +1,26 @@
-# toolchain-spacemit.cmake
+# toolchain-riscv.cmake — SpacemiT X60 交叉编译工具链
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR riscv64)
 
-set(CMAKE_C_COMPILER   /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc)
-set(CMAKE_CXX_COMPILER /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++)
+# ====== 工具链路径（按实际安装位置修改） ======
+set(SPACEMIT_TOOLCHAIN "/opt/spacemit")
+set(CMAKE_C_COMPILER   "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-gcc")
+set(CMAKE_CXX_COMPILER "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-g++")
+set(CMAKE_AR           "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-ar")
+set(CMAKE_RANLIB       "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-ranlib")
+set(CMAKE_STRIP        "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-strip")
 
-# 不要手动设置 march/mabi，Spacemit 工具链的默认值就是针对 X60 的
-# set(CMAKE_C_FLAGS   "${CMAKE_C_FLAGS} -march=... -mabi=...")
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=... -mabi=...")
+# ====== sysroot ======
+set(CMAKE_SYSROOT "${SPACEMIT_TOOLCHAIN}/sysroot")
+set(CMAKE_FIND_ROOT_PATH "${CMAKE_SYSROOT}")
 
-set(CMAKE_FIND_ROOT_PATH /opt/spacemit/sysroot)
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+# ====== 编译标志 ======
+# -march=rv64gcv_zvfh: 启用 RVV 1.0 + 半精度浮点向量
+# -mabi=lp64d: 双精度浮点 ABI
+set(CMAKE_C_FLAGS_INIT   "-march=rv64gcv_zvfh -mabi=lp64d")
+set(CMAKE_CXX_FLAGS_INIT "-march=rv64gcv_zvfh -mabi=lp64d")
+
+# ====== 搜索策略 ======
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)   # 主机上找编译工具
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)     # sysroot 里找库
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)     # sysroot 里找头文件

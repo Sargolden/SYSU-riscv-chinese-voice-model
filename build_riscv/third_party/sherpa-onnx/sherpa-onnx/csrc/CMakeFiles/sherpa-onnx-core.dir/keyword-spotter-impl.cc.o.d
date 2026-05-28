@@ -274,8 +274,16 @@ third_party/sherpa-onnx/sherpa-onnx/csrc/CMakeFiles/sherpa-onnx-core.dir/keyword
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/utility \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_relops.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src/include/onnxruntime_cxx_inline.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/algorithm \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algo.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/algorithmfwd.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_heap.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/uniform_int_dist.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/pstl/glue_algorithm_defs.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/functional \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/std_function.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/macros.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/online-stream.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/kaldi_decoder-src/kaldi-decoder/csrc/faster-decoder.h \
@@ -329,8 +337,6 @@ third_party/sherpa-onnx/sherpa-onnx/csrc/CMakeFiles/sherpa-onnx-core.dir/keyword
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_stack.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/weight.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/util.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/list \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_list.h \
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/list.tcc \
@@ -338,12 +344,6 @@ third_party/sherpa-onnx/sherpa-onnx/csrc/CMakeFiles/sherpa-onnx-core.dir/keyword
  /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/unordered_set.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/product-weight.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/float-weight.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/algorithm \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_algo.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/algorithmfwd.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stl_heap.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/uniform_int_dist.h \
- /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/pstl/glue_algorithm_defs.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/lexicographic-weight.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/power-weight.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/include/fst/tuple-weight.h \

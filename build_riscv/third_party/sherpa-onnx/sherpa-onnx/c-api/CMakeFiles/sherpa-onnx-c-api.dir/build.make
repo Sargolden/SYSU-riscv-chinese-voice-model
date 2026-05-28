@@ -73,15 +73,15 @@ third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api
 third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o: ../third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc
 third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o -MF CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o.d -o CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o -MF CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o.d -o CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc
 
 third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc > CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc > CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.i
 
 third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc -o CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/c-api/c-api.cc -o CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.s
 
 # Object files for target sherpa-onnx-c-api
 sherpa__onnx__c__api_OBJECTS = \
@@ -90,15 +90,27 @@ sherpa__onnx__c__api_OBJECTS = \
 # External object files for target sherpa-onnx-c-api
 sherpa__onnx__c__api_EXTERNAL_OBJECTS =
 
-lib/libsherpa-onnx-c-api.a: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o
-lib/libsherpa-onnx-c-api.a: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/build.make
-lib/libsherpa-onnx-c-api.a: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX static library ../../../../lib/libsherpa-onnx-c-api.a"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && $(CMAKE_COMMAND) -P CMakeFiles/sherpa-onnx-c-api.dir/cmake_clean_target.cmake
+lib/libsherpa-onnx-c-api.so: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/c-api.cc.o
+lib/libsherpa-onnx-c-api.so: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/build.make
+lib/libsherpa-onnx-c-api.so: lib/libsherpa-onnx-core.a
+lib/libsherpa-onnx-c-api.so: lib/libkaldi-native-fbank-core.a
+lib/libsherpa-onnx-c-api.so: lib/libkissfft-float.a
+lib/libsherpa-onnx-c-api.so: lib/libkaldi-decoder-core.a
+lib/libsherpa-onnx-c-api.so: lib/libsherpa-onnx-kaldifst-core.a
+lib/libsherpa-onnx-c-api.so: lib/libssentencepiece_core.a
+lib/libsherpa-onnx-c-api.so: _deps/onnxruntime-src/lib/libspacemit_ep.so
+lib/libsherpa-onnx-c-api.so: _deps/onnxruntime-src/lib/libonnxruntime.so
+lib/libsherpa-onnx-c-api.so: lib/libsherpa-onnx-fstfar.a
+lib/libsherpa-onnx-c-api.so: lib/libsherpa-onnx-fst.a
+lib/libsherpa-onnx-c-api.so: lib/libpiper_phonemize.a
+lib/libsherpa-onnx-c-api.so: lib/libespeak-ng.a
+lib/libsherpa-onnx-c-api.so: lib/libucd.a
+lib/libsherpa-onnx-c-api.so: third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/link.txt
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX shared library ../../../../lib/libsherpa-onnx-c-api.so"
 	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/third_party/sherpa-onnx/sherpa-onnx/c-api && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/sherpa-onnx-c-api.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
-third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/build: lib/libsherpa-onnx-c-api.a
+third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/build: lib/libsherpa-onnx-c-api.so
 .PHONY : third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/build
 
 third_party/sherpa-onnx/sherpa-onnx/c-api/CMakeFiles/sherpa-onnx-c-api.dir/clean:

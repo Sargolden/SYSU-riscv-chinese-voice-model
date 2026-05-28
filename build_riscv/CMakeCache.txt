@@ -32,8 +32,8 @@ BUILD_PIPER_PHONMIZE_EXE:BOOL=ON
 //Whether to build tests
 BUILD_PIPER_PHONMIZE_TESTS:BOOL=ON
 
-//Whether to build shared libraries
-BUILD_SHARED_LIBS:BOOL=OFF
+//Build shared libraries
+BUILD_SHARED_LIBS:BOOL=ON
 
 //Build the testing tree.
 BUILD_TESTING:BOOL=OFF
@@ -53,9 +53,6 @@ CMAKEPACKAGE_INSTALL_DIR:PATH=share/eigen3/cmake
 
 //Path to a program.
 CMAKE_ADDR2LINE:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-addr2line
-
-//Path to a program.
-CMAKE_AR:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-ar
 
 //ASM compiler
 CMAKE_ASM_COMPILER:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc
@@ -83,7 +80,8 @@ CMAKE_ASM_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
 //Flags used by the ASM compiler during RELWITHDEBINFO builds.
 CMAKE_ASM_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
 
-//Build type
+//Choose the type of build, options are: None Debug Release RelWithDebInfo
+// MinSizeRel ...
 CMAKE_BUILD_TYPE:STRING=Release
 
 //Enable/Disable color output during build.
@@ -98,7 +96,7 @@ CMAKE_CXX_COMPILER_AR:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc-a
 CMAKE_CXX_COMPILER_RANLIB:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc-ranlib
 
 //Flags used by the CXX compiler during all build types.
-CMAKE_CXX_FLAGS:STRING=
+CMAKE_CXX_FLAGS:STRING=-march=rv64gcv_zvfh -mabi=lp64d
 
 //Flags used by the CXX compiler during DEBUG builds.
 CMAKE_CXX_FLAGS_DEBUG:STRING=-g
@@ -124,7 +122,7 @@ CMAKE_C_COMPILER_AR:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc-ar
 CMAKE_C_COMPILER_RANLIB:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc-ranlib
 
 //Flags used by the C compiler during all build types.
-CMAKE_C_FLAGS:STRING=
+CMAKE_C_FLAGS:STRING=-march=rv64gcv_zvfh -mabi=lp64d
 
 //Flags used by the C compiler during DEBUG builds.
 CMAKE_C_FLAGS_DEBUG:STRING=-g
@@ -276,9 +274,6 @@ CMAKE_PROJECT_VERSION_PATCH:STATIC=
 CMAKE_PROJECT_VERSION_TWEAK:STATIC=
 
 //Path to a program.
-CMAKE_RANLIB:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-ranlib
-
-//Path to a program.
 CMAKE_READELF:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-readelf
 
 //Flags used by the linker during the creation of shared libraries
@@ -328,9 +323,6 @@ CMAKE_STATIC_LINKER_FLAGS_RELEASE:STRING=
 // during RELWITHDEBINFO builds.
 CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO:STRING=
 
-//Path to a program.
-CMAKE_STRIP:FILEPATH=/opt/spacemit/bin/riscv64-unknown-linux-gnu-strip
-
 //The CMake toolchain file
 CMAKE_TOOLCHAIN_FILE:FILEPATH=/home/sargolden/SYSU-riscv-chinese-voice-model/toolchain-riscv.cmake
 
@@ -339,6 +331,9 @@ CMAKE_TOOLCHAIN_FILE:FILEPATH=/home/sargolden/SYSU-riscv-chinese-voice-model/too
 // during the make.  This is useful for debugging only. With Visual
 // Studio IDE projects all commands are done without /nologo.
 CMAKE_VERBOSE_MAKEFILE:BOOL=FALSE
+
+//Test COMPILER_SUPPORT_std=cpp03
+COMPILER_SUPPORT_std:UNINITIALIZED=cpp03:INTERNAL=1
 
 //Path to the coverage program that CTest uses for performing coverage
 // inspection
@@ -892,7 +887,7 @@ GGML_OPENMP:BOOL=ON
 //ggml: use RPC
 GGML_RPC:BOOL=OFF
 
-//ggml: enable rvv
+//启用 RISC-V 向量扩展
 GGML_RVV:BOOL=ON
 
 //ggml: enable riscv zfh
@@ -1439,7 +1434,7 @@ SHERPA_ONNX_ENABLE_RKNN:BOOL=OFF
 SHERPA_ONNX_ENABLE_SANITIZER:BOOL=OFF
 
 //Whether to build for SpacemiT CPUs 
-SHERPA_ONNX_ENABLE_SPACEMIT:BOOL=OFF
+SHERPA_ONNX_ENABLE_SPACEMIT:BOOL=ON
 
 //Whether to build speaker diarization related code
 SHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION:BOOL=ON
@@ -1704,11 +1699,17 @@ llama.cpp_IS_TOP_LEVEL:STATIC=OFF
 //Value Computed by CMake
 llama.cpp_SOURCE_DIR:STATIC=/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp
 
+//Path to a library.
+location_onnxruntime:FILEPATH=location_onnxruntime-NOTFOUND
+
 //Path to a file.
 location_onnxruntime_header_dir:PATH=location_onnxruntime_header_dir-NOTFOUND
 
 //Path to a library.
 location_onnxruntime_lib:FILEPATH=location_onnxruntime_lib-NOTFOUND
+
+//Path to a library.
+location_spacemit_ep:FILEPATH=location_spacemit_ep-NOTFOUND
 
 //Value Computed by CMake
 nlohmann_json_BINARY_DIR:STATIC=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/json-build
@@ -1782,8 +1783,6 @@ CHOLMOD_INCLUDES-ADVANCED:INTERNAL=1
 CHOLMOD_LIBRARIES-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_ADDR2LINE
 CMAKE_ADDR2LINE-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: CMAKE_AR
-CMAKE_AR-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_ASM_COMPILER
 CMAKE_ASM_COMPILER-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_ASM_COMPILER_AR
@@ -1801,8 +1800,6 @@ CMAKE_ASM_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
 CMAKE_ASM_FLAGS_RELEASE-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_ASM_FLAGS_RELWITHDEBINFO
 CMAKE_ASM_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
-//STRINGS property for variable: CMAKE_BUILD_TYPE
-CMAKE_BUILD_TYPE-STRINGS:INTERNAL=Debug;Release;MinSizeRel;RelWithDebInfo
 //This is the directory where this CMakeCache.txt was created
 CMAKE_CACHEFILE_DIR:INTERNAL=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv
 //Major version of cmake used to create the current loaded cache
@@ -1817,8 +1814,6 @@ CMAKE_COLOR_MAKEFILE-ADVANCED:INTERNAL=1
 CMAKE_COMMAND:INTERNAL=/usr/bin/cmake
 //Path to cpack program executable.
 CMAKE_CPACK_COMMAND:INTERNAL=/usr/bin/cpack
-//ADVANCED property for variable: CMAKE_CTEST_COMMAND
-CMAKE_CTEST_COMMAND-ADVANCED:INTERNAL=1
 //Path to ctest program executable.
 CMAKE_CTEST_COMMAND:INTERNAL=/usr/bin/ctest
 //ADVANCED property for variable: CMAKE_CXX_COMPILER_AR
@@ -1942,8 +1937,6 @@ CMAKE_OBJCOPY-ADVANCED:INTERNAL=1
 CMAKE_OBJDUMP-ADVANCED:INTERNAL=1
 //Platform information initialized
 CMAKE_PLATFORM_INFO_INITIALIZED:INTERNAL=1
-//ADVANCED property for variable: CMAKE_RANLIB
-CMAKE_RANLIB-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_READELF
 CMAKE_READELF-ADVANCED:INTERNAL=1
 //Path to CMake installation.
@@ -1972,8 +1965,6 @@ CMAKE_STATIC_LINKER_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
 CMAKE_STATIC_LINKER_FLAGS_RELEASE-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO
 CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
-//ADVANCED property for variable: CMAKE_STRIP
-CMAKE_STRIP-ADVANCED:INTERNAL=1
 //uname command
 CMAKE_UNAME:INTERNAL=/usr/bin/uname
 //ADVANCED property for variable: CMAKE_VERBOSE_MAKEFILE

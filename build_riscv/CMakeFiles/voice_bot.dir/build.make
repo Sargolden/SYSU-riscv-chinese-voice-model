@@ -73,85 +73,85 @@ CMakeFiles/voice_bot.dir/src/main.cpp.o: CMakeFiles/voice_bot.dir/flags.make
 CMakeFiles/voice_bot.dir/src/main.cpp.o: ../src/main.cpp
 CMakeFiles/voice_bot.dir/src/main.cpp.o: CMakeFiles/voice_bot.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/voice_bot.dir/src/main.cpp.o"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/main.cpp.o -MF CMakeFiles/voice_bot.dir/src/main.cpp.o.d -o CMakeFiles/voice_bot.dir/src/main.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/main.cpp
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/main.cpp.o -MF CMakeFiles/voice_bot.dir/src/main.cpp.o.d -o CMakeFiles/voice_bot.dir/src/main.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/main.cpp
 
 CMakeFiles/voice_bot.dir/src/main.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/voice_bot.dir/src/main.cpp.i"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/main.cpp > CMakeFiles/voice_bot.dir/src/main.cpp.i
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/main.cpp > CMakeFiles/voice_bot.dir/src/main.cpp.i
 
 CMakeFiles/voice_bot.dir/src/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/voice_bot.dir/src/main.cpp.s"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/main.cpp -o CMakeFiles/voice_bot.dir/src/main.cpp.s
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/main.cpp -o CMakeFiles/voice_bot.dir/src/main.cpp.s
 
 CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o: CMakeFiles/voice_bot.dir/flags.make
 CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o: ../src/AudioDevice_v2.1.cpp
 CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o: CMakeFiles/voice_bot.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o -MF CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o.d -o CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/AudioDevice_v2.1.cpp
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o -MF CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o.d -o CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/AudioDevice_v2.1.cpp
 
 CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.i"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/AudioDevice_v2.1.cpp > CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.i
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/AudioDevice_v2.1.cpp > CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.i
 
 CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.s"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/AudioDevice_v2.1.cpp -o CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.s
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/AudioDevice_v2.1.cpp -o CMakeFiles/voice_bot.dir/src/AudioDevice_v2.1.cpp.s
 
 CMakeFiles/voice_bot.dir/src/VAD.cpp.o: CMakeFiles/voice_bot.dir/flags.make
 CMakeFiles/voice_bot.dir/src/VAD.cpp.o: ../src/VAD.cpp
 CMakeFiles/voice_bot.dir/src/VAD.cpp.o: CMakeFiles/voice_bot.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/voice_bot.dir/src/VAD.cpp.o"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/VAD.cpp.o -MF CMakeFiles/voice_bot.dir/src/VAD.cpp.o.d -o CMakeFiles/voice_bot.dir/src/VAD.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/VAD.cpp
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/VAD.cpp.o -MF CMakeFiles/voice_bot.dir/src/VAD.cpp.o.d -o CMakeFiles/voice_bot.dir/src/VAD.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/VAD.cpp
 
 CMakeFiles/voice_bot.dir/src/VAD.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/voice_bot.dir/src/VAD.cpp.i"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/VAD.cpp > CMakeFiles/voice_bot.dir/src/VAD.cpp.i
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/VAD.cpp > CMakeFiles/voice_bot.dir/src/VAD.cpp.i
 
 CMakeFiles/voice_bot.dir/src/VAD.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/voice_bot.dir/src/VAD.cpp.s"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/VAD.cpp -o CMakeFiles/voice_bot.dir/src/VAD.cpp.s
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/VAD.cpp -o CMakeFiles/voice_bot.dir/src/VAD.cpp.s
 
 CMakeFiles/voice_bot.dir/src/ASR.cpp.o: CMakeFiles/voice_bot.dir/flags.make
 CMakeFiles/voice_bot.dir/src/ASR.cpp.o: ../src/ASR.cpp
 CMakeFiles/voice_bot.dir/src/ASR.cpp.o: CMakeFiles/voice_bot.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/voice_bot.dir/src/ASR.cpp.o"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/ASR.cpp.o -MF CMakeFiles/voice_bot.dir/src/ASR.cpp.o.d -o CMakeFiles/voice_bot.dir/src/ASR.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/ASR.cpp
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/ASR.cpp.o -MF CMakeFiles/voice_bot.dir/src/ASR.cpp.o.d -o CMakeFiles/voice_bot.dir/src/ASR.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/ASR.cpp
 
 CMakeFiles/voice_bot.dir/src/ASR.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/voice_bot.dir/src/ASR.cpp.i"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/ASR.cpp > CMakeFiles/voice_bot.dir/src/ASR.cpp.i
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/ASR.cpp > CMakeFiles/voice_bot.dir/src/ASR.cpp.i
 
 CMakeFiles/voice_bot.dir/src/ASR.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/voice_bot.dir/src/ASR.cpp.s"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/ASR.cpp -o CMakeFiles/voice_bot.dir/src/ASR.cpp.s
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/ASR.cpp -o CMakeFiles/voice_bot.dir/src/ASR.cpp.s
 
 CMakeFiles/voice_bot.dir/src/LLM.cpp.o: CMakeFiles/voice_bot.dir/flags.make
 CMakeFiles/voice_bot.dir/src/LLM.cpp.o: ../src/LLM.cpp
 CMakeFiles/voice_bot.dir/src/LLM.cpp.o: CMakeFiles/voice_bot.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/voice_bot.dir/src/LLM.cpp.o"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/LLM.cpp.o -MF CMakeFiles/voice_bot.dir/src/LLM.cpp.o.d -o CMakeFiles/voice_bot.dir/src/LLM.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/LLM.cpp
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/LLM.cpp.o -MF CMakeFiles/voice_bot.dir/src/LLM.cpp.o.d -o CMakeFiles/voice_bot.dir/src/LLM.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/LLM.cpp
 
 CMakeFiles/voice_bot.dir/src/LLM.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/voice_bot.dir/src/LLM.cpp.i"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/LLM.cpp > CMakeFiles/voice_bot.dir/src/LLM.cpp.i
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/LLM.cpp > CMakeFiles/voice_bot.dir/src/LLM.cpp.i
 
 CMakeFiles/voice_bot.dir/src/LLM.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/voice_bot.dir/src/LLM.cpp.s"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/LLM.cpp -o CMakeFiles/voice_bot.dir/src/LLM.cpp.s
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/LLM.cpp -o CMakeFiles/voice_bot.dir/src/LLM.cpp.s
 
 CMakeFiles/voice_bot.dir/src/TTS.cpp.o: CMakeFiles/voice_bot.dir/flags.make
 CMakeFiles/voice_bot.dir/src/TTS.cpp.o: ../src/TTS.cpp
 CMakeFiles/voice_bot.dir/src/TTS.cpp.o: CMakeFiles/voice_bot.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/voice_bot.dir/src/TTS.cpp.o"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/TTS.cpp.o -MF CMakeFiles/voice_bot.dir/src/TTS.cpp.o.d -o CMakeFiles/voice_bot.dir/src/TTS.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/TTS.cpp
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/voice_bot.dir/src/TTS.cpp.o -MF CMakeFiles/voice_bot.dir/src/TTS.cpp.o.d -o CMakeFiles/voice_bot.dir/src/TTS.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/src/TTS.cpp
 
 CMakeFiles/voice_bot.dir/src/TTS.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/voice_bot.dir/src/TTS.cpp.i"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/TTS.cpp > CMakeFiles/voice_bot.dir/src/TTS.cpp.i
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/src/TTS.cpp > CMakeFiles/voice_bot.dir/src/TTS.cpp.i
 
 CMakeFiles/voice_bot.dir/src/TTS.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/voice_bot.dir/src/TTS.cpp.s"
-	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/TTS.cpp -o CMakeFiles/voice_bot.dir/src/TTS.cpp.s
+	/opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/src/TTS.cpp -o CMakeFiles/voice_bot.dir/src/TTS.cpp.s
 
 # Object files for target voice_bot
 voice_bot_OBJECTS = \
@@ -172,22 +172,21 @@ voice_bot: CMakeFiles/voice_bot.dir/src/ASR.cpp.o
 voice_bot: CMakeFiles/voice_bot.dir/src/LLM.cpp.o
 voice_bot: CMakeFiles/voice_bot.dir/src/TTS.cpp.o
 voice_bot: CMakeFiles/voice_bot.dir/build.make
-voice_bot: third_party/whisper.cpp/src/libwhisper.a
-voice_bot: third_party/llama.cpp/src/libllama.a
-voice_bot: lib/libsherpa-onnx-c-api.a
+voice_bot: third_party/whisper.cpp/src/libwhisper.so.1.8.3
+voice_bot: bin/libllama.so.0.0.8234
+voice_bot: lib/libsherpa-onnx-c-api.so
 voice_bot: libwebrtc-vad.a
-voice_bot: third_party/llama.cpp/ggml/src/libggml.a
-voice_bot: third_party/llama.cpp/ggml/src/libggml-cpu.a
-voice_bot: third_party/llama.cpp/ggml/src/libggml-base.a
-voice_bot: /opt/spacemit/sysroot/lib/libgomp.so
-voice_bot: /opt/spacemit/sysroot/usr/lib/libpthread.a
+voice_bot: bin/libggml.so.0.9.7
+voice_bot: bin/libggml-cpu.so.0.9.7
+voice_bot: bin/libggml-base.so.0.9.7
 voice_bot: lib/libsherpa-onnx-core.a
 voice_bot: lib/libkaldi-native-fbank-core.a
 voice_bot: lib/libkissfft-float.a
 voice_bot: lib/libkaldi-decoder-core.a
 voice_bot: lib/libsherpa-onnx-kaldifst-core.a
 voice_bot: lib/libssentencepiece_core.a
-voice_bot: _deps/onnxruntime-src/lib/libonnxruntime.a
+voice_bot: _deps/onnxruntime-src/lib/libspacemit_ep.so
+voice_bot: _deps/onnxruntime-src/lib/libonnxruntime.so
 voice_bot: lib/libsherpa-onnx-fstfar.a
 voice_bot: lib/libsherpa-onnx-fst.a
 voice_bot: lib/libpiper_phonemize.a

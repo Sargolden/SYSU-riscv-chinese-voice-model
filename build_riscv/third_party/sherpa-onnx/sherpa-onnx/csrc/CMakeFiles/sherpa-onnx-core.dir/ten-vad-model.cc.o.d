@@ -493,6 +493,8 @@ third_party/sherpa-onnx/sherpa-onnx/csrc/CMakeFiles/sherpa-onnx-core.dir/ten-vad
  /opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/stdbool.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src/include/onnxruntime_float16.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src/include/onnxruntime_cxx_inline.h \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/iterator \
+ /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/bits/stream_iterator.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/session.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/offline-lm-config.h \
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx/sherpa-onnx/csrc/online-lm-config.h \

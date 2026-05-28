@@ -3,15 +3,15 @@
 
 # compile C with /opt/spacemit/bin/riscv64-unknown-linux-gnu-gcc
 # compile CXX with /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++
-C_DEFINES = -DGGML_COMMIT=\"213c4a0b8\" -DGGML_SCHED_MAX_COPIES=4 -DGGML_VERSION=\"0.9.7\" -D_GNU_SOURCE -D_XOPEN_SOURCE=600
+C_DEFINES = -DGGML_BUILD -DGGML_COMMIT=\"213c4a0b8\" -DGGML_SCHED_MAX_COPIES=4 -DGGML_SHARED -DGGML_VERSION=\"0.9.7\" -D_GNU_SOURCE -D_XOPEN_SOURCE=600 -Dggml_base_EXPORTS
 
 C_INCLUDES = -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/. -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/../include
 
-C_FLAGS = -O3 -DNDEBUG -Wshadow -Wstrict-prototypes -Wpointer-arith -Wmissing-prototypes -Werror=implicit-int -Werror=implicit-function-declaration -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wdouble-promotion -std=gnu11
+C_FLAGS = -march=rv64gcv_zvfh -mabi=lp64d -O3 -DNDEBUG -fPIC -Wshadow -Wstrict-prototypes -Wpointer-arith -Wmissing-prototypes -Werror=implicit-int -Werror=implicit-function-declaration -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wdouble-promotion -std=gnu11
 
-CXX_DEFINES = -DGGML_COMMIT=\"213c4a0b8\" -DGGML_SCHED_MAX_COPIES=4 -DGGML_VERSION=\"0.9.7\" -D_GNU_SOURCE -D_XOPEN_SOURCE=600
+CXX_DEFINES = -DGGML_BUILD -DGGML_COMMIT=\"213c4a0b8\" -DGGML_SCHED_MAX_COPIES=4 -DGGML_SHARED -DGGML_VERSION=\"0.9.7\" -D_GNU_SOURCE -D_XOPEN_SOURCE=600 -Dggml_base_EXPORTS
 
 CXX_INCLUDES = -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/. -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/../include
 
-CXX_FLAGS = -O3 -DNDEBUG -Wmissing-declarations -Wmissing-noreturn -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wno-array-bounds -Wextra-semi -std=gnu++17
+CXX_FLAGS = -march=rv64gcv_zvfh -mabi=lp64d -O3 -DNDEBUG -fPIC -Wmissing-declarations -Wmissing-noreturn -Wall -Wextra -Wpedantic -Wcast-qual -Wno-unused-function -Wno-array-bounds -Wextra-semi -std=gnu++17
 

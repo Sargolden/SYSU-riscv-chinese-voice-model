@@ -578,6 +578,7 @@ third_party/llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
  /opt/spacemit/sysroot/usr/include/string.h
  /opt/spacemit/sysroot/usr/include/strings.h
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu-impl.h
+ /opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/riscv_vector.h
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/include/ggml-cpu.h
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/include/ggml-backend.h
  /home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/ggml/include/ggml-alloc.h

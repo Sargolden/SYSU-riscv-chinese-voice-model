@@ -1,7 +1,7 @@
 set(LLAMA_VERSION      0.0.8234)
 set(LLAMA_BUILD_COMMIT 213c4a0b8)
 set(LLAMA_BUILD_NUMBER 8234)
-set(LLAMA_SHARED_LIB   OFF)
+set(LLAMA_SHARED_LIB   ON)
 
 
 ####### Expanded from @PACKAGE_INIT@ by configure_package_config_file() #######

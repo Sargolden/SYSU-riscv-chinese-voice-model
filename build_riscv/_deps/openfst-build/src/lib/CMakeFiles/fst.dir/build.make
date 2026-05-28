@@ -73,127 +73,127 @@ _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.o: _deps/openfst-build/
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.o: _deps/openfst-src/src/lib/compat.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.o -MF CMakeFiles/fst.dir/compat.cc.o.d -o CMakeFiles/fst.dir/compat.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/compat.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.o -MF CMakeFiles/fst.dir/compat.cc.o.d -o CMakeFiles/fst.dir/compat.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/compat.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/compat.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/compat.cc > CMakeFiles/fst.dir/compat.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/compat.cc > CMakeFiles/fst.dir/compat.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compat.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/compat.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/compat.cc -o CMakeFiles/fst.dir/compat.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/compat.cc -o CMakeFiles/fst.dir/compat.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.o: _deps/openfst-src/src/lib/flags.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.o -MF CMakeFiles/fst.dir/flags.cc.o.d -o CMakeFiles/fst.dir/flags.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/flags.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.o -MF CMakeFiles/fst.dir/flags.cc.o.d -o CMakeFiles/fst.dir/flags.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/flags.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/flags.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/flags.cc > CMakeFiles/fst.dir/flags.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/flags.cc > CMakeFiles/fst.dir/flags.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/flags.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/flags.cc -o CMakeFiles/fst.dir/flags.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/flags.cc -o CMakeFiles/fst.dir/flags.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.o: _deps/openfst-src/src/lib/fst.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.o -MF CMakeFiles/fst.dir/fst.cc.o.d -o CMakeFiles/fst.dir/fst.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/fst.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.o -MF CMakeFiles/fst.dir/fst.cc.o.d -o CMakeFiles/fst.dir/fst.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/fst.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/fst.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/fst.cc > CMakeFiles/fst.dir/fst.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/fst.cc > CMakeFiles/fst.dir/fst.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/fst.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/fst.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/fst.cc -o CMakeFiles/fst.dir/fst.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/fst.cc -o CMakeFiles/fst.dir/fst.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.o: _deps/openfst-src/src/lib/properties.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.o -MF CMakeFiles/fst.dir/properties.cc.o.d -o CMakeFiles/fst.dir/properties.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/properties.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.o -MF CMakeFiles/fst.dir/properties.cc.o.d -o CMakeFiles/fst.dir/properties.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/properties.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/properties.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/properties.cc > CMakeFiles/fst.dir/properties.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/properties.cc > CMakeFiles/fst.dir/properties.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/properties.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/properties.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/properties.cc -o CMakeFiles/fst.dir/properties.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/properties.cc -o CMakeFiles/fst.dir/properties.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.o: _deps/openfst-src/src/lib/symbol-table.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.o -MF CMakeFiles/fst.dir/symbol-table.cc.o.d -o CMakeFiles/fst.dir/symbol-table.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.o -MF CMakeFiles/fst.dir/symbol-table.cc.o.d -o CMakeFiles/fst.dir/symbol-table.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/symbol-table.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table.cc > CMakeFiles/fst.dir/symbol-table.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table.cc > CMakeFiles/fst.dir/symbol-table.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/symbol-table.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table.cc -o CMakeFiles/fst.dir/symbol-table.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table.cc -o CMakeFiles/fst.dir/symbol-table.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.o: _deps/openfst-src/src/lib/util.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.o -MF CMakeFiles/fst.dir/util.cc.o.d -o CMakeFiles/fst.dir/util.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/util.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.o -MF CMakeFiles/fst.dir/util.cc.o.d -o CMakeFiles/fst.dir/util.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/util.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/util.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/util.cc > CMakeFiles/fst.dir/util.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/util.cc > CMakeFiles/fst.dir/util.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/util.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/util.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/util.cc -o CMakeFiles/fst.dir/util.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/util.cc -o CMakeFiles/fst.dir/util.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.o: _deps/openfst-src/src/lib/symbol-table-ops.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.o -MF CMakeFiles/fst.dir/symbol-table-ops.cc.o.d -o CMakeFiles/fst.dir/symbol-table-ops.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table-ops.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.o -MF CMakeFiles/fst.dir/symbol-table-ops.cc.o.d -o CMakeFiles/fst.dir/symbol-table-ops.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table-ops.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/symbol-table-ops.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table-ops.cc > CMakeFiles/fst.dir/symbol-table-ops.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table-ops.cc > CMakeFiles/fst.dir/symbol-table-ops.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/symbol-table-ops.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/symbol-table-ops.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table-ops.cc -o CMakeFiles/fst.dir/symbol-table-ops.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/symbol-table-ops.cc -o CMakeFiles/fst.dir/symbol-table-ops.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.o: _deps/openfst-src/src/lib/mapped-file.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.o -MF CMakeFiles/fst.dir/mapped-file.cc.o.d -o CMakeFiles/fst.dir/mapped-file.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/mapped-file.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.o -MF CMakeFiles/fst.dir/mapped-file.cc.o.d -o CMakeFiles/fst.dir/mapped-file.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/mapped-file.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/mapped-file.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/mapped-file.cc > CMakeFiles/fst.dir/mapped-file.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/mapped-file.cc > CMakeFiles/fst.dir/mapped-file.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/mapped-file.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/mapped-file.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/mapped-file.cc -o CMakeFiles/fst.dir/mapped-file.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/mapped-file.cc -o CMakeFiles/fst.dir/mapped-file.cc.s
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/flags.make
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.o: _deps/openfst-src/src/lib/weight.cc
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.o: _deps/openfst-build/src/lib/CMakeFiles/fst.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.o -MF CMakeFiles/fst.dir/weight.cc.o.d -o CMakeFiles/fst.dir/weight.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/weight.cc
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.o -MF CMakeFiles/fst.dir/weight.cc.o.d -o CMakeFiles/fst.dir/weight.cc.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/weight.cc
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/fst.dir/weight.cc.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/weight.cc > CMakeFiles/fst.dir/weight.cc.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/weight.cc > CMakeFiles/fst.dir/weight.cc.i
 
 _deps/openfst-build/src/lib/CMakeFiles/fst.dir/weight.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/fst.dir/weight.cc.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/weight.cc -o CMakeFiles/fst.dir/weight.cc.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-build/src/lib && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/openfst-src/src/lib/weight.cc -o CMakeFiles/fst.dir/weight.cc.s
 
 # Object files for target fst
 fst_OBJECTS = \

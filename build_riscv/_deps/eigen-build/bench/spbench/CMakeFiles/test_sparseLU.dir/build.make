@@ -73,15 +73,15 @@ _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o
 _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o: _deps/eigen-src/bench/spbench/test_sparseLU.cpp
 _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o: _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o -MF CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o.d -o CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/test_sparseLU.cpp
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o -MF CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o.d -o CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.o -c /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/test_sparseLU.cpp
 
 _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.i"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/test_sparseLU.cpp > CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.i
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/test_sparseLU.cpp > CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.i
 
 _deps/eigen-build/bench/spbench/CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.s"
-	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/test_sparseLU.cpp -o CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.s
+	cd /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-build/bench/spbench && /opt/spacemit/bin/riscv64-unknown-linux-gnu-g++ --sysroot=/opt/spacemit/sysroot $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/eigen-src/bench/spbench/test_sparseLU.cpp -o CMakeFiles/test_sparseLU.dir/test_sparseLU.cpp.s
 
 # Object files for target test_sparseLU
 test_sparseLU_OBJECTS = \

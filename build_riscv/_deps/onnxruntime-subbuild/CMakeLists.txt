@@ -13,7 +13,7 @@ project(onnxruntime-populate NONE)
 
 include(ExternalProject)
 ExternalProject_Add(onnxruntime-populate
-                     "UPDATE_DISCONNECTED" "False" "URL" "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.18.0/onnxruntime-linux-riscv64-static_lib-1.18.0.zip" "https://hf-mirror.com/csukuangfj/onnxruntime-libs/resolve/main/onnxruntime-linux-riscv64-static_lib-1.18.0.zip" "URL_HASH" "SHA256=77ecc51d8caf0953755db6edcdec2fc03bce3f6d379bedd635be50bb95f88da5"
+                     "UPDATE_DISCONNECTED" "False" "URL" "https://archive.spacemit.com/spacemit-ai/onnxruntime/spacemit-ort.riscv64.2.0.1.tar.gz" "URL_HASH" "SHA256=8a15035aca34d5fd95f24444d4c7843265c1a81f49d84ec6fe9c6d0fdf5b55cf"
                     SOURCE_DIR          "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src"
                     BINARY_DIR          "/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-build"
                     CONFIGURE_COMMAND   ""

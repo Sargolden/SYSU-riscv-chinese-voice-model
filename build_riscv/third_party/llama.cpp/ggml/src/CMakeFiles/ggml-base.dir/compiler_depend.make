@@ -574,6 +574,7 @@ third_party/llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o: ../thir
   /opt/spacemit/sysroot/usr/include/string.h \
   /opt/spacemit/sysroot/usr/include/strings.h \
   ../third_party/llama.cpp/ggml/src/ggml-cpu/ggml-cpu-impl.h \
+  /opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/riscv_vector.h \
   ../third_party/llama.cpp/ggml/include/ggml-cpu.h \
   ../third_party/llama.cpp/ggml/include/ggml-backend.h \
   ../third_party/llama.cpp/ggml/include/ggml-alloc.h \
@@ -1411,6 +1412,8 @@ third_party/llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o: ../third_par
 /opt/spacemit/sysroot/usr/include/bits/uintn-identity.h:
 
 /opt/spacemit/riscv64-unknown-linux-gnu/include/c++/15.2.0/cinttypes:
+
+/opt/spacemit/lib/gcc/riscv64-unknown-linux-gnu/15.2.0/include/riscv_vector.h:
 
 /opt/spacemit/sysroot/usr/include/bits/types/timer_t.h:
 

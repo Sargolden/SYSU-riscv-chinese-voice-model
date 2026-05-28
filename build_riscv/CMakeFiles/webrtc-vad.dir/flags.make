@@ -6,5 +6,5 @@ C_DEFINES =
 
 C_INCLUDES = -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/vad -I/home/sargolden/SYSU-riscv-chinese-voice-model/src/include -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/llama.cpp/include -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/include -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/whisper.cpp/ggml/include -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/sherpa-onnx -I/home/sargolden/SYSU-riscv-chinese-voice-model/third_party/miniaudio
 
-C_FLAGS = -O3 -DNDEBUG
+C_FLAGS = -march=rv64gcv_zvfh -mabi=lp64d -O3 -DNDEBUG
 
