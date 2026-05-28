@@ -60,7 +60,7 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 ### 2.1 克隆主项目
 
 ```bash
-git clone https://github.com/Sargolden/SYSU-riscv-chinese-voice-model.git VoiceAssistant
+git clone --recurse-submodules https://github.com/Sargolden/SYSU-riscv-chinese-voice-model.git VoiceAssistant
 cd VoiceAssistant
 ```
 
@@ -156,6 +156,7 @@ wget https://huggingface.co/<量化模型路径>/Qwen3VL-2B-Instruct-Q4_K_M.gguf
 # 搜索：kokoro-int8-multi-lang-v1_1
 # 仓库：hexgrad/Kokoro-82M 或社区量化版
 
+git clone https://huggingface.co/csukuangfj/kokoro-int8-multi-lang-v1_1
 # 下载完整模型目录，包含以下文件：
 mkdir -p models/kokoro-int8-multi-lang-v1_1
 cd models/kokoro-int8-multi-lang-v1_1
