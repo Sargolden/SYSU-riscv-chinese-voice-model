@@ -142,6 +142,7 @@ add_executable(voice_bot
     src/ASR.cpp
     src/LLM.cpp
     src/TTS.cpp
+    src/Timer.cpp
 )
 
 # ==========================================================================

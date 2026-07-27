@@ -3,11 +3,17 @@
 #include <chrono>
 #include <cstring>
 #include <atomic>
+#include <csignal>
 #include "AudioDevice_v2.1.hpp"
 #include "VAD.hpp"
 #include "ASR.hpp"
 #include "LLM.hpp"
 #include "TTS.hpp"
+#include "Timer.hpp"
+
+// Ctrl+C / SIGTERM 终止标志：仅置标志位，由主循环安全退出后打印计时报告
+static volatile std::sig_atomic_t g_user_stop = 0;
+static void onSignal(int) { g_user_stop = 1; }
 
 enum class TestState {
     IDLE,
@@ -16,6 +22,18 @@ enum class TestState {
     GENERATING,
     PLAYBACK
 };
+
+// 状态名（用于按状态计时）
+static const char* stateName(TestState s) {
+    switch (s) {
+        case TestState::IDLE:        return "STATE:IDLE";
+        case TestState::RECORDING:   return "STATE:RECORDING";
+        case TestState::RECOGNIZING: return "STATE:RECOGNIZING";
+        case TestState::GENERATING:  return "STATE:GENERATING";
+        case TestState::PLAYBACK:    return "STATE:PLAYBACK";
+    }
+    return "STATE:?";
+}
 
 /**
  * @brief 运行模式
@@ -53,7 +71,7 @@ int main(int argc, char* argv[]) {
     // 2. 初始化 VAD（如果选择 VAD 模式）
     VADDetector vad;
     if (run_mode == RunMode::VAD) {
-        // 如果你的麦克风收音很小，可以把 QUALITY 改成 LOW_QUALITY
+        // 如果麦克风收音很小，可以把 QUALITY 改成 LOW_QUALITY
         if (!vad.init(AudioFormat::asr_rate, VADDetector::VADMode::QUALITY)) {
             std::cerr << "VAD 初始化失败，回退到手动模式" << std::endl;
             run_mode = RunMode::MANUAL;
@@ -73,7 +91,6 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    // P0-1 修复：打断检测使用独立 VAD 实例
     // 与主流程 vad 互不干扰，各自维护独立的状态机
     VADDetector barge_in_vad;
     if (run_mode == RunMode::VAD) {
@@ -89,15 +106,15 @@ int main(int argc, char* argv[]) {
     ASRContext asr;
     if (!asr.load_model("../models/ggml-tiny.bin")) return -1;
 
-    // 4. 加载 LLM
+    // 4. 加载 LLM (Qwen3.5-0.8B)
     std::cout << "Loading Qwen (LLM)..." << std::endl;
     LLMContext llm;
-    if (!llm.load_model("../models/Qwen3VL-2B-Instruct-Q4_K_M.gguf")) return -1;
+    if (!llm.load_model("../models/Qwen3.5-0.8B-Q5_K_M.gguf")) return -1;
 
     // 5. 加载 TTS（使用流水线模式，LLM 生成时 TTS 并行合成）
     std::cout << "Loading Sherpa (TTS)..." << std::endl;
     TTSPipeline tts_pipeline;
-    if (!tts_pipeline.init("../models/kokoro-int8-multi-lang-v1_1")) {
+    if (!tts_pipeline.init("../models/vits-icefall-zh-aishell3")) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
         return -1;
     }
@@ -125,16 +142,22 @@ int main(int argc, char* argv[]) {
     // VAD 模式专用状态
     bool vad_confirmed = false;  // 是否已确认语音开始
 
-    // P1-3 修复：主流程残留样本缓冲区（跨轮次保留，凑齐 VAD 帧长）
+    // 主流程残留样本缓冲区（跨轮次保留，凑齐 VAD 帧长）
     std::vector<float> vad_residual;
 
     // VAD 修改：打断检测专用变量
     std::vector<float> barge_in_residual;           // 打断检测残留缓冲区
     std::atomic<bool> barge_in_triggered{false};    // 打断触发标志（原子变量，LLM回调线程安全）
 
-    // P0-2 修复：LLM 回调中仅设置标志位，不直接操作 AudioDevice/VAD
     // 所有 AudioDevice 和 VAD 操作都在主循环中执行，保证线程安全
     std::atomic<bool> barge_in_detected_in_callback{false};
+
+    // ============ 计时初始化 ============
+    std::signal(SIGINT, onSignal);    // Ctrl+C 时正常退出并打印报告
+    std::signal(SIGTERM, onSignal);
+    Timer::begin("TOTAL");                  // 全程运行时间
+    TestState timed_state = state;          // 当前正在计时的状态
+    Timer::begin(stateName(timed_state));
 
     while (running) {
         // 键盘输入始终检测（ESC 退出在两种模式下都需要）
@@ -267,7 +290,9 @@ int main(int argc, char* argv[]) {
             case TestState::RECOGNIZING:
                 {
                     std::cout << "[Recognizing]..." << std::flush;
+                    Timer::begin("ASR");
                     user_text = asr.transcribe(audio_buffer);
+                    Timer::end("ASR");
                     std::cout << "\r[You]: " << user_text << "               " << std::endl;
 
                     if (user_text.empty() || user_text.length() < 3) {
@@ -305,6 +330,7 @@ int main(int argc, char* argv[]) {
 
                     // P0-2 修复：LLM 回调中仅设置标志位，不直接操作 AudioDevice/VAD
                     // 所有 AudioDevice 和 VAD 操作都在主循环中执行，保证线程安全
+                    Timer::begin("LLM");
                     llm.generate_response(user_text, [&](std::string token) {
                         // P0-2 修复：回调中仅设置标志位，由主循环执行打断
                         if (run_mode == RunMode::VAD && !barge_in_triggered) {
@@ -351,6 +377,7 @@ int main(int argc, char* argv[]) {
                             }
                         }
                     });
+                    Timer::end("LLM");
 
                     // P0-2 修复：LLM 生成完成后，在主循环中执行打断检测
                     // 如果回调中检测到用户说话，在此处处理打断
@@ -381,7 +408,9 @@ int main(int argc, char* argv[]) {
                     if (!sentence_buffer.empty()) {
                         tts_pipeline.pushSentence(sentence_buffer);
                     }
+                    Timer::begin("TTS-wait");
                     tts_pipeline.finish();
+                    Timer::end("TTS-wait");
 
                     std::cout << "\033[0m" << std::endl;
 
@@ -444,8 +473,23 @@ int main(int argc, char* argv[]) {
                 break;
             }
 
+        // ---- 状态切换计时：每次状态迁移结束旧状态计时并开始新状态计时 ----
+        if (state != timed_state) {
+            Timer::end(stateName(timed_state));
+            timed_state = state;
+            Timer::begin(stateName(timed_state));
+        }
+
+        // Ctrl+C / SIGTERM：置标志位后由主循环安全退出
+        if (g_user_stop) running = false;
+
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
+
+    // ============ 计时收尾：打印最终报告 ============
+    Timer::end(stateName(timed_state));
+    Timer::end("TOTAL");
+    Timer::report();
 
     return 0;
 }

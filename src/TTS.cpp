@@ -18,39 +18,41 @@ TTSContext::~TTSContext() {
 }
 
 bool TTSContext::load_model(const std::string& model_dir) {
-    // 切换模型时一定要去AudioDevice.cpp里把PLAY_RATE也改一下！
-    // vits 44100
-    // Kokoro 24000
+    // 切换模型时一定要去AudioDevice.hpp里把PLAY_RATE也改一下！
+    // vits-icefall-zh-aishell3 输出 44100 Hz；原 Kokoro 为 24000 Hz
 
     SherpaOnnxOfflineTtsConfig config;
     memset(&config, 0, sizeof(config));
 
-    std::string kokoro_model = model_dir + "/model.int8.onnx";
-    std::string kokoro_voices = model_dir + "/voices.bin";
-    std::string kokoro_tokens = model_dir + "/tokens.txt";
-    std::string kokoro_lexicon = model_dir + "/lexicon-zh.txt," + model_dir + "/lexicon-gb-en.txt,"+ model_dir + "/lexicon-us-en.txt";
+    std::string vits_model   = model_dir + "/model.onnx";
+    std::string vits_lexicon = model_dir + "/lexicon.txt";
+    std::string vits_tokens  = model_dir + "/tokens.txt";
 
-    std::string kokoro_data_dir = model_dir + "/espeak-ng-data";
-    std::string kokoro_dict_dir = model_dir + "/dict";
-    std::string rule_fst = model_dir + "/date-zh.fst,"+ model_dir + "/number-zh.fst,"+ model_dir + "/phone-zh.fst";
-    config.model.kokoro.model = kokoro_model.c_str();
-    config.model.kokoro.voices = kokoro_voices.c_str();
-    config.model.kokoro.tokens = kokoro_tokens.c_str();
-    config.model.kokoro.lexicon = kokoro_lexicon.c_str();
-    config.model.kokoro.data_dir = kokoro_data_dir.c_str();
-    config.model.kokoro.dict_dir = kokoro_dict_dir.c_str();
-        
+    // icefall VITS 使用 lexicon，不需要 espeak-ng data_dir
+    config.model.vits.model   = vits_model.c_str();
+    config.model.vits.lexicon = vits_lexicon.c_str();
+    config.model.vits.tokens  = vits_tokens.c_str();
+    config.model.vits.data_dir = "";
+
+    // VITS 默认超参数
+    config.model.vits.noise_scale   = 0.667f;
+    config.model.vits.noise_scale_w = 0.8f;
+    config.model.vits.length_scale  = 1.0f;
+
     // 根据硬件配置线程数
     config.model.num_threads = 4;
     config.model.debug = 0;
 
-    // 生成规则
-    config.rule_fsts = rule_fst.c_str();
+    // 文本正则化规则 FST（phone/date/number 顺序与官方示例一致）
+    std::string rule_fsts = model_dir + "/phone.fst,"
+                          + model_dir + "/date.fst,"
+                          + model_dir + "/number.fst";
+    config.rule_fsts = rule_fsts.c_str();
     config.max_num_sentences = 1;
 
     tts = SherpaOnnxCreateOfflineTts(&config);
     if (!tts) {
-        std::cerr << "TTS Error: Failed to create Kokoro TTS." << std::endl;
+        std::cerr << "TTS Error: Failed to create VITS TTS." << std::endl;
         return false;
     }
     return true;

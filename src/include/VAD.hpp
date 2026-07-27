@@ -27,27 +27,18 @@ class AudioDevice;
 /**
  * @brief WebRTC VAD 封装类
  *
- * 将 WebRTC VAD 的 C API 封装为 C++ 对象，提供：
- * 1. 逐帧语音活动检测（双层过滤：能量 + 频谱）
- * 2. 自适应噪声底估计
- * 3. 启动校准阶段
- * 4. 自动端点检测（VAD 静音超时判定说话结束）
- * 5. 静音裁剪（去除录音首尾的静音段）
- * 6. 结构化日志输出（带时间戳和日志级别）
- * 7. 可配置的 SPEECH 状态静音容忍参数
- * 8. 打断（Barge-in）确认参数
+ * 提供逐帧语音活动检测、端点检测、静音裁剪与打断检测。
+ * 采用双层过滤：RMS 能量预过滤 + WebRTC VAD 频谱检测。
  *
- * 双层过滤架构：
- *   原始音频 → [RMS 能量检查] → [WebRTC VAD 频谱检查] → 最终判定
- *   只有能量和频谱同时判定为语音时，才认为是真正的语音。
- *
- * 使用流程：
+ * 典型使用流程：
+ * @code
  * VADDetector vad;
- * vad.init(16000, VADMode::QUALITY);  // 初始化
- * vad.reset();                         // 每轮对话开始前重置状态
+ * vad.init(16000, VADMode::QUALITY);    // 初始化
+ * vad.reset();                          // 每轮对话前重置状态
  * bool speech = vad.processFrame(data); // 逐帧检测
  * bool endpoint = vad.isEndpoint();     // 检查是否检测到端点
- * auto trimmed = vad.trimSilence(buf);  // 裁剪静音
+ * auto trimmed = vad.trimSilence(buf);  // 裁剪首尾静音
+ * @endcode
  */
 class VADDetector {
 public:
@@ -58,10 +49,10 @@ public:
      * 实际使用中建议从 QUALITY 开始，根据环境噪声调整。
      */
     enum class VADMode {
-        LOW_QUALITY = 0,      // 最宽松，适合安静环境
-        QUALITY = 1,          // 适中，推荐默认值
-        AGGRESSIVE = 2,       // 较严格，适合有背景噪声的环境
-        VERY_AGGRESSIVE = 3   // 最严格，仅检测明显语音
+        LOW_QUALITY = 0,      ///< 最宽松，适合安静环境
+        QUALITY = 1,          ///< 适中，推荐默认值
+        AGGRESSIVE = 2,       ///< 较严格，适合有背景噪声的环境
+        VERY_AGGRESSIVE = 3   ///< 最严格，仅检测明显语音
     };
 
     /**
@@ -71,10 +62,10 @@ public:
      * 用于状态机判断何时开始/停止录音。
      */
     enum class SpeechState {
-        SILENCE,    // 当前帧为静音
-        SPEECH,     // 当前帧为语音，但尚未超过最短时长阈值
-        CONFIRMED,  // 已确认语音（连续语音帧超过最短时长），正在说话
-        ENDPOINT    // 检测到端点（确认语音后出现持续静音超时）
+        SILENCE,    ///< 当前帧为静音
+        SPEECH,     ///< 当前帧为语音，但尚未超过最短时长阈值
+        CONFIRMED,  ///< 已确认语音（连续语音帧超过最短时长），正在说话
+        ENDPOINT    ///< 检测到端点（确认语音后出现持续静音超时）
     };
 
     /**
@@ -84,10 +75,10 @@ public:
      * 生产环境建议设为 INFO 或 WARNING 以减少日志量。
      */
     enum class LogLevel {
-        DEBUG,    // 详细状态转换信息，含每帧能量数据
-        INFO,     // 关键事件（触发、结束、打断、校准完成）
-        WARNING,  // 异常但可恢复
-        ERROR     // 严重错误
+        DEBUG,    ///< 详细状态转换信息，含每帧能量数据
+        INFO,     ///< 关键事件（触发、结束、打断、校准完成）
+        WARNING,  ///< 异常但可恢复
+        ERROR     ///< 严重错误
     };
 
     VADDetector();
@@ -254,40 +245,40 @@ public:
     float getCurrentRMS() const;
 
 private:
-    VadInst* vad_handle_;      // 直接使用原版头文件中的 VadInst 类型
-    int sample_rate_;
-    VADMode mode_;
-    int frame_ms_;
-    int frame_samples_;
+    VadInst* vad_handle_;      ///< WebRTC VAD 实例句柄
+    int sample_rate_;          ///< 采样率（Hz）
+    VADMode mode_;             ///< 当前灵敏度模式
+    int frame_ms_;             ///< 帧长（ms）
+    int frame_samples_;        ///< 每帧采样点数
 
     // 端点检测状态
-    SpeechState speech_state_;
-    int speech_frames_;
-    int silence_frames_;
-    int total_speech_frames_;
+    SpeechState speech_state_; ///< 当前语音活动状态
+    int speech_frames_;        ///< 连续语音帧计数
+    int silence_frames_;       ///< 连续静音帧计数
+    int total_speech_frames_;  ///< 总语音帧计数
 
     // 可调参数
-    int speech_confirm_frames_;
-    int silence_timeout_frames_;
-    int speech_tolerance_frames_;     // SPEECH 状态静音容忍帧数
-    int barge_in_confirm_frames_;     // 打断确认帧数
+    int speech_confirm_frames_;       ///< 语音确认所需连续帧数
+    int silence_timeout_frames_;      ///< 端点检测静音超时帧数
+    int speech_tolerance_frames_;     ///< SPEECH 状态静音容忍帧数
+    int barge_in_confirm_frames_;     ///< 打断确认帧数
 
     // 日志级别
-    LogLevel log_level_;
+    LogLevel log_level_;       ///< 当前日志级别
 
     // 能量预过滤
-    bool energy_filter_enabled_;      // 能量预过滤开关
-    float energy_threshold_;          // 绝对最低 RMS 阈值
-    float energy_snr_threshold_;      // SNR 倍数阈值
-    float noise_floor_;               // 自适应噪声底估计
-    float noise_floor_alpha_;         // 噪声底 EMA 平滑系数
-    float current_rms_;               // 最近一帧 RMS
+    bool energy_filter_enabled_; ///< 能量预过滤开关
+    float energy_threshold_;     ///< 绝对最低 RMS 阈值
+    float energy_snr_threshold_; ///< SNR 倍数阈值
+    float noise_floor_;          ///< 自适应噪声底估计
+    float noise_floor_alpha_;    ///< 噪声底 EMA 平滑系数
+    float current_rms_;          ///< 最近一帧 RMS
 
     // 校准
-    int calibration_frames_;          // 校准帧数
-    int calibration_count_;           // 当前校准帧计数
-    bool calibrated_;                 // 是否已完成校准
-    float calibration_min_rms_;       // 校准期间记录的最小 RMS
+    int calibration_frames_;     ///< 校准帧数
+    int calibration_count_;      ///< 当前校准帧计数
+    bool calibrated_;            ///< 是否已完成校准
+    float calibration_min_rms_;  ///< 校准期间记录的最小 RMS
 
     // float32 → int16 转换缓冲区
     std::vector<int16_t> int16_buffer_;
@@ -316,13 +307,12 @@ private:
 /**
  * @brief VAD 轮询结果
  *
- * pollVAD 返回的结构体，携带帧内事件标志。
- * 原始版本只返回最终 SpeechState，多帧处理时中间事件可能丢失。
+ * pollVAD 返回的结构体，携带本轮处理后的最终状态及关键状态转换事件。
  */
 struct VADPollResult {
     VADDetector::SpeechState final_state;  ///< 本轮处理结束后的 VAD 状态
-    bool speech_confirmed;                  ///< 本轮是否发生了 SPEECH→CONFIRMED 转换
-    bool endpoint_detected;                 ///< 本轮是否发生了 →ENDPOINT 转换
+    bool speech_confirmed;                  ///< 本轮是否发生 SPEECH→CONFIRMED 转换
+    bool endpoint_detected;                 ///< 本轮是否发生 →ENDPOINT 转换
 };
 
 /**

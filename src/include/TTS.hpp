@@ -9,26 +9,38 @@
 #include <atomic>
 #include "sherpa-onnx/c-api/c-api.h"
 
-// 前向声明
-class AudioDevice;
+class AudioDevice;  ///< 前向声明，避免头文件循环依赖
 
 // ============================================================
 // TTSContext：TTS 引擎封装（同步接口，保持向后兼容）
 // ============================================================
 
+/**
+ * @brief Sherpa ONNX 离线 TTS 引擎封装
+ *
+ * 提供同步的 load_model / synthesize 接口，供上层按需调用。
+ */
 class TTSContext {
 public:
     TTSContext();
     ~TTSContext();
 
-    // 加载模型（传入解压后的模型文件夹路径）
+    /**
+     * @brief 加载 TTS 模型
+     * @param model_dir 解压后的模型文件夹路径
+     * @return true 加载成功
+     */
     bool load_model(const std::string& model_dir);
 
-    // 将文本合成为音频浮点数数组
+    /**
+     * @brief 将文本合成为音频
+     * @param text 待合成文本
+     * @return float32 PCM 音频数据
+     */
     std::vector<float> synthesize(const std::string& text);
 
 private:
-    const SherpaOnnxOfflineTts* tts = nullptr;
+    const SherpaOnnxOfflineTts* tts = nullptr;  ///< Sherpa ONNX TTS 实例
 };
 
 // ============================================================
@@ -96,25 +108,19 @@ public:
     void stop();
 
 private:
-    // 内部持有 TTSContext 实例
-    TTSContext tts_ctx_;
+    TTSContext tts_ctx_;                 ///< 内部 TTS 引擎实例
+    AudioDevice* audio_dev_ = nullptr;   ///< 音频设备指针，TTS 线程直接喂音频
 
-    // 音频设备指针（TTS 线程通过它直接喂音频到播放环形缓冲区）
-    AudioDevice* audio_dev_ = nullptr;
+    std::queue<std::string> sentence_queue_; ///< 句子队列（LLM 回调 → TTS 线程）
+    std::mutex sentence_mtx_;                ///< 句子队列互斥锁
+    std::condition_variable sentence_cv_;    ///< 句子队列条件变量
+    static constexpr int MAX_SENTENCE_QUEUE_SIZE = 8; ///< 句子队列最大长度
 
-    // 句子队列（LLM 回调 → TTS 线程）
-    std::queue<std::string> sentence_queue_;
-    std::mutex sentence_mtx_;
-    std::condition_variable sentence_cv_;
-    static constexpr int MAX_SENTENCE_QUEUE_SIZE = 8;
+    std::thread tts_thread_;             ///< TTS 工作线程
+    std::atomic<bool> running_{false};   ///< 流水线运行标志
 
-    // TTS 工作线程
-    std::thread tts_thread_;
-    std::atomic<bool> running_{false};
+    static constexpr const char* END_MARKER = "__PIPELINE_END__"; ///< 结束标记
 
-    // 结束标记
-    static constexpr const char* END_MARKER = "__PIPELINE_END__";
-
-    /// TTS 工作线程入口
+    /** @brief TTS 工作线程入口 */
     void ttsWorker();
 };

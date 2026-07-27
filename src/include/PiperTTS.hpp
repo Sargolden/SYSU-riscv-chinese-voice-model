@@ -4,21 +4,34 @@
 #include <vector>
 #include "piper.h"
 
+/**
+ * @brief Piper TTS 引擎封装
+ *
+ * 提供 Piper 语音合成模型的加载与同步文本转语音接口。
+ */
 class TTSContext {
 public:
     TTSContext();
     ~TTSContext();
 
-    // 加载模型（传入解压后的模型文件夹路径）
+    /**
+     * @brief 加载 Piper 模型
+     * @param model_dir 解压后的模型文件夹路径
+     * @return true 加载成功
+     */
     bool load_model(const std::string& model_dir);
 
-    // 将文本合成为音频浮点数数组
-    // speaker_id: 说话人ID (默认0)
-    // speed: 语速，1.0为正常 (默认1.0f)
-    std::vector<float> synthesize(const std::string& text, 
-                                  int speaker_id = 0, 
+    /**
+     * @brief 将文本合成为音频
+     * @param text       待合成文本
+     * @param speaker_id 说话人 ID（默认 0）
+     * @param speed      语速，1.0 为正常（默认 1.0）
+     * @return float32 PCM 音频数据
+     */
+    std::vector<float> synthesize(const std::string& text,
+                                  int speaker_id = 0,
                                   float speed = 1.0f);
 
 private:
-    piper_synthesizer* synth_ = nullptr;
+    piper_synthesizer* synth_ = nullptr;  ///< Piper 合成器实例
 };

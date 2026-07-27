@@ -100,11 +100,12 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     // --- 1. 记忆路由逻辑 (Memory Routing) ---
     if (n_past == 0) {
         // 第一轮对话：冷启动，需要加载 System Prompt
-        formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的生活朋友,问题的回答都遵循中国大陆的标准。请简短回答用户的问题，语言口语化，输出的数字全部采用中文数字或英文读法，不使用阿拉伯数字，不使用表情符号如emoji等。请务必极度精简你的Answer。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n\n";
+        // 使用 Qwen3.5 chat_template 的 enable_thinking=false 格式：assistant 开头放空 <think></think>，跳过思考
+        formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的生活朋友,问题的回答都遵循中国大陆的标准。请简短地完全使用中文回答用户的问题，语言口语化，输出的数字全部采用中文数字，不使用阿拉伯数字，不使用表情符号如emoji等。请务必极度精简你的答案。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
         add_special = true;
     } else {
         // 后续对话：热运行中，只需追加新的 User Prompt
-        formatted_prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
+        formatted_prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
         add_special = false;
     }
 
