@@ -1,12 +1,13 @@
 # 忽略文件夹
 build/
 build_riscv/
+build_simple/
 cmake-build-debug/
-tts_output/
-temp/
-tests/
-backup/
 spacemit-ort/
+
+# 忽略运行时配置 (模板见 config/default.ini.example)
+config/default.ini
+
 # 忽略 C++ 编译产物
 *.o
 *.so

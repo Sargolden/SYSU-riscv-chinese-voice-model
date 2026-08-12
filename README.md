@@ -1,49 +1,89 @@
-# 中山大学集成电路学院 2025-2026 大创项目 基于RISC-V的中文语音交互大模型部署
-## 项目简介
-截至2026年5月28日
-此项目为中山大学集成电路 2025-2026 大创项目。
-项目的基本情况：
-- 开发板环境：MilkV Jupiter M1 16GB RAM
-- 开发板系统环境： BianbuOS 2.0
-- 功能介绍：
-    - 本程序的基本流程为：[VAD/键盘触发——>录音——>ASR——>LLM——>TTS——>播音——>循环]
-    - 其中，TTS合成采用了句式流水合成。LLM一句话生成完毕后，TTS就会立马开始合成。
-- 各模块介绍
-    - VAD采用Google WebRtcVAD，源码存放在third_party/vad文件夹中
-    - AudioDevice模块采用Miniaudio
-    - ASR采用Whisper.cpp框架，模型暂定ggml-tiny
-    - LLM采用Llama.cpp框架，模型暂定Qwen3VL-2B-Q4_K_M
-    - TTS采用sherpa-onnx框架，模型暂定Kokoro_int8_multi_lang_v1_1
-- 模块详解项目文件夹下的CodeDoc.md，该文档由GLM5.1整理
+# 基于 RISC-V 的中文语音交互大模型部署
 
-## 使用教程
+中山大学集成电路学院 2025-2026 大创项目。
+
+在 MilkV Jupiter M1 (Spacemit X60, 16GB RAM, BianbuOS 2.0) 上部署完整的中文语音助手。
+
+## 流水线
+
+```
+VAD 触发 → 录音 → 离线 ASR (SenseVoice) → LLM (Qwen) → 流式 TTS (icefall VITS) → 播放 → 循环
+```
+
+## 目录结构
+
+```
+├── include/            # 头文件
+├── src/                # 源文件
+├── tests/              # 测试代码
+├── config/             # 配置文件模板
+├── scripts/            # 构建脚本
+├── docs/               # 详细文档
+├── third_party/        # 子模块 (llama.cpp, whisper.cpp, sherpa-onnx, miniaudio, WebRTC VAD)
+└── models/             # 模型文件 (自行下载, 不提交)
+```
+
+## 快速开始
+
 ### 下载模型
 
-在项目文件夹下自行创建models文件夹
-安装aria2c工具
+```bash
+mkdir models && cd models
+# ASR: SenseVoice int8
+aria2c -x 4 -s 4 https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/resolve/main/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
+tar xvf sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
 
-#### 下载ggml-tiny(ASR)
-<pre>
-cd models
-aria2c -c -x 4 -s 4 -o ggml-tiny.bin 'https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin?download=true'
-</pre>
+# LLM: Qwen3.5-0.8B Q4_0
+aria2c -x 16 -s 16 https://huggingface.co/Qwen/Qwen3.5-0.8B-Instruct-GGUF/resolve/main/Qwen3.5-0.8B-Instruct-Q4_0.gguf
 
-#### 下载Qwen3VL-2B-Q4_K_M模型(LLM)（需要安装好aria2c工具）
-<pre>
-cd models
-aria2c -x 16 -s 16 -k 1M --continue --console-log-level=warn \
-https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/main/Qwen3VL-2B-Instruct-Q4_K_M.gguf
-</pre>
-下载完成后请自行更改模型文件名字为Qwen3.5-0.8B-Q5_K_M.gguf
-
-#### 下载Kokoro_int8_multi_lang_v1_1(TTS)
-<pre>
-cd models
-wget https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2
-tar xvf vits-melo-tts-zh_en.tar.bz2
-rm vits-melo-tts-zh_en.tar.bz2
-</pre>
+# TTS: icefall VITS (zh aishell3)
+wget https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-icefall-zh-aishell3.tar.bz2
+tar xvf vits-icefall-zh-aishell3.tar.bz2
+```
 
 ### 编译
-请查看项目文件夹内的部署教程。
 
+```bash
+# x86 开发机
+./scripts/build_x86.sh
+
+# RISC-V 交叉编译 (需要 /opt/spacemit 工具链)
+./scripts/build_riscv.sh
+```
+
+### 运行
+
+```bash
+# VAD 自动模式 (默认)
+./build/voice_bot
+
+# 手动键盘模式
+./build/voice_bot --manual
+
+# 指定模型路径
+./build/voice_bot --llm-model ../models/Qwen3.5-0.8B-Q4_0.gguf \
+                  --asr-model ../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
+
+# LLM 自测
+./build/voice_bot --test-llm "今天天气怎么样"
+```
+
+### 参数
+
+| 参数 | 说明 | 默认值 |
+|------|------|--------|
+| `--vad` / `--manual` | 运行模式 | `--vad` |
+| `--llm-model <path>` | LLM 模型路径 | `../models/Qwen3.5-0.8B-Q4_0.gguf` |
+| `--asr-model <path>` | ASR 模型目录 | `../models/sherpa-onnx-sense-voice-...` |
+| `--tts-model <path>` | TTS 模型目录 | `../models/vits-icefall-zh-aishell3` |
+| `--play-rate <rate>` | 播放采样率 | `8000` |
+| `--threads <n>` | LLM 线程数 | `4` |
+| `--capture-device <alsa>` | 录音设备 | 自动检测 |
+| `--playback-device <alsa>` | 播放设备 | 自动检测 |
+| `--test-llm <prompt>` | LLM 自测模式 | — |
+| `--test-asr <wav>` | ASR 自测模式 | — |
+
+## 文档
+
+- [系统架构](docs/architecture.md)
+- [变更日志](docs/changelog.md)

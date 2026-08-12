@@ -58,6 +58,21 @@ set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 
+# RISC-V 加速选项必须在 add_subdirectory(llama.cpp) 之前设置，
+# 否则 llama.cpp 的 ggml 子构建读不到（GGML_RVV 等缓存变量在配置时点生效）
+if(TARGET_ARCH STREQUAL "riscv")
+    # llama.cpp / whisper.cpp 共享的 RVV 相关选项
+    set(GGML_RVV ON CACHE BOOL "RISC-V 下启用向量扩展" FORCE)
+    set(GGML_RV_ZFH ON CACHE BOOL "RISC-V 下启用 Zfh" FORCE)
+    set(GGML_RV_ZICBOP ON CACHE BOOL "RISC-V 下启用 Zicbop" FORCE)
+    set(GGML_RV_ZIHINTPAUSE ON CACHE BOOL "RISC-V 下启用 Zihintpause" FORCE)
+
+    # SpacemiT IME 硬件矩阵单元（官方支持，加速 Q4_0/Q4_1 的 i8i4 GEMM）
+    # 见 llama.cpp/docs/build-riscv64-spacemit.md
+    set(GGML_CPU_RISCV64_SPACEMIT ON CACHE BOOL "RISC-V 下启用 SpacemiT IME" FORCE)
+    set(RISCV64_SPACEMIT_IME_SPEC "RISCV64_SPACEMIT_IME1" CACHE STRING "SpacemiT IME 规格" FORCE)
+endif()
+
 if(TARGET_ARCH STREQUAL "riscv")
     set(GGML_BLAS OFF CACHE BOOL "RISC-V 下关闭 BLAS" FORCE)
     set(GGML_CUDA OFF CACHE BOOL "RISC-V 下关闭 CUDA" FORCE)
@@ -69,10 +84,17 @@ if(TARGET_ARCH STREQUAL "riscv")
 endif()
 add_subdirectory(third_party/llama.cpp)
 
+# SpacemiT IME 内核（ime1_kernels.cpp）使用 vmadot 指令（xsmtvdotii 扩展）。
+# ggml-cpu 自身的 -march 不带该扩展，会覆盖 toolchain 的 march，因此这里追加。
+# 注意：保留 ggml 自己的 rv64gc_zfh_v_zvfh_zicbop_zihintpause 基准（含标量 zfh），
+# 只在末尾补 xsmtvdotii。
+if(TARGET_ARCH STREQUAL "riscv" AND TARGET ggml-cpu)
+    target_compile_options(ggml-cpu PRIVATE -march=rv64gc_zfh_v_zvfh_zicbop_zihintpause_xsmtvdotii)
+endif()
+
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 if(TARGET_ARCH STREQUAL "riscv")
-    set(GGML_RVV ON CACHE BOOL "启用 RISC-V 向量扩展" FORCE)
     set(WHISPER_BLAS OFF CACHE BOOL "RISC-V 下关闭 BLAS" FORCE)
     set(WHISPER_CUBLAS OFF CACHE BOOL "RISC-V 下关闭 CUBLAS" FORCE)
     set(WHISPER_OPENBLAS OFF CACHE BOOL "RISC-V 下关闭 OpenBLAS" FORCE)
@@ -123,7 +145,7 @@ endif()
 # 6. 包含头文件目录
 # ==========================================================================
 include_directories(
-    ${CMAKE_SOURCE_DIR}/src/include
+    ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/third_party/llama.cpp/include
     ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/include
     ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/ggml/include
@@ -139,6 +161,7 @@ add_executable(voice_bot
     src/main.cpp
     src/AudioDevice_v2.1.cpp
     src/VAD.cpp
+    src/SileroVAD.cpp
     src/ASR.cpp
     src/LLM.cpp
     src/TTS.cpp
@@ -188,9 +211,9 @@ endif()
 # 9. 编译定义 (根据架构)
 # ==========================================================================
 if(TARGET_ARCH STREQUAL "x86")
-    target_compile_definitions(voice_bot PRIVATE TARGET_ARCH_X86)
+    target_compile_definitions(voice_bot PRIVATE TARGET_ARCH_X86 USE_SILERO_VAD)
 elseif(TARGET_ARCH STREQUAL "riscv")
-    target_compile_definitions(voice_bot PRIVATE TARGET_ARCH_RISCV)
+    target_compile_definitions(voice_bot PRIVATE TARGET_ARCH_RISCV USE_SILERO_VAD)
 endif()
 
 # ==========================================================================

@@ -4,7 +4,7 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/src/include",
+                "${workspaceFolder}/include",
                 "${workspaceFolder}/third_party/vad",
                 "${workspaceFolder}/third_party/llama.cpp/include",
                 "${workspaceFolder}/third_party/whisper.cpp/include",

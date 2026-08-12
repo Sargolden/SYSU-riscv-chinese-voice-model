@@ -17,7 +17,7 @@ TTSContext::~TTSContext() {
     }
 }
 
-bool TTSContext::load_model(const std::string& model_dir) {
+bool TTSContext::load_model(const std::string& model_dir, int num_threads) {
     // 切换模型时一定要去AudioDevice.hpp里把PLAY_RATE也改一下！
     // vits-icefall-zh-aishell3 输出 44100 Hz；原 Kokoro 为 24000 Hz
 
@@ -39,8 +39,8 @@ bool TTSContext::load_model(const std::string& model_dir) {
     config.model.vits.noise_scale_w = 0.8f;
     config.model.vits.length_scale  = 1.0f;
 
-    // 根据硬件配置线程数
-    config.model.num_threads = 4;
+    // 根据硬件配置线程数（与 LLM 并行时留出 CPU 余量）
+    config.model.num_threads = num_threads;
     config.model.debug = 0;
 
     // 文本正则化规则 FST（phone/date/number 顺序与官方示例一致）
@@ -71,7 +71,9 @@ std::vector<float> TTSContext::synthesize(const std::string& text) {
     std::cout << "[TTS] sample_rate=" << audio->sample_rate 
               << " | samples=" << audio->n << std::endl;
 
-    // ====== 调试：保存为立体声 WAV 文件 ======
+    sample_rate_ = audio->sample_rate;
+
+    // ====== DEBUG: save stereo WAV for verification ======
     {
         FILE* f = fopen("/tmp/tts_debug_stereo.wav", "wb");
         if (f) {
@@ -130,8 +132,8 @@ TTSPipeline::~TTSPipeline() {
     stop();
 }
 
-bool TTSPipeline::init(const std::string& model_dir) {
-    return tts_ctx_.load_model(model_dir);
+bool TTSPipeline::init(const std::string& model_dir, int num_threads) {
+    return tts_ctx_.load_model(model_dir, num_threads);
 }
 
 void TTSPipeline::start(AudioDevice& audio_dev) {

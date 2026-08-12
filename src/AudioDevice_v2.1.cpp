@@ -4,7 +4,9 @@
 
 const int buffersize = AudioFormat::buffer_frames;
 
-AudioDevice::AudioDevice(){
+AudioDevice::AudioDevice() : AudioDevice(AudioDeviceConfig{}) {}
+
+AudioDevice::AudioDevice(const AudioDeviceConfig& config) : config_(config) {
     ma_result result;
 
     // ==================== 录音设备初始化 ====================
@@ -16,7 +18,7 @@ AudioDevice::AudioDevice(){
     capture_config.pUserData = this;
 
     static ma_device_id capture_device_id;
-    strcpy(capture_device_id.alsa, "plughw:CARD=Device_1,DEV=0");
+    strcpy(capture_device_id.alsa, config_.capture_device_name);
     capture_config.capture.pDeviceID = &capture_device_id;
 
     // 预分配录音环形缓冲区内存
@@ -49,13 +51,13 @@ AudioDevice::AudioDevice(){
     play_config = ma_device_config_init(ma_device_type_playback);
     play_config.playback.format = AudioFormat::format;
     play_config.playback.channels = AudioFormat::play_channels;
-    play_config.sampleRate = AudioFormat::play_rate;
+    play_config.sampleRate = config_.play_rate;
     play_config.dataCallback = playCallback;
     play_config.pUserData = this;
 
 
     static ma_device_id playback_device_id;
-    strcpy(playback_device_id.alsa, "plughw:CARD=Device,DEV=0");
+    strcpy(playback_device_id.alsa, config_.playback_device_name);
     play_config.playback.pDeviceID = &playback_device_id;
 
     // 预分配播放环形缓冲区内存
@@ -306,22 +308,8 @@ std::vector<float> AudioDevice::fetchRecordedData() {
         out.insert(out.end(), temp_buf, temp_buf + frames_read * AudioFormat::channels);
         frames_read = readCaptureData(temp_buf, CHUNK_FRAMES);
     }
-    
-    // 44100 → 16000 重采样（简单线性插值）
-    if (AudioFormat::sample_rate != AudioFormat::asr_rate && !out.empty()) {
-        double ratio = static_cast<double>(AudioFormat::asr_rate) / AudioFormat::sample_rate;
-        size_t new_len = static_cast<size_t>(out.size() * ratio);
-        std::vector<float> resampled(new_len);
-        for (size_t i = 0; i < new_len; ++i) {
-            double src_idx = i / ratio;
-            size_t idx0 = static_cast<size_t>(src_idx);
-            size_t idx1 = std::min(idx0 + 1, out.size() - 1);
-            double frac = src_idx - idx0;
-            resampled[i] = static_cast<float>(out[idx0] * (1.0 - frac) + out[idx1] * frac);
-        }
-        return resampled;
-    }
-    
+
+    // 16k 直采：输出即 ASR/VAD 所需采样率，无需重采样
     return out;
 }
 
@@ -329,4 +317,8 @@ std::vector<float> AudioDevice::fetchRecordedData() {
 bool AudioDevice::isPlayBufferEmpty() const {
     // 如果播放环形缓冲区里没有可读的数据了，说明播完了
     return ma_pcm_rb_available_read(const_cast<ma_pcm_rb*>(&play_rb)) == 0;
+}
+
+int AudioDevice::getPlayRate() const {
+    return config_.play_rate;
 }

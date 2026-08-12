@@ -1,5 +1,4 @@
 #include "VAD.hpp"
-#include "AudioDevice_v2.1.hpp"
 
 #include <cmath>
 #include <algorithm>
@@ -23,7 +22,6 @@ VADDetector::VADDetector()
     , speech_confirm_frames_(15)        // 30ms × 15 = 450ms（提高确认门槛）
     , silence_timeout_frames_(26)       // 30ms × 26 ≈ 780ms ≈ 800ms
     , speech_tolerance_frames_(8)       // 30ms × 8 = 240ms
-    , barge_in_confirm_frames_(10)      // 30ms × 10 = 300ms（提高打断门槛）
     , log_level_(LogLevel::DEBUG)
     , energy_filter_enabled_(true)      // 默认启用能量预过滤
     , energy_threshold_(0.012f)         // 绝对最低 RMS ≈ -38 dBFS
@@ -84,7 +82,6 @@ bool VADDetector::init(int sample_rate, VADMode mode)
     speech_confirm_frames_ = 450 / frame_ms_;   // 450ms 确认
     silence_timeout_frames_ = 800 / frame_ms_;  // 800ms 超时
     speech_tolerance_frames_ = 240 / frame_ms_; // 240ms 容忍
-    barge_in_confirm_frames_ = 300 / frame_ms_; // 300ms 打断确认
 
     std::cout << "[VAD] 初始化成功"
               << " | 采样率: " << sample_rate_
@@ -170,18 +167,12 @@ bool VADDetector::processFrame(const float* float_data, size_t num_samples)
                 noise_floor_ = calibrated_floor;
             }
 
-            log(LogLevel::INFO, "Calibration complete | " +
-                std::to_string(calibration_frames_) + " frames (" +
-                std::to_string(calibration_frames_ * frame_ms_) + "ms)" +
-                " | min_rms=" + std::to_string(calibration_min_rms_) +
-                " | noise_floor=" + std::to_string(noise_floor_));
+            log(LogLevel::INFO, "校准完成");
         } else {
             if (calibration_count_ % 10 == 0) {
-                log(LogLevel::INFO, "Calibrating... " +
+                log(LogLevel::INFO, "校准中 " +
                     std::to_string(calibration_count_) + "/" +
-                    std::to_string(calibration_frames_) +
-                    " | rms=" + std::to_string(current_rms_) +
-                    " | noise_floor=" + std::to_string(noise_floor_));
+                    std::to_string(calibration_frames_));
             }
             return false;  // 校准期间不触发
         }
@@ -198,11 +189,6 @@ bool VADDetector::processFrame(const float* float_data, size_t num_samples)
 
         if (current_rms_ < effective_threshold) {
             energy_pass = false;
-
-            log(LogLevel::DEBUG, "Energy filtered | rms=" +
-                std::to_string(current_rms_) +
-                " < threshold=" + std::to_string(effective_threshold) +
-                " | noise_floor=" + std::to_string(noise_floor_));
 
             // 非语音帧更新噪声底
             updateNoiseFloor(current_rms_);
@@ -228,16 +214,7 @@ bool VADDetector::processFrame(const float* float_data, size_t num_samples)
         updateNoiseFloor(current_rms_);
     }
 
-    // ---- 6. DEBUG 日志：帧判定详情 ----
-    if (log_level_ <= LogLevel::DEBUG && energy_pass) {
-        log(LogLevel::DEBUG, "Frame | rms=" +
-            std::to_string(current_rms_) +
-            " | threshold=" + std::to_string(effective_threshold) +
-            " | energy=PASS | webrtc=" + std::string(webrtc_speech ? "SPEECH" : "SILENCE") +
-            " | decision=" + std::string(is_speech ? "SPEECH" : "SILENCE"));
-    }
-
-    // ---- 7. 更新端点检测状态机 ----
+    // ---- 6. 更新端点检测状态机 ----
     SpeechState prev_state = speech_state_;
 
     if (is_speech) {
@@ -250,8 +227,10 @@ bool VADDetector::processFrame(const float* float_data, size_t num_samples)
                 speech_state_ = SpeechState::SPEECH;
                 break;
             case SpeechState::SPEECH:
-                if (speech_frames_ >= speech_confirm_frames_) {
-                    speech_state_ = SpeechState::CONFIRMED;
+                {
+                    if (speech_frames_ >= speech_confirm_frames_) {
+                        speech_state_ = SpeechState::CONFIRMED;
+                    }
                 }
                 break;
             case SpeechState::CONFIRMED:
@@ -293,15 +272,10 @@ bool VADDetector::processFrame(const float* float_data, size_t num_samples)
         }
     }
 
-    // ---- 8. 状态转换日志 ----
-    if (speech_state_ != prev_state) {
-        log(LogLevel::INFO, std::string(stateToString(prev_state)) +
-            " -> " + std::string(stateToString(speech_state_)) +
-            " | rms=" + std::to_string(current_rms_) +
-            " | threshold=" + std::to_string(effective_threshold) +
-            " | noise_floor=" + std::to_string(noise_floor_) +
-            " | speech_frames=" + std::to_string(speech_frames_) +
-            " | silence_frames=" + std::to_string(silence_frames_));
+    // ---- 8. 关键事件日志：仅在确认语音时提示 ----
+    if (prev_state != VADDetector::SpeechState::CONFIRMED &&
+        speech_state_ == VADDetector::SpeechState::CONFIRMED) {
+        log(LogLevel::INFO, "识别成功");
     }
 
     return is_speech;
@@ -349,7 +323,6 @@ void VADDetector::setFrameLengthMs(int ms)
     speech_confirm_frames_ = 450 / frame_ms_;
     silence_timeout_frames_ = 800 / frame_ms_;
     speech_tolerance_frames_ = 240 / frame_ms_;
-    barge_in_confirm_frames_ = 300 / frame_ms_;
 }
 
 int VADDetector::getFrameSamples() const
@@ -361,17 +334,6 @@ void VADDetector::setSpeechToleranceMs(int ms)
 {
     speech_tolerance_frames_ = ms / frame_ms_;
     if (speech_tolerance_frames_ < 1) speech_tolerance_frames_ = 1;
-}
-
-void VADDetector::setBargeInConfirmFrames(int frames)
-{
-    barge_in_confirm_frames_ = frames;
-    if (barge_in_confirm_frames_ < 1) barge_in_confirm_frames_ = 1;
-}
-
-int VADDetector::getBargeInConfirmFrames() const
-{
-    return barge_in_confirm_frames_;
 }
 
 void VADDetector::setLogLevel(LogLevel level)
@@ -405,11 +367,6 @@ float VADDetector::getNoiseFloor() const
 float VADDetector::getCurrentRMS() const
 {
     return current_rms_;
-}
-
-bool VADDetector::isCalibrated() const
-{
-    return calibrated_;
 }
 
 // ============================================================
@@ -557,20 +514,7 @@ void VADDetector::log(LogLevel level, const std::string& message) const
 {
     if (level < log_level_) return;
 
-    auto now = std::chrono::system_clock::now();
-    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                  now.time_since_epoch()).count();
-
-    const char* level_str = "";
-    switch (level) {
-        case LogLevel::DEBUG:   level_str = "DEBUG"; break;
-        case LogLevel::INFO:    level_str = "INFO";  break;
-        case LogLevel::WARNING: level_str = "WARN";  break;
-        case LogLevel::ERROR:   level_str = "ERROR"; break;
-    }
-
-    std::cout << "[VAD][" << ms << "][" << level_str << "] "
-              << message << std::endl;
+    std::cout << "[VAD] " << message << std::endl;
 }
 
 // ============================================================
@@ -578,9 +522,8 @@ void VADDetector::log(LogLevel level, const std::string& message) const
 // ============================================================
 
 VADPollResult pollVAD(
-    AudioDevice& audio_dev,
     VADDetector& vad,
-    std::vector<float>& out_buffer,
+    const std::vector<float>& chunk,
     std::vector<float>& residual_buffer)
 {
     VADPollResult result;
@@ -588,8 +531,6 @@ VADPollResult pollVAD(
     result.speech_confirmed = false;
     result.endpoint_detected = false;
 
-    // 从环形缓冲区取出当前可用数据
-    std::vector<float> chunk = audio_dev.fetchRecordedData();
     if (chunk.empty()) {
         return result;
     }
@@ -599,9 +540,6 @@ VADPollResult pollVAD(
     combined.reserve(residual_buffer.size() + chunk.size());
     combined.insert(combined.end(), residual_buffer.begin(), residual_buffer.end());
     combined.insert(combined.end(), chunk.begin(), chunk.end());
-
-    // 累积到输出缓冲区（只累积新数据，不含残留）
-    out_buffer.insert(out_buffer.end(), chunk.begin(), chunk.end());
 
     // 逐帧送入 VAD，追踪帧内事件
     const int frame_samples = vad.getFrameSamples();
@@ -628,42 +566,4 @@ VADPollResult pollVAD(
     residual_buffer.assign(combined.begin() + offset, combined.end());
 
     return result;
-}
-
-// ============================================================
-// 模块级函数：detectBargeIn（从 main.cpp 迁移）
-// ============================================================
-
-bool detectBargeIn(
-    AudioDevice& audio_dev,
-    VADDetector& barge_in_vad,
-    std::vector<float>& residual)
-{
-    std::vector<float> chunk = audio_dev.fetchRecordedData();
-    if (chunk.empty()) return false;
-
-    // 拼接残留 + 新数据
-    std::vector<float> combined;
-    combined.reserve(residual.size() + chunk.size());
-    combined.insert(combined.end(), residual.begin(), residual.end());
-    combined.insert(combined.end(), chunk.begin(), chunk.end());
-
-    const int frame_samples = barge_in_vad.getFrameSamples();
-    size_t offset = 0;
-
-    while (offset + frame_samples <= combined.size()) {
-        barge_in_vad.processFrame(combined.data() + offset, frame_samples);
-        offset += frame_samples;
-
-        // 使用打断专用确认阈值
-        if (barge_in_vad.getSpeechState() == VADDetector::SpeechState::CONFIRMED) {
-            // 保留未处理完的残留数据
-            residual.assign(combined.begin() + offset, combined.end());
-            return true;
-        }
-    }
-
-    // 保留不足一帧的残留数据
-    residual.assign(combined.begin() + offset, combined.end());
-    return false;
 }

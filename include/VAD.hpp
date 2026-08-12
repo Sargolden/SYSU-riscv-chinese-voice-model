@@ -20,10 +20,6 @@ extern "C" {
 }
 #endif
 
-// 前向声明 AudioDevice，避免头文件循环依赖
-// VAD.cpp 中 #include "AudioDevice_v2.1.hpp" 获取完整定义
-class AudioDevice;
-
 /**
  * @brief WebRTC VAD 封装类
  *
@@ -172,15 +168,6 @@ public:
     void setSpeechToleranceMs(int ms);
 
     /**
-     * @brief 设置打断确认帧数阈值
-     * @param frames 连续语音帧数达到此值即触发打断
-     */
-    void setBargeInConfirmFrames(int frames);
-
-    /** @brief 获取打断确认帧数阈值 */
-    int getBargeInConfirmFrames() const;
-
-    /**
      * @brief 设置日志级别，低于此级别的日志不输出
      * @param level 最低输出级别
      */
@@ -226,18 +213,6 @@ public:
      */
     void setEnergySNRThreshold(float snr_multiplier);
 
-    /**
-     * @brief 设置启动校准时长（ms）
-     * @param ms 校准毫秒数
-     *
-     * 校准期间仅测量噪声底，不触发任何状态转换。
-     * 默认 1500ms（50 帧 × 30ms）。
-     */
-    void setCalibrationDurationMs(int ms);
-
-    /** @brief 是否已完成校准 */
-    bool isCalibrated() const;
-
     /** @brief 获取当前噪声底估计值（RMS） */
     float getNoiseFloor() const;
 
@@ -261,7 +236,6 @@ private:
     int speech_confirm_frames_;       ///< 语音确认所需连续帧数
     int silence_timeout_frames_;      ///< 端点检测静音超时帧数
     int speech_tolerance_frames_;     ///< SPEECH 状态静音容忍帧数
-    int barge_in_confirm_frames_;     ///< 打断确认帧数
 
     // 日志级别
     LogLevel log_level_;       ///< 当前日志级别
@@ -307,7 +281,7 @@ private:
 /**
  * @brief VAD 轮询结果
  *
- * pollVAD 返回的结构体，携带本轮处理后的最终状态及关键状态转换事件。
+ * pollVAD / pollBargeIn 返回的结构体，携带本轮处理后的最终状态及关键状态转换事件。
  */
 struct VADPollResult {
     VADDetector::SpeechState final_state;  ///< 本轮处理结束后的 VAD 状态
@@ -316,39 +290,20 @@ struct VADPollResult {
 };
 
 /**
- * @brief 从环形缓冲区中提取数据并逐帧送入 VAD 检测
+ * @brief 将一段音频逐帧送入 VAD 检测
  *
- * 从 AudioDevice 取出录音数据，拼接残留样本后逐帧送入 VAD，
- * 追踪帧内状态转换事件（speech_confirmed / endpoint_detected）。
+ * 拼接残留样本后逐帧送入 VAD，追踪帧内状态转换事件
+ * （speech_confirmed / endpoint_detected）。
  *
- * @param audio_dev        音频设备
- * @param vad              VAD 检测器
- * @param out_buffer       输出缓冲区，累积所有采集到的音频数据
- * @param residual_buffer  残留样本缓冲区，用于凑齐 VAD 帧长（跨轮次保留）
+ * 注意：调用方需自行从 AudioDevice 取回音频数据（fetchRecordedData），
+ * 并可将同一段数据同时喂给其他消费者（如流式 ASR），避免数据被多次取走。
+ *
+ * @param vad             VAD 检测器
+ * @param chunk           16kHz float32 音频数据（已重采样）
+ * @param residual_buffer 残留样本缓冲区，用于凑齐 VAD 帧长（跨轮次保留）
  * @return VADPollResult 包含最终状态和帧内事件标志
  */
 VADPollResult pollVAD(
-    AudioDevice& audio_dev,
     VADDetector& vad,
-    std::vector<float>& out_buffer,
+    const std::vector<float>& chunk,
     std::vector<float>& residual_buffer);
-
-/**
- * @brief 检测用户是否正在说话（用于打断场景）
- *
- * 从录音设备取数据送入独立 VAD 实例，检查是否达到 CONFIRMED 状态。
- * 使用独立的确认帧数阈值（barge_in_confirm_frames_），
- * 比正常 VAD 更严格，避免噪声误触发打断。
- *
- * 线程安全说明：此函数仅在主循环中调用，不在 LLM 回调中调用。
- * LLM 回调仅设置标志位，主循环负责检测和执行打断操作。
- *
- * @param audio_dev        音频设备（必须已在录音）
- * @param barge_in_vad     打断检测专用 VAD 实例（独立于主流程 vad）
- * @param residual         残留样本缓冲区（跨轮次保留，凑齐 VAD 帧长）
- * @return true 检测到用户正在说话，应触发打断
- */
-bool detectBargeIn(
-    AudioDevice& audio_dev,
-    VADDetector& barge_in_vad,
-    std::vector<float>& residual);

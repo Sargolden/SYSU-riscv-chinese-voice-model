@@ -3,8 +3,71 @@
 #include <cstring>
 #include <algorithm>
 
+/**
+ * @brief llama.cpp 日志回调：过滤打断（barge-in）期间必然触发的 decode 失败日志。
+ *
+ * llama_decode 被 abort 回调中断时会输出 ERROR 级别的 graph_compute /
+ * process_ubatch / decode 失败消息，这些是打断操作的预期行为，不是真正的错误。
+ * 此处将它们降级到静默，其余日志照常输出。
+ */
+static void llmLogFilter(ggml_log_level level, const char* text, void* /*user_data*/) {
+    static const char* skip[] = {
+        "graph_compute: ggml_backend_sched_graph_compute_async failed",
+        "process_ubatch: failed to compute graph",
+        "decode: removing memory module entries",
+        "llama_decode: failed to decode, ret =",
+    };
+    for (const char* s : skip) {
+        if (strstr(text, s)) {
+            return;  // 打断预期行为，不输出
+        }
+    }
+    // 其余日志原样输出
+    fputs(text, level >= GGML_LOG_LEVEL_WARN ? stderr : stdout);
+}
+
 LLMContext::LLMContext() {
     llama_backend_init();
+    llama_log_set(llmLogFilter, nullptr);
+}
+
+/**
+ * @brief 构建采样器链（load_model 与 rebuild_context 共用）
+ *
+ * 关键：用 logit bias 屏蔽 <think> 标签——Qwen3.5 系模型（尤其 2B）
+ * 对"不要思考"指令遵循度差，会输出长思维链拖慢回答。
+ * 物理上禁止模型输出 think 标签是最可靠的非思考手段。
+ */
+void LLMContext::init_sampler() {
+    sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
+    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.2f));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.9f, 1));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(40));
+    // 重复惩罚：抑制小模型在低温度下的病态重复循环（在 top-k 之后生效，只惩罚候选集）
+    llama_sampler_chain_add(sampler, llama_sampler_init_penalties(128, 1.25f, 0.0f, 0.0f));
+
+    // 屏蔽 <think> 标签（含可能的换行前缀 Ċ<think>），强制非思考模式
+    const llama_vocab* vocab = llama_model_get_vocab(model);
+    const char* think_strs[] = { "<think>", "Ċ<think>", "\n<think>" };
+    llama_logit_bias biases[8];
+    int n_bias = 0;
+    for (const char* s : think_strs) {
+        std::vector<llama_token> t = tokenize(s, false, true);
+        for (llama_token tok : t) {
+            if (n_bias < 8) {
+                biases[n_bias].token = tok;
+                biases[n_bias].bias = -1e9f;  // 近似 -inf，禁止采样
+                ++n_bias;
+            }
+        }
+    }
+    if (n_bias > 0) {
+        llama_sampler_chain_add(sampler, llama_sampler_init_logit_bias(
+            llama_vocab_n_tokens(vocab), n_bias, biases));
+        std::cout << "[LLM] 已屏蔽 <think> 标签（" << n_bias << " 个 token），强制非思考模式" << std::endl;
+    }
+
+    llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 }
 
 LLMContext::~LLMContext() {
@@ -14,7 +77,8 @@ LLMContext::~LLMContext() {
     llama_backend_free();
 }
 
-bool LLMContext::load_model(const std::string& model_path) {
+bool LLMContext::load_model(const std::string& model_path, int n_threads) {
+    n_threads_ = n_threads;
     llama_model_params model_params = llama_model_default_params();
     model = llama_model_load_from_file(model_path.c_str(), model_params);
     if (!model) {
@@ -24,16 +88,13 @@ bool LLMContext::load_model(const std::string& model_path) {
 
     llama_context_params ctx_params = llama_context_default_params();
     ctx_params.n_ctx = max_context;
-    ctx_params.n_threads = 4;
+    ctx_params.n_threads = n_threads_;
+    n_threads_ = ctx_params.n_threads;
 
     ctx = llama_init_from_model(model, ctx_params);
     if (!ctx) return false;
 
-    sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
-    llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.7f));
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.9f, 1));
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(40));
-    llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+    init_sampler();
 
     return true;
 }
@@ -59,60 +120,117 @@ std::string LLMContext::token_to_str(llama_token token) {
 }
 
 void LLMContext::sliding_window_evict(int tokens_to_add) {
-    int total_needed = n_past + tokens_to_add + sliding_window_reserve;
+    const int sys_len = static_cast<int>(sys_tokens_.size());
 
-    if (total_needed <= max_context) {
-        return;  // 还有空间，无需回收
+    // 空间足够则无需驱逐
+    if (n_past + tokens_to_add + sliding_window_reserve <= max_context) {
+        return;
     }
 
-    if (n_past <= sliding_window_keep) {
-        // 当前上下文已经很短了，无法再裁剪，只能清空重来
-        std::cout << "\n\033[33m[System: Memory Full. Resetting KV Cache...]\033[0m\n" << std::endl;
+    // 本次需要塞入 tokens_to_add + reserve，可保留的对话长度：
+    // 在系统提示固定后，其余空间分配给"对话 + 新输入 + 预留"
+    int keep = std::min(sliding_window_keep, max_context - sys_len - tokens_to_add - sliding_window_reserve);
+
+    // 极端情况：连 system + 最小对话都放不下 → 清空 KV 冷启动重建
+    if (keep <= 0 || n_past - sys_len <= keep) {
+        if (verbose_evict_) {
+            std::cout << "\n\033[33m[System: Memory Full. Resetting KV Cache...]\033[0m\n" << std::endl;
+        }
         llama_memory_seq_rm(llama_get_memory(ctx), -1, -1, -1);
         n_past = 0;
         return;
     }
 
-    // 需要丢弃的 token 数
-    int discard = n_past - sliding_window_keep;
+    // 丢弃最旧的 (n_past - sys_len - keep) 个对话 token，System Prompt 不动
+    const int discard = n_past - sys_len - keep;
 
-    std::cout << "\n\033[33m[System: KV Cache sliding window evict, discarding "
-              << discard << " tokens, keeping " << sliding_window_keep << "]\033[0m\n" << std::endl;
+    if (verbose_evict_) {
+        std::cout << "\n\033[33m[System: KV sliding window evict " << discard
+                  << " tokens, keep " << keep << " dialog tokens, "
+                  << "system prompt " << sys_len << " pinned]\033[0m\n" << std::endl;
+    }
 
-    // 删除最早的 discard 个 token 的 KV Cache
-    llama_memory_seq_rm(llama_get_memory(ctx), 0, 0, discard);
+    llama_memory_seq_rm(llama_get_memory(ctx), 0, sys_len, sys_len + discard);
+    // 将剩余对话 KV 从 [sys_len+discard, n_past) 平移到 [sys_len, sys_len+keep)
+    llama_memory_seq_add(llama_get_memory(ctx), 0, sys_len + discard, n_past, -discard);
 
-    // 将剩余的 KV Cache 从位置 [discard, n_past) 平移到 [0, n_past - discard)
-    // 注意：llama_memory_seq_shift 的参数是 (memory, seq_id, p0, p1, delta)
-    // p0=discard, p1=n_past, delta=-discard
-    llama_memory_seq_cp(llama_get_memory(ctx), 0, 0, discard, n_past - discard);
+    n_past = sys_len + keep;
+}
 
-    // 更新写指针
-    n_past = sliding_window_keep;
+void LLMContext::rebuild_context() {
+    // 完全重建 llama_context：混合架构模型（含 recurrent/SSM 层）的循环状态
+    // 无法通过 seq_rm 彻底清除，只能重建。sampler 一并重建（干净）。
+    if (ctx) {
+        llama_free(ctx);
+        ctx = nullptr;
+    }
+
+    llama_context_params ctx_params = llama_context_default_params();
+    ctx_params.n_ctx = max_context;
+    ctx_params.n_threads = n_threads_;
+
+    ctx = llama_init_from_model(model, ctx_params);
+    if (!ctx) {
+        std::cerr << "LLM Error: 上下文重建失败" << std::endl;
+        return;
+    }
+
+    // 重新注册 abort 回调
+    llama_set_abort_callback(ctx, [](void* data) -> bool {
+        return static_cast<LLMContext*>(data)->stop_requested_.load();
+    }, this);
+
+    // 重建 sampler（含 think 屏蔽）
+    if (sampler) {
+        llama_sampler_free(sampler);
+        sampler = nullptr;
+    }
+    init_sampler();
+
+    n_past = 0;
+    std::cout << "\033[33m[System: 解码异常，推理上下文已重建]\033[0m" << std::endl;
 }
 
 void LLMContext::generate_response(const std::string& prompt, std::function<void(std::string)> on_token) {
     if (!ctx || !model) return;
 
+    stop_requested_ = false;
+
+    // 注册 abort 回调：decode 过程中周期检查，返回 true 立即中止本次解码
+    llama_set_abort_callback(ctx, [](void* data) -> bool {
+        return static_cast<LLMContext*>(data)->stop_requested_.load();
+    }, this);
+
     std::string formatted_prompt;
     bool add_special = false;
 
     // --- 1. 记忆路由逻辑 (Memory Routing) ---
+    // 非思考模式：assistant 直接开始回答，不插入 <think> 标签（Qwen 系列空思考块
+    // 无法可靠抑制思考，会白白生成大量被丢弃的思考 token，拖慢回答）
+    const std::string sys_prompt =
+        "<|im_start|>system\n你叫做小萨，是用户的生活朋友,问题的回答都遵循中国大陆的标准。请简短地完全使用中文回答用户的问题，语言口语化，输出的数字全部采用中文数字，不使用阿拉伯数字，不使用表情符号如emoji等。回答时严禁进行任何思考，禁止输出思考过程，直接给出答案，请务必极度精简你的答案。<|im_end|>\n";
+
+    std::vector<llama_token> tokens;
     if (n_past == 0) {
         // 第一轮对话：冷启动，需要加载 System Prompt
-        // 使用 Qwen3.5 chat_template 的 enable_thinking=false 格式：assistant 开头放空 <think></think>，跳过思考
-        formatted_prompt = "<|im_start|>system\n你叫做小萨，是用户的生活朋友,问题的回答都遵循中国大陆的标准。请简短地完全使用中文回答用户的问题，语言口语化，输出的数字全部采用中文数字，不使用阿拉伯数字，不使用表情符号如emoji等。请务必极度精简你的答案。<|im_end|>\n<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
-        add_special = true;
+        if (sys_tokens_.empty()) {
+            // 记录 System Prompt 的 token（含 BOS），后续驱逐时钉在头部
+            sys_tokens_ = tokenize(sys_prompt, true, true);
+        }
+        tokens = sys_tokens_;
+        std::vector<llama_token> user_tokens = tokenize(
+            "<|im_start|>user\n" + prompt + "（直接回答，禁止任何思考过程，立即给出答案）<|im_end|>\n<|im_start|>assistant\n",
+            false, true);
+        tokens.insert(tokens.end(), user_tokens.begin(), user_tokens.end());
     } else {
         // 后续对话：热运行中，只需追加新的 User Prompt
-        formatted_prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
-        add_special = false;
+        tokens = tokenize(
+            "<|im_start|>user\n" + prompt + "（直接回答，禁止任何思考过程，立即给出答案）<|im_end|>\n<|im_start|>assistant\n",
+            false, true);
     }
 
-    std::vector<llama_token> tokens = tokenize(formatted_prompt, add_special, true);
-
     // KV Cache 滑动窗口回收（在 decode 之前检查）
-    sliding_window_evict(tokens.size());
+    sliding_window_evict(static_cast<int>(tokens.size()));
 
     llama_batch batch = llama_batch_init(512, 0, 1);
 
@@ -129,9 +247,23 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
 
     const llama_vocab * vocab = llama_model_get_vocab(model);
 
+    // decode 失败标志：中止/异常时 llama.cpp 会回滚 KV（移除 batch 起始后的条目），
+    // 而 n_past 无法与之同步——下一轮 M-RoPE 位置检查会失败（X > Y），LLM 瘫痪。
+    // 因此 decode 失败必须清空 KV 冷启动重建；仅在解码边界正常停止时可保留 KV。
+    bool kv_dirty = false;
+
     while (true) {
-        // 解码当前的 batch
-        if (llama_decode(ctx, batch) != 0) break;
+        // 打断检查：decode 之前（边界停止，KV 完整，可保留多轮记忆）
+        if (stop_requested_) break;
+
+        // 解码当前的 batch（abort callback 可中途打断）
+        if (llama_decode(ctx, batch) != 0) {
+            kv_dirty = true;  // 中止/失败：KV 已被回滚或部分写入
+            break;
+        }
+
+        // 打断检查：decode 之后（边界停止，KV 完整）
+        if (stop_requested_) break;
 
         // 更新写指针
         n_past += batch.n_tokens;
@@ -160,4 +292,10 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     }
 
     llama_batch_free(batch);
+
+    // 解码中止/失败：llama.cpp 的部分 KV 回滚 + seq_rm 清空都无法恢复
+    // 混合架构（recurrent/SSM）模型的循环状态，必须完全重建 context
+    if (kv_dirty) {
+        rebuild_context();
+    }
 }

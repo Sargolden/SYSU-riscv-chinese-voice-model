@@ -30,7 +30,7 @@ public:
      * @param model_dir 解压后的模型文件夹路径
      * @return true 加载成功
      */
-    bool load_model(const std::string& model_dir);
+    bool load_model(const std::string& model_dir, int num_threads = 2);
 
     /**
      * @brief 将文本合成为音频
@@ -39,8 +39,12 @@ public:
      */
     std::vector<float> synthesize(const std::string& text);
 
+    /** @brief 获取 TTS 模型输出采样率（首次合成后有效） */
+    int getSampleRate() const { return sample_rate_; }
+
 private:
     const SherpaOnnxOfflineTts* tts = nullptr;  ///< Sherpa ONNX TTS 实例
+    int sample_rate_ = 0;  ///< 模型输出采样率（首次合成后填充）
 };
 
 // ============================================================
@@ -72,7 +76,7 @@ public:
      * @param model_dir 模型目录路径
      * @return true 加载成功
      */
-    bool init(const std::string& model_dir);
+    bool init(const std::string& model_dir, int num_threads = 2);
 
     /**
      * @brief 启动流水线
@@ -106,6 +110,9 @@ public:
      * 停止 TTS 线程，清空队列。不等待未完成的合成。
      */
     void stop();
+
+    /** @brief 获取 TTS 模型输出采样率（首次合成后有效） */
+    int getSampleRate() const { return tts_ctx_.getSampleRate(); }
 
 private:
     TTSContext tts_ctx_;                 ///< 内部 TTS 引擎实例
