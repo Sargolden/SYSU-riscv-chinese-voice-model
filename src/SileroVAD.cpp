@@ -1,5 +1,6 @@
 #include "SileroVAD.hpp"
 #include <cstring>
+#include <exception>
 #include <iostream>
 
 SileroVAD::SileroVAD() {}
@@ -16,7 +17,8 @@ bool SileroVAD::init(const std::string& model_path,
                      float min_silence_duration,
                      float min_speech_duration,
                      float max_speech_duration,
-                     int32_t window_size) {
+                     int32_t window_size,
+                     const std::string& provider) {
     SherpaOnnxVadModelConfig config;
     memset(&config, 0, sizeof(config));
 
@@ -29,7 +31,7 @@ bool SileroVAD::init(const std::string& model_path,
 
     config.sample_rate = 16000;
     config.num_threads = 2;
-    config.provider = "cpu";
+    config.provider = provider.c_str();
     config.debug = 0;
 
     float buffer_size_seconds = 30.0f;
@@ -43,13 +45,19 @@ bool SileroVAD::init(const std::string& model_path,
               << " | min_silence=" << min_silence_duration << "s"
               << " | min_speech=" << min_speech_duration << "s"
               << " | window=" << window_size
+              << " | provider=" << provider
               << std::endl;
     return true;
 }
 
 void SileroVAD::acceptWaveform(const float* samples, int32_t n) {
     if (!vad_ || !samples || n <= 0) return;
-    SherpaOnnxVoiceActivityDetectorAcceptWaveform(vad_, samples, n);
+    try {
+        // EP 算子错误可能以 Ort::Exception 穿过 C API，接住防止 terminate 进程
+        SherpaOnnxVoiceActivityDetectorAcceptWaveform(vad_, samples, n);
+    } catch (const std::exception& e) {
+        std::cerr << "[SileroVAD] 推理异常(可能为 EP 算子错误): " << e.what() << std::endl;
+    }
 }
 
 bool SileroVAD::isEmpty() const {

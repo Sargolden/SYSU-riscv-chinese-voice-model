@@ -13,3 +13,6 @@
 [submodule "third_party/miniaudio"]
 	path = third_party/miniaudio
 	url = https://github.com/mackron/miniaudio.git
+[submodule "third_party/speexdsp"]
+	path = third_party/speexdsp
+	url = https://github.com/xiph/speexdsp.git

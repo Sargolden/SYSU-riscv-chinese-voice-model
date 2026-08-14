@@ -25,11 +25,26 @@ playback_device = default
 [asr]
 # ASR 离线识别线程数
 threads = 4
+# ASR 推理后端: spacemit / cpu
+# 板上实测(2026-08-14): SenseVoice int8 的 u8 量化权重 SpacemiT EP 不支持
+# ("weight dtype u8 not implemented")，必须用 cpu (RTF=0.25)
+provider = cpu
+
+[vad]
+# VAD 推理后端: spacemit / cpu
+# 板上实测: spacemit 正常，保留；如遇异常改回 cpu
+provider = spacemit
 
 [tts]
 # TTS 合成线程数
 threads = 4
+# TTS 推理后端: spacemit / cpu
+# 板上实测(2026-08-14): VITS 的 Transpose 算子 EP 内核报 "invalid perm"
+# 且导致进程 abort，必须用 cpu；代码已加 try/catch 兜底
+provider = cpu
 
 [llm]
-# LLM 推理线程数
+# LLM 推理线程数（decode）
 threads = 4
+# LLM prefill 批处理线程数
+n_threads_batch = 8

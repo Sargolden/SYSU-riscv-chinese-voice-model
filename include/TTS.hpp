@@ -10,6 +10,7 @@
 #include "sherpa-onnx/c-api/c-api.h"
 
 class AudioDevice;  ///< 前向声明，避免头文件循环依赖
+class FarEndRefBuffer;
 
 // ============================================================
 // TTSContext：TTS 引擎封装（同步接口，保持向后兼容）
@@ -30,7 +31,8 @@ public:
      * @param model_dir 解压后的模型文件夹路径
      * @return true 加载成功
      */
-    bool load_model(const std::string& model_dir, int num_threads = 2);
+    bool load_model(const std::string& model_dir, int num_threads = 2,
+                    const std::string& provider = "cpu");
 
     /**
      * @brief 将文本合成为音频
@@ -76,15 +78,17 @@ public:
      * @param model_dir 模型目录路径
      * @return true 加载成功
      */
-    bool init(const std::string& model_dir, int num_threads = 2);
+    bool init(const std::string& model_dir, int num_threads = 2,
+              const std::string& provider = "cpu");
 
     /**
      * @brief 启动流水线
      * @param audio_dev 音频设备引用（TTS 线程通过它直接喂音频）
+     * @param far_end_ref 远端参考缓冲（可选，为空则不开启 AEC 打断）
      *
      * 在 LLM generate_response 之前调用。
      */
-    void start(AudioDevice& audio_dev);
+    void start(AudioDevice& audio_dev, FarEndRefBuffer* far_end_ref = nullptr);
 
     /**
      * @brief 向流水线推入一个句子（非阻塞）
@@ -117,6 +121,7 @@ public:
 private:
     TTSContext tts_ctx_;                 ///< 内部 TTS 引擎实例
     AudioDevice* audio_dev_ = nullptr;   ///< 音频设备指针，TTS 线程直接喂音频
+    FarEndRefBuffer* far_end_ref_ = nullptr; ///< 远端参考缓冲，供 AEC 打断使用
 
     std::queue<std::string> sentence_queue_; ///< 句子队列（LLM 回调 → TTS 线程）
     std::mutex sentence_mtx_;                ///< 句子队列互斥锁

@@ -1,5 +1,7 @@
 #include "TTS.hpp"
 #include "AudioDevice_v2.1.hpp"
+#include "FarEndRefBuffer.hpp"
+#include <exception>
 #include <iostream>
 #include <cstring>
 #include <chrono>
@@ -17,7 +19,8 @@ TTSContext::~TTSContext() {
     }
 }
 
-bool TTSContext::load_model(const std::string& model_dir, int num_threads) {
+bool TTSContext::load_model(const std::string& model_dir, int num_threads,
+                            const std::string& provider) {
     // 切换模型时一定要去AudioDevice.hpp里把PLAY_RATE也改一下！
     // vits-icefall-zh-aishell3 输出 44100 Hz；原 Kokoro 为 24000 Hz
 
@@ -42,6 +45,7 @@ bool TTSContext::load_model(const std::string& model_dir, int num_threads) {
     // 根据硬件配置线程数（与 LLM 并行时留出 CPU 余量）
     config.model.num_threads = num_threads;
     config.model.debug = 0;
+    config.model.provider = provider.c_str();
 
     // 文本正则化规则 FST（phone/date/number 顺序与官方示例一致）
     std::string rule_fsts = model_dir + "/phone.fst,"
@@ -55,14 +59,23 @@ bool TTSContext::load_model(const std::string& model_dir, int num_threads) {
         std::cerr << "TTS Error: Failed to create VITS TTS." << std::endl;
         return false;
     }
+    std::cout << "[TTS] VITS 模型加载成功 | provider=" << provider << std::endl;
     return true;
 }
 
 std::vector<float> TTSContext::synthesize(const std::string& text) {
     if (!tts || text.empty()) return {};
 
-    const SherpaOnnxGeneratedAudio* audio = SherpaOnnxOfflineTtsGenerate(tts, text.c_str(), 12, 1.0f);
-    
+    const SherpaOnnxGeneratedAudio* audio = nullptr;
+    try {
+        // EP 算子不支持时会从 ORT 内部抛出 Ort::Exception（穿过 C API），
+        // 不接住会 terminate 整个进程；接住后本句静默跳过，流水线继续
+        audio = SherpaOnnxOfflineTtsGenerate(tts, text.c_str(), 12, 1.0f);
+    } catch (const std::exception& e) {
+        std::cerr << "[TTS] 合成异常(可能为 EP 算子错误): " << e.what() << std::endl;
+        return {};
+    }
+
     if (!audio) {
         std::cerr << "TTS Error: Generation failed." << std::endl;
         return {};
@@ -132,12 +145,14 @@ TTSPipeline::~TTSPipeline() {
     stop();
 }
 
-bool TTSPipeline::init(const std::string& model_dir, int num_threads) {
-    return tts_ctx_.load_model(model_dir, num_threads);
+bool TTSPipeline::init(const std::string& model_dir, int num_threads,
+                       const std::string& provider) {
+    return tts_ctx_.load_model(model_dir, num_threads, provider);
 }
 
-void TTSPipeline::start(AudioDevice& audio_dev) {
+void TTSPipeline::start(AudioDevice& audio_dev, FarEndRefBuffer* far_end_ref) {
     audio_dev_ = &audio_dev;
+    far_end_ref_ = far_end_ref;
     running_ = true;
 
     // 清空残留队列
@@ -193,6 +208,7 @@ void TTSPipeline::stop() {
     }
 
     audio_dev_ = nullptr;
+    far_end_ref_ = nullptr;
 }
 
 void TTSPipeline::ttsWorker() {
@@ -242,6 +258,10 @@ void TTSPipeline::ttsWorker() {
         // 直接喂入播放设备的环形缓冲区
         if (audio_dev_) {
             audio_dev_->queueAudio(audio_data);
+        }
+
+        if (far_end_ref_) {
+            far_end_ref_->push(audio_data, tts_ctx_.getSampleRate());
         }
     }
 }

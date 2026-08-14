@@ -246,7 +246,8 @@ OfflineASR::~OfflineASR() {
     }
 }
 
-bool OfflineASR::load_model(const std::string& model_dir, int num_threads) {
+bool OfflineASR::load_model(const std::string& model_dir, int num_threads,
+                            const std::string& provider) {
     std::string model_path = model_dir + "/model.int8.onnx";
     std::string tokens_path = model_dir + "/tokens.txt";
 
@@ -262,7 +263,7 @@ bool OfflineASR::load_model(const std::string& model_dir, int num_threads) {
 
     config.model_config.debug = 0;
     config.model_config.num_threads = num_threads;
-    config.model_config.provider = "cpu";
+    config.model_config.provider = provider.c_str();
     config.model_config.tokens = tokens_path.c_str();
     config.model_config.model_type = "";  // 空 = 自动检测
 
@@ -276,7 +277,7 @@ bool OfflineASR::load_model(const std::string& model_dir, int num_threads) {
         return false;
     }
 
-    std::cout << "[OfflineASR] SenseVoice 离线模型加载成功 | 语言: zh | ITN: on" << std::endl;
+    std::cout << "[OfflineASR] SenseVoice 离线模型加载成功 | 语言: zh | ITN: on | provider: " << provider << std::endl;
     return true;
 }
 

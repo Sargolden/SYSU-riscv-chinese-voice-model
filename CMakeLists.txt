@@ -123,23 +123,24 @@ add_subdirectory(third_party/sherpa-onnx)
 set(MINIAUDIO_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/third_party/miniaudio" CACHE PATH "miniaudio 头文件路径" FORCE)
 
 # ==========================================================================
-# 5. WebRTC VAD (改用原版 C 源码编译)
+# 5. SpeexDSP AEC (从精简子集编译，仅回声消除模块)
 # ==========================================================================
-set(VAD_ROOT_DIR "${CMAKE_SOURCE_DIR}/third_party/vad")
+set(SPEEXDSP_ROOT_DIR "${CMAKE_SOURCE_DIR}/third_party/speexdsp")
 
-# 收集原版 C 源码 (在 webrtc/common_audio/ 下递归查找)
-file(GLOB_RECURSE VAD_SOURCES "${VAD_ROOT_DIR}/webrtc/common_audio/*.c")
+set(SPEEXDSP_AEC_SOURCES
+    "${SPEEXDSP_ROOT_DIR}/libspeexdsp/mdf.c"
+    "${SPEEXDSP_ROOT_DIR}/libspeexdsp/fftwrap.c"
+    "${SPEEXDSP_ROOT_DIR}/libspeexdsp/smallft.c"
+)
 
-set(VAD_STUB_SOURCES "${VAD_ROOT_DIR}/webrtc/common_audio/vad/vad_stubs.c")
-
-if(VAD_SOURCES)
-    add_library(webrtc-vad STATIC ${VAD_SOURCES} ${VAD_STUB_SOURCES})
-    target_include_directories(webrtc-vad PUBLIC ${VAD_ROOT_DIR})
-    set_target_properties(webrtc-vad PROPERTIES LINKER_LANGUAGE C)
-    message(STATUS "[VAD] 成功找到 WebRTC VAD C 源文件，将编译为静态库")
-else()
-    message(WARNING "[VAD] 未在 ${VAD_ROOT_DIR}/webrtc/common_audio/ 下找到 .c 源文件，VAD 功能将被禁用！")
-endif()
+add_library(speexdsp-aec STATIC ${SPEEXDSP_AEC_SOURCES})
+target_include_directories(speexdsp-aec PUBLIC
+    "${SPEEXDSP_ROOT_DIR}/include"
+    "${SPEEXDSP_ROOT_DIR}/libspeexdsp"
+)
+target_compile_definitions(speexdsp-aec PRIVATE USE_SMALLFT FLOATING_POINT EXPORT=)
+set_target_properties(speexdsp-aec PROPERTIES LINKER_LANGUAGE C)
+message(STATUS "[AEC] SpeexDSP 回声消除模块就绪")
 
 # ==========================================================================
 # 6. 包含头文件目录
@@ -151,7 +152,6 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/ggml/include
     ${CMAKE_SOURCE_DIR}/third_party/sherpa-onnx
     ${MINIAUDIO_INCLUDE_DIR}
-    ${VAD_ROOT_DIR}
 )
 
 # ==========================================================================
@@ -160,12 +160,13 @@ include_directories(
 add_executable(voice_bot
     src/main.cpp
     src/AudioDevice_v2.1.cpp
-    src/VAD.cpp
     src/SileroVAD.cpp
     src/ASR.cpp
     src/LLM.cpp
     src/TTS.cpp
     src/Timer.cpp
+    src/AecProcessor.cpp
+    src/FarEndRefBuffer.cpp
 )
 
 # ==========================================================================
@@ -176,6 +177,7 @@ target_link_libraries(voice_bot
         whisper
         llama
         sherpa-onnx-c-api
+        speexdsp-aec
 )
 
 # RISC-V 动态库 RPATH（SpacemiT ORT 运行时依赖 libonnxruntime.so + libspacemit_ep.so）
@@ -185,12 +187,6 @@ if(TARGET_ARCH STREQUAL "riscv")
         BUILD_RPATH "$ORIGIN/lib"
         INSTALL_RPATH "$ORIGIN/lib"
     )
-endif()
-
-# 链接 WebRTC VAD 静态库（如果成功创建）
-if(TARGET webrtc-vad)
-    target_link_libraries(voice_bot PRIVATE webrtc-vad)
-    target_compile_definitions(voice_bot PRIVATE HAS_WEBRTC_VAD)
 endif()
 
 if(UNIX)

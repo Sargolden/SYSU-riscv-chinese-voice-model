@@ -77,8 +77,10 @@ LLMContext::~LLMContext() {
     llama_backend_free();
 }
 
-bool LLMContext::load_model(const std::string& model_path, int n_threads) {
+bool LLMContext::load_model(const std::string& model_path, int n_threads,
+                            int n_threads_batch) {
     n_threads_ = n_threads;
+    n_threads_batch_ = n_threads_batch;
     llama_model_params model_params = llama_model_default_params();
     model = llama_model_load_from_file(model_path.c_str(), model_params);
     if (!model) {
@@ -90,9 +92,19 @@ bool LLMContext::load_model(const std::string& model_path, int n_threads) {
     ctx_params.n_ctx = max_context;
     ctx_params.n_threads = n_threads_;
     n_threads_ = ctx_params.n_threads;
+    ctx_params.n_threads_batch = n_threads_batch_;
+    ctx_params.type_k = GGML_TYPE_Q8_0;
+    ctx_params.type_v = GGML_TYPE_Q8_0;
+    ctx_params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
 
     ctx = llama_init_from_model(model, ctx_params);
     if (!ctx) return false;
+
+    std::cout << "[LLM] KV cache: " << ggml_type_name(ctx_params.type_k)
+              << " / " << ggml_type_name(ctx_params.type_v)
+              << " | flash_attn: on"
+              << " | threads: " << n_threads_
+              << " (batch: " << n_threads_batch_ << ")" << std::endl;
 
     init_sampler();
 
@@ -168,6 +180,10 @@ void LLMContext::rebuild_context() {
     llama_context_params ctx_params = llama_context_default_params();
     ctx_params.n_ctx = max_context;
     ctx_params.n_threads = n_threads_;
+    ctx_params.n_threads_batch = n_threads_batch_;
+    ctx_params.type_k = GGML_TYPE_Q8_0;
+    ctx_params.type_v = GGML_TYPE_Q8_0;
+    ctx_params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
 
     ctx = llama_init_from_model(model, ctx_params);
     if (!ctx) {

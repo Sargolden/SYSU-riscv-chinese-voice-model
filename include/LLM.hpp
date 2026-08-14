@@ -23,9 +23,12 @@ public:
     /**
      * @brief 加载 GGUF 模型
      * @param model_path 模型文件路径
+     * @param n_threads 推理线程数（decode）
+     * @param n_threads_batch 批处理线程数（prefill）
      * @return true 加载成功
      */
-    bool load_model(const std::string& model_path, int n_threads = 4);
+    bool load_model(const std::string& model_path, int n_threads = 4,
+                    int n_threads_batch = 8);
 
     /**
      * @brief 流式生成回答
@@ -57,6 +60,7 @@ private:
     int n_past = 0;                     ///< 已使用的 KV Cache token 数
     int max_context = 2048;             ///< 最大上下文长度
     int n_threads_ = 8;                 ///< 推理线程数（context 重建时复用）
+    int n_threads_batch_ = 8;           ///< prefill 批处理线程数（context 重建时复用）
 
     // 滑动窗口参数
     int sliding_window_reserve = 200;   ///< 为新生成预留的 token 空间

@@ -47,7 +47,8 @@ public:
               float min_silence_duration = 0.5f,
               float min_speech_duration = 0.25f,
               float max_speech_duration = 20.0f,
-              int32_t window_size = 512);
+              int32_t window_size = 512,
+              const std::string& provider = "cpu");
 
     bool isAvailable() const { return vad_ != nullptr; }
 

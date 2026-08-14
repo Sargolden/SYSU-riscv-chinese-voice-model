@@ -110,7 +110,8 @@ public:
     OfflineASR(const OfflineASR&) = delete;
     OfflineASR& operator=(const OfflineASR&) = delete;
 
-    bool load_model(const std::string& model_dir, int num_threads = 2);
+    bool load_model(const std::string& model_dir, int num_threads = 2,
+                    const std::string& provider = "cpu");
     bool isAvailable() const { return recognizer_ != nullptr; }
 
     /**

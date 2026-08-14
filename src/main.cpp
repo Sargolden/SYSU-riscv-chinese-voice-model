@@ -7,15 +7,14 @@
 #include <fstream>
 #include <cstdint>
 #include "AudioDevice_v2.1.hpp"
-#include "VAD.hpp"
-#ifdef USE_SILERO_VAD
 #include "SileroVAD.hpp"
-#endif
 #include "ASR.hpp"
 #include "LLM.hpp"
 #include "TTS.hpp"
 #include "Timer.hpp"
 #include "IniParser.hpp"
+#include "AecProcessor.hpp"
+#include "FarEndRefBuffer.hpp"
 
 // Ctrl+C / SIGTERM 终止标志：仅置标志位，由主循环安全退出后打印计时报告
 static volatile std::sig_atomic_t g_user_stop = 0;
@@ -143,6 +142,16 @@ int main(int argc, char* argv[]) {
     int n_threads = 4;
     int n_asr_threads = 2;
     int n_tts_threads = 2;
+    int n_threads_batch = 8;
+#ifdef TARGET_ARCH_RISCV
+    std::string asr_provider = "spacemit";
+    std::string vad_provider = "spacemit";
+    std::string tts_provider = "spacemit";
+#else
+    std::string asr_provider = "cpu";
+    std::string vad_provider = "cpu";
+    std::string tts_provider = "cpu";
+#endif
 
     // ============ 加载 INI 配置 ============
     // 默认读取 config/default.ini，--config <path> 可指定其他文件
@@ -165,6 +174,10 @@ int main(int argc, char* argv[]) {
             if (ini.hasKey("asr", "threads"))  n_asr_threads  = ini.getInt("asr", "threads", 2);
             if (ini.hasKey("tts", "threads"))  n_tts_threads  = ini.getInt("tts", "threads", 2);
             if (ini.hasKey("llm", "threads"))  n_threads      = ini.getInt("llm", "threads", 4);
+            if (ini.hasKey("llm", "n_threads_batch")) n_threads_batch = ini.getInt("llm", "n_threads_batch", 8);
+            if (ini.hasKey("asr", "provider")) asr_provider = ini.get("asr", "provider");
+            if (ini.hasKey("vad", "provider")) vad_provider = ini.get("vad", "provider");
+            if (ini.hasKey("tts", "provider")) tts_provider = ini.get("tts", "provider");
             if (ini.hasKey("mode", "type")) {
                 std::string mode = ini.get("mode", "type");
                 if (mode == "manual") run_mode = RunMode::MANUAL;
@@ -209,6 +222,14 @@ int main(int argc, char* argv[]) {
             n_asr_threads = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--tts-threads") == 0 && i + 1 < argc) {
             n_tts_threads = std::atoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--llm-n-batch") == 0 && i + 1 < argc) {
+            n_threads_batch = std::atoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--asr-provider") == 0 && i + 1 < argc) {
+            asr_provider = argv[++i];
+        } else if (std::strcmp(argv[i], "--vad-provider") == 0 && i + 1 < argc) {
+            vad_provider = argv[++i];
+        } else if (std::strcmp(argv[i], "--tts-provider") == 0 && i + 1 < argc) {
+            tts_provider = argv[++i];
         } else if (std::strcmp(argv[i], "--config") == 0 && i + 1 < argc) {
             ++i;  // 已在 INI 加载阶段处理
         } else if (std::strcmp(argv[i], "--help") == 0) {
@@ -225,8 +246,12 @@ int main(int argc, char* argv[]) {
             std::cout << "  --capture-device <alsa>  录音 ALSA 设备名" << std::endl;
             std::cout << "  --playback-device <alsa> 播放 ALSA 设备名" << std::endl;
             std::cout << "  --threads <n>      LLM 推理线程数（默认: 4）" << std::endl;
+            std::cout << "  --llm-n-batch <n>  LLM prefill 批处理线程数（默认: 8）" << std::endl;
             std::cout << "  --asr-threads <n>  ASR 识别线程数（默认: 2）" << std::endl;
             std::cout << "  --tts-threads <n>  TTS 合成线程数（默认: 2）" << std::endl;
+            std::cout << "  --asr-provider <cpu|spacemit>  ASR 推理后端（RISC-V 默认: spacemit）" << std::endl;
+            std::cout << "  --vad-provider <cpu|spacemit>  VAD 推理后端（RISC-V 默认: spacemit）" << std::endl;
+            std::cout << "  --tts-provider <cpu|spacemit>  TTS 推理后端（RISC-V 默认: spacemit）" << std::endl;
             return 0;
         }
     }
@@ -238,7 +263,7 @@ int main(int argc, char* argv[]) {
         std::cout << "Loading Qwen (LLM)..." << std::endl;
         LLMContext llm;
         auto t_load0 = std::chrono::steady_clock::now();
-        if (!llm.load_model(llm_model_path)) return -1;
+        if (!llm.load_model(llm_model_path, n_threads, n_threads_batch)) return -1;
         auto t_load1 = std::chrono::steady_clock::now();
         double load_ms = std::chrono::duration<double, std::milli>(t_load1 - t_load0).count();
         std::cout << "[test-llm] 模型加载 " << load_ms / 1000.0 << "s" << std::endl;
@@ -307,7 +332,7 @@ int main(int argc, char* argv[]) {
         }
 
         OfflineASR asr_offline;
-        if (!asr_offline.load_model(asr_test_model)) return -1;
+        if (!asr_offline.load_model(asr_test_model, n_asr_threads, asr_provider)) return -1;
 
         auto t0 = std::chrono::steady_clock::now();
         std::string text = asr_offline.transcribe(samples);
@@ -328,37 +353,33 @@ int main(int argc, char* argv[]) {
     audio_cfg.play_rate = play_rate;
     AudioDevice audio_dev(audio_cfg);
 
-    // 2. 初始化 VAD（如果选择 VAD 模式）
-    VADDetector vad;
-    if (run_mode == RunMode::VAD) {
-        if (!vad.init(AudioFormat::asr_rate, VADDetector::VADMode::QUALITY)) {
-            std::cerr << "VAD 初始化失败，回退到手动模式" << std::endl;
-            run_mode = RunMode::MANUAL;
-        } else {
-            vad.setSpeechConfirmMs(450);
-            vad.setSilenceTimeoutMs(1500);
-            vad.setEnergyFilterEnabled(true);
-            vad.setEnergyThreshold(0.008f);
-            vad.setEnergySNRThreshold(2.0f);
-            vad.setLogLevel(VADDetector::LogLevel::INFO);
+    // 2. 加载 Silero VAD（唯一 VAD 引擎，带 AEC 打断支持）
+    SileroVAD silero_vad;
+    {
+        bool vad_ok = silero_vad.init("../models/silero_vad.onnx", 0.5f, 0.3f, 0.1f,
+                                      20.0f, 512, vad_provider);
+        if (!vad_ok) {
+            std::cerr << "[ERROR] Silero VAD 加载失败，无法继续" << std::endl;
+            return -1;
         }
     }
 
-#ifdef USE_SILERO_VAD
-    SileroVAD silero_vad;
-    if (run_mode == RunMode::VAD) {
-        // min_speech=0.1s: 缩短语音确认延迟，减少开头字词丢失
-        // min_silence=0.3s: 更快速的端点检测
-        if (!silero_vad.init("../models/silero_vad.onnx", 0.5f, 0.3f, 0.1f)) {
-            std::cerr << "[ERROR] Silero VAD 加载失败，回退到 WebRTC VAD 模式" << std::endl;
+    // 3. 初始化 AEC + 远端参考缓冲（打断机制核心组件）
+    AecProcessor aec;
+    FarEndRefBuffer far_end_ref;
+    {
+        int frame_samples = 480;  // 30ms @16kHz
+        if (!aec.init(AudioFormat::asr_rate, frame_samples, 128)) {
+            std::cerr << "[ERROR] AEC 初始化失败" << std::endl;
+            return -1;
         }
+        far_end_ref.setTargetRate(AudioFormat::asr_rate);
     }
-#endif
 
     // 3. 加载离线 ASR（sherpa-onnx SenseVoice 批式识别）
     std::cout << "Loading Offline ASR..." << std::endl;
     OfflineASR asr_offline;
-    bool asr_ok = asr_offline.load_model(asr_model_path, n_asr_threads);
+    bool asr_ok = asr_offline.load_model(asr_model_path, n_asr_threads, asr_provider);
     if (!asr_ok) {
         std::cerr << "Offline ASR 加载失败，终止" << std::endl;
         return -1;
@@ -367,12 +388,12 @@ int main(int argc, char* argv[]) {
     // 4. 加载 LLM (Qwen3.5-0.8B)
     std::cout << "Loading Qwen (LLM)..." << std::endl;
     LLMContext llm;
-    if (!llm.load_model(llm_model_path, n_threads)) return -1;
+    if (!llm.load_model(llm_model_path, n_threads, n_threads_batch)) return -1;
 
     // 5. 加载 TTS（使用流水线模式，LLM 生成时 TTS 并行合成）
     std::cout << "Loading Sherpa (TTS)..." << std::endl;
     TTSPipeline tts_pipeline;
-    if (!tts_pipeline.init(tts_model_path, n_tts_threads)) {
+    if (!tts_pipeline.init(tts_model_path, n_tts_threads, tts_provider)) {
         std::cerr << "Failed to load TTS model. Check path!" << std::endl;
         return -1;
     }
@@ -405,14 +426,10 @@ int main(int argc, char* argv[]) {
     // ============ 主循环 ============
     bool running = true;
     TestState state = TestState::IDLE;
-    std::vector<float> audio_buffer;    // whisper 后备模式的音频累积缓冲
     std::string user_text = "";
 
-    // VAD 模式专用状态
-    bool vad_confirmed = false;  // 是否已确认语音开始
-
-    // 主流程残留样本缓冲区（跨轮次保留，凑齐 VAD 帧长）
-    std::vector<float> vad_residual;
+    // Silero VAD 预滚缓冲：存最近 1s 音频，语音段就绪后追加到段前防止吞字
+    std::vector<float> pre_roll;
 
     // ============ 计时初始化 ============
     std::signal(SIGINT, onSignal);    // Ctrl+C 时正常退出并打印报告
@@ -432,7 +449,6 @@ int main(int argc, char* argv[]) {
             // ============================================================
             case TestState::IDLE:
                 if (run_mode == RunMode::MANUAL) {
-                    // ---- 手动模式：等待空格按下 ----
                     if (input == 1) {
                         if (audio_dev.isPlaying()) {
                             audio_dev.stopPlaying();
@@ -442,84 +458,7 @@ int main(int argc, char* argv[]) {
                         std::cout << "\n[Listening]..." << std::flush;
                     }
                 } else {
-                    // ---- VAD 模式：录音设备始终运行，持续检测 ----
-#ifdef USE_SILERO_VAD
-                    if (silero_vad.isAvailable()) {
-                        // -- Silero VAD 模式 --
-                        static std::vector<float> pre_roll;  // 预滚缓冲：存最近 1s 音频
-                        if (!audio_dev.isRecording()) {
-                            if (audio_dev.isPlaying()) {
-                                audio_dev.stopPlaying();
-                            }
-                            if (!audio_dev.startRecording()) {
-                                std::cerr << "[ERROR] IDLE: startRecording() 失败!" << std::endl;
-                            }
-                            silero_vad.reset();
-                            pre_roll.clear();
-                        }
-                        if (audio_dev.isPlaying()) {
-                            audio_dev.stopPlaying();
-                        }
-
-                        std::vector<float> chunk = audio_dev.fetchRecordedData();
-                        if (!chunk.empty()) {
-                            // 维护 1s 预滚缓冲区：存最近音频，语音段就绪后追加到段前
-                            pre_roll.insert(pre_roll.end(), chunk.begin(), chunk.end());
-                            const size_t max_pre_roll = 1 * AudioFormat::asr_rate;
-                            if (pre_roll.size() > max_pre_roll) {
-                                pre_roll.erase(pre_roll.begin(), pre_roll.end() - max_pre_roll);
-                            }
-                            silero_vad.acceptWaveform(chunk);
-                        }
-
-                        // 显示语音检测指示
-                        static bool was_detected = false;
-                        if (silero_vad.isDetected() && !was_detected) {
-                            std::cout << "\n[Listening]..." << std::flush;
-                            was_detected = true;
-                        }
-                        if (!silero_vad.isDetected()) {
-                            was_detected = false;
-                        }
-
-                        // 语音段就绪 → 直接转写
-                        if (!silero_vad.isEmpty()) {
-                            auto seg = silero_vad.front();
-                            audio_dev.stopRecording();
-
-                            // 预滚追加：将 VAD 检测前 ~0.5s 的音频拼到段首，防止吞字
-                            std::vector<float> full_audio;
-                            size_t pre_roll_samples = AudioFormat::asr_rate / 2;  // 0.5s
-                            if (pre_roll.size() > pre_roll_samples) {
-                                auto start = pre_roll.end() - pre_roll_samples;
-                                full_audio.insert(full_audio.end(), start, pre_roll.end());
-                            } else {
-                                full_audio = pre_roll;
-                            }
-                            full_audio.insert(full_audio.end(), seg.samples.begin(), seg.samples.end());
-
-                            std::string text;
-                            if (!full_audio.empty()) {
-                                std::cout << " [ASR] Transcribing "
-                                          << full_audio.size() / (float)AudioFormat::asr_rate
-                                          << "s..." << std::flush;
-                                text = asr_offline.transcribe(full_audio);
-                                std::cout << "\r                              \r" << std::flush;
-                            }
-                            silero_vad.pop();
-                            pre_roll.clear();
-
-                            if (isValidQuery(text)) {
-                                std::cout << "\r[You]: " << text << "               " << std::endl;
-                                user_text = text;
-                                state = TestState::GENERATING;
-                            }
-                        }
-                    } else
-#endif
-                    {
-                    // -- WebRTC VAD 模式（回退） --
-                    // 首次进入 IDLE 时启动录音设备
+                    // ---- VAD 模式：录音设备始终运行，Silero VAD 检测语音段 ----
                     if (!audio_dev.isRecording()) {
                         if (audio_dev.isPlaying()) {
                             audio_dev.stopPlaying();
@@ -527,10 +466,8 @@ int main(int argc, char* argv[]) {
                         if (!audio_dev.startRecording()) {
                             std::cerr << "[ERROR] IDLE: startRecording() 失败!" << std::endl;
                         }
-                        vad.reset();
-                        vad_confirmed = false;
-                        audio_buffer.clear();
-                        vad_residual.clear();
+                        silero_vad.reset();
+                        pre_roll.clear();
                     }
                     if (audio_dev.isPlaying()) {
                         audio_dev.stopPlaying();
@@ -538,26 +475,54 @@ int main(int argc, char* argv[]) {
 
                     std::vector<float> chunk = audio_dev.fetchRecordedData();
                     if (!chunk.empty()) {
-                        audio_buffer.insert(audio_buffer.end(), chunk.begin(), chunk.end());
-                        const size_t max_idle = 2 * AudioFormat::asr_rate;
-                        if (audio_buffer.size() > max_idle) {
-                            audio_buffer.erase(audio_buffer.begin(), audio_buffer.end() - max_idle);
+                        pre_roll.insert(pre_roll.end(), chunk.begin(), chunk.end());
+                        const size_t max_pre_roll = 1 * AudioFormat::asr_rate;
+                        if (pre_roll.size() > max_pre_roll) {
+                            pre_roll.erase(pre_roll.begin(), pre_roll.end() - max_pre_roll);
+                        }
+                        silero_vad.acceptWaveform(chunk);
+                    }
+
+                    static bool was_detected = false;
+                    if (silero_vad.isDetected() && !was_detected) {
+                        std::cout << "\n[Listening]..." << std::flush;
+                        was_detected = true;
+                    }
+                    if (!silero_vad.isDetected()) {
+                        was_detected = false;
+                    }
+
+                    if (!silero_vad.isEmpty()) {
+                        auto seg = silero_vad.front();
+                        audio_dev.stopRecording();
+
+                        std::vector<float> full_audio;
+                        size_t pre_roll_samples = AudioFormat::asr_rate / 2;
+                        if (pre_roll.size() > pre_roll_samples) {
+                            auto start = pre_roll.end() - pre_roll_samples;
+                            full_audio.insert(full_audio.end(), start, pre_roll.end());
+                        } else {
+                            full_audio = pre_roll;
+                        }
+                        full_audio.insert(full_audio.end(), seg.samples.begin(), seg.samples.end());
+
+                        std::string text;
+                        if (!full_audio.empty()) {
+                            std::cout << " [ASR] Transcribing "
+                                      << full_audio.size() / (float)AudioFormat::asr_rate
+                                      << "s..." << std::flush;
+                            text = asr_offline.transcribe(full_audio);
+                            std::cout << "\r                              \r" << std::flush;
+                        }
+                        silero_vad.pop();
+                        pre_roll.clear();
+
+                        if (isValidQuery(text)) {
+                            std::cout << "\r[You]: " << text << "               " << std::endl;
+                            user_text = text;
+                            state = TestState::GENERATING;
                         }
                     }
-                    VADPollResult vr = pollVAD(vad, chunk, vad_residual);
-
-                    if (vr.speech_confirmed && !vad_confirmed) {
-                        vad_confirmed = true;
-                        state = TestState::RECORDING;
-                        std::cout << "\n[VAD] Speech detected, recording..." << std::flush;
-                    }
-
-                    if (input == 1 && !vad_confirmed) {
-                        vad_confirmed = true;
-                        state = TestState::RECORDING;
-                        std::cout << "\n[Listening]..." << std::flush;
-                    }
-                    } // end WebRTC fallback
                 }
                 break;
 
@@ -566,45 +531,27 @@ int main(int argc, char* argv[]) {
             // ============================================================
             case TestState::RECORDING:
                 {
-                    // 持续取音频：VAD 端点检测 + （流式模式下）喂 ASR
                     std::vector<float> chunk = audio_dev.fetchRecordedData();
-                    VADPollResult vr;  // 仅 VAD 模式使用
-                    if (run_mode == RunMode::VAD) {
-                        vr = pollVAD(vad, chunk, vad_residual);
-                    }
-
-                    if (!chunk.empty()) {
-                        audio_buffer.insert(audio_buffer.end(), chunk.begin(), chunk.end());
-                    }
+                    static std::vector<float> audio_buffer;
+                    audio_buffer.insert(audio_buffer.end(), chunk.begin(), chunk.end());
 
                     bool recording_done = false;
-
                     if (run_mode == RunMode::MANUAL) {
                         if (input == 3) recording_done = true;
                     } else {
-                        // VAD 端点检测：检测到端点直接结束（离线 ASR 不需要双保险）
-                        if (vr.endpoint_detected) {
-                            std::cout << " [VAD] Endpoint detected." << std::endl;
-                            recording_done = true;
-                        }
-                        if (input == 3) {
-                            std::cout << " Done." << std::endl;
-                            recording_done = true;
-                        }
+                        if (input == 3) recording_done = true;
                     }
 
                     if (recording_done) {
                         std::vector<float> remaining = audio_dev.fetchRecordedData();
                         audio_dev.stopRecording();
-
                         audio_buffer.insert(audio_buffer.end(), remaining.begin(), remaining.end());
-                        audio_buffer = VADDetector::trimSilence(audio_buffer, AudioFormat::asr_rate);
 
                         std::string text;
                         if (!audio_buffer.empty()) {
                             std::cout << " [ASR] Transcribing " << audio_buffer.size() / (float)AudioFormat::asr_rate << "s..." << std::flush;
                             text = asr_offline.transcribe(audio_buffer);
-                            std::cout << "\r                              \r" << std::flush;  // 清除进度提示
+                            std::cout << "\r                              \r" << std::flush;
                         }
                         audio_buffer.clear();
 
@@ -633,7 +580,9 @@ int main(int argc, char* argv[]) {
                     bool is_thinking = false;
 
                     audio_dev.startPlaying();
-                    tts_pipeline.start(audio_dev);
+                    far_end_ref.clear();
+                    aec.reset();
+                    tts_pipeline.start(audio_dev, &far_end_ref);
 
                     Timer::begin("LLM");
                     std::atomic<bool> llm_done{false};
@@ -729,29 +678,78 @@ int main(int argc, char* argv[]) {
             // ============================================================
             case TestState::PLAYBACK:
                 {
+                    if (!audio_dev.isRecording()) {
+                        audio_dev.startRecording();
+                        silero_vad.reset();
+                    }
+
+                    static const int AEC_FRAME = 480;
+                    static auto pb_start = std::chrono::steady_clock::now();
                     static auto pb_empty_since = std::chrono::steady_clock::now();
                     static bool pb_was_empty = false;
-                    static auto pb_start = std::chrono::steady_clock::now();
+                    static int barge_detect_frames = 0;
+                    static const int BARGE_CONFIRM_FRAMES = 6;
+
                     static bool pb_first = true;
                     if (pb_first) {
                         pb_empty_since = std::chrono::steady_clock::now();
                         pb_was_empty = false;
                         pb_start = std::chrono::steady_clock::now();
+                        barge_detect_frames = 0;
                         pb_first = false;
                     }
 
-                    // 持续检测 TTS 缓冲区是否已经播完
+                    std::vector<float> mic_chunk = audio_dev.fetchRecordedData();
+                    bool barge_triggered = false;
+
+                    if (!mic_chunk.empty()) {
+                        std::vector<float> ref_frame(AEC_FRAME);
+                        std::vector<float> aec_out(AEC_FRAME);
+                        size_t offset = 0;
+
+                        while (offset + AEC_FRAME <= mic_chunk.size()) {
+                            bool has_ref = far_end_ref.fetchFrames(ref_frame.data(), AEC_FRAME);
+                            aec.processFrame(mic_chunk.data() + offset, ref_frame.data(), aec_out.data());
+
+                            silero_vad.acceptWaveform(aec_out);
+
+                            if (silero_vad.isDetected()) {
+                                barge_detect_frames++;
+                                if (barge_detect_frames >= BARGE_CONFIRM_FRAMES) {
+                                    barge_triggered = true;
+                                    break;
+                                }
+                            } else {
+                                barge_detect_frames = 0;
+                            }
+                            offset += AEC_FRAME;
+                        }
+                    }
+
+                    if (barge_triggered) {
+                        std::cout << "\n[INTERRUPT] 用户打断，停止播放" << std::endl;
+                        tts_pipeline.stop();
+                        audio_dev.stopPlaying();
+                        audio_dev.stopRecording();
+                        silero_vad.reset();
+                        far_end_ref.clear();
+                        aec.reset();
+                        pb_first = true;
+                        state = TestState::IDLE;
+                        break;
+                    }
+
                     if (audio_dev.isPlayBufferEmpty()) {
                         if (!pb_was_empty) {
                             pb_empty_since = std::chrono::steady_clock::now();
                             pb_was_empty = true;
-                            std::cout << "\n[PLAYBACK] 缓冲区已空，等待150ms后切换IDLE" << std::endl;
                         }
                         if (std::chrono::steady_clock::now() - pb_empty_since > std::chrono::milliseconds(150)) {
                             audio_dev.stopPlaying();
-                            if (run_mode == RunMode::VAD && audio_dev.isRecording()) {
-                                audio_dev.stopRecording();
-                            }
+                            audio_dev.stopRecording();
+                            silero_vad.reset();
+                            far_end_ref.clear();
+                            aec.reset();
                             pb_first = true;
                             state = TestState::IDLE;
                             break;
@@ -760,24 +758,24 @@ int main(int argc, char* argv[]) {
                         pb_was_empty = false;
                     }
 
-                    // 硬超时：30s 后强制退出 PLAYBACK
                     if (std::chrono::steady_clock::now() - pb_start > std::chrono::seconds(30)) {
                         std::cout << "\n[PLAYBACK] 30s 超时，强制退出" << std::endl;
                         audio_dev.stopPlaying();
-                        if (run_mode == RunMode::VAD && audio_dev.isRecording()) {
-                            audio_dev.stopRecording();
-                        }
+                        audio_dev.stopRecording();
+                        silero_vad.reset();
+                        far_end_ref.clear();
+                        aec.reset();
                         pb_first = true;
                         state = TestState::IDLE;
                         break;
                     }
 
-                    // 空格打断 TTS
-                    if (input == 1) {
+                    if (input == 2) {
                         audio_dev.stopPlaying();
-                        if (run_mode == RunMode::VAD && audio_dev.isRecording()) {
-                            audio_dev.stopRecording();
-                        }
+                        audio_dev.stopRecording();
+                        silero_vad.reset();
+                        far_end_ref.clear();
+                        aec.reset();
                         pb_first = true;
                         state = TestState::IDLE;
                         break;
