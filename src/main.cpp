@@ -6,6 +6,7 @@
 #include <csignal>
 #include <fstream>
 #include <cstdint>
+#include <pthread.h>
 #include "AudioDevice_v2.1.hpp"
 #include "SileroVAD.hpp"
 #include "ASR.hpp"
@@ -13,6 +14,7 @@
 #include "TTS.hpp"
 #include "Timer.hpp"
 #include "IniParser.hpp"
+#include "ThreadAffinity.hpp"
 #include "AecProcessor.hpp"
 #include "FarEndRefBuffer.hpp"
 
@@ -52,6 +54,15 @@ enum class RunMode {
 /** @brief 判断识别文本是否值得进入 LLM 轮 */
 static bool isValidQuery(const std::string& text) {
     return !text.empty() && text.length() >= 3;
+}
+
+/** @brief 统计 UTF-8 码点数（中文一字一码点），用于首句提前切分的长度判定 */
+static size_t utf8Len(const std::string& s) {
+    size_t n = 0;
+    for (unsigned char c : s) {
+        if ((c & 0xC0) != 0x80) ++n;  // 非 UTF-8 续字节即为码点起始
+    }
+    return n;
 }
 
 /**
@@ -132,6 +143,7 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> test_llm_rounds;
     std::string test_asr_wav;
     std::string test_asr_model_override;
+    std::string test_tts_text;
     int test_abort_round = 0;
     std::string llm_model_path = "../models/Qwen3.5-0.8B-Q4_0.gguf";
     std::string asr_model_path = "../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17";
@@ -143,6 +155,20 @@ int main(int argc, char* argv[]) {
     int n_asr_threads = 2;
     int n_tts_threads = 2;
     int n_threads_batch = 8;
+    // 线程亲和核集（P1-a）：X60 为 2 簇×4 核、每簇独立 1MB L2。
+    // 实测(2026-08-24)：LLM 默认【不绑核】——decode 4 线程无论绑不绑都是
+    // ~178ms/tok（调度器自会归簇），而 prefill 需要全 8 核：绑 0-3 会把
+    // 8 个 batch 线程挤进 4 核，hybrid 模型 prefill 直接慢 3.5 倍。
+    // tts=4-7 在生产流水线中把 TTS 隔离到簇 1，避免与 LLM 抢核；
+    // 若生产实测 decode 被抢核劣化，可经 ini 设 llm affinity=0-3（代价
+    // 是 prefill 变慢）。空串 = 不绑定
+    std::string llm_affinity = "";
+    std::string tts_affinity = "4-7";
+    bool tts_debug_wav = false;
+    // 首句提前切分长度（码点）：首句满 N 字即推 TTS 压首响延迟；0 = 关闭。
+    // 后续句子有逗号/句号切分 + TTS 流水线缓冲兜底，不需要提前切
+    int tts_first_len = 8;
+    int llm_n_predict = 200;  ///< 单轮生成 token 硬上限（防偶发长篇）
 #ifdef TARGET_ARCH_RISCV
     std::string asr_provider = "spacemit";
     std::string vad_provider = "spacemit";
@@ -175,6 +201,11 @@ int main(int argc, char* argv[]) {
             if (ini.hasKey("tts", "threads"))  n_tts_threads  = ini.getInt("tts", "threads", 2);
             if (ini.hasKey("llm", "threads"))  n_threads      = ini.getInt("llm", "threads", 4);
             if (ini.hasKey("llm", "n_threads_batch")) n_threads_batch = ini.getInt("llm", "n_threads_batch", 8);
+            if (ini.hasKey("llm", "n_predict")) llm_n_predict = ini.getInt("llm", "n_predict", 200);
+            if (ini.hasKey("llm", "affinity"))  llm_affinity   = ini.get("llm", "affinity");
+            if (ini.hasKey("tts", "affinity"))  tts_affinity   = ini.get("tts", "affinity");
+            if (ini.hasKey("tts", "debug_wav")) tts_debug_wav  = ini.getInt("tts", "debug_wav", 0) != 0;
+            if (ini.hasKey("tts", "first_sentence_len")) tts_first_len = ini.getInt("tts", "first_sentence_len", 8);
             if (ini.hasKey("asr", "provider")) asr_provider = ini.get("asr", "provider");
             if (ini.hasKey("vad", "provider")) vad_provider = ini.get("vad", "provider");
             if (ini.hasKey("tts", "provider")) tts_provider = ini.get("tts", "provider");
@@ -206,6 +237,8 @@ int main(int argc, char* argv[]) {
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 test_asr_model_override = argv[++i];
             }
+        } else if (std::strcmp(argv[i], "--test-tts") == 0 && i + 1 < argc) {
+            test_tts_text = argv[++i];
         } else if (std::strcmp(argv[i], "--asr-model") == 0 && i + 1 < argc) {
             asr_model_path = argv[++i];
         } else if (std::strcmp(argv[i], "--tts-model") == 0 && i + 1 < argc) {
@@ -224,6 +257,16 @@ int main(int argc, char* argv[]) {
             n_tts_threads = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--llm-n-batch") == 0 && i + 1 < argc) {
             n_threads_batch = std::atoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--llm-n-predict") == 0 && i + 1 < argc) {
+            llm_n_predict = std::atoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--llm-affinity") == 0 && i + 1 < argc) {
+            llm_affinity = argv[++i];
+        } else if (std::strcmp(argv[i], "--tts-affinity") == 0 && i + 1 < argc) {
+            tts_affinity = argv[++i];
+        } else if (std::strcmp(argv[i], "--tts-debug-wav") == 0) {
+            tts_debug_wav = true;
+        } else if (std::strcmp(argv[i], "--tts-first-len") == 0 && i + 1 < argc) {
+            tts_first_len = std::atoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--asr-provider") == 0 && i + 1 < argc) {
             asr_provider = argv[++i];
         } else if (std::strcmp(argv[i], "--vad-provider") == 0 && i + 1 < argc) {
@@ -239,6 +282,7 @@ int main(int argc, char* argv[]) {
             std::cout << "  --vad             VAD 自动检测模式（默认）" << std::endl;
             std::cout << "  --test-llm <prompt> [q2 q3...]  LLM 自测模式（支持多轮连续提问）" << std::endl;
             std::cout << "  --test-asr <wav> [model_dir]  ASR 自测模式（读 wav 测识别精度/速度）" << std::endl;
+            std::cout << "  --test-tts <text>  TTS 自测模式（合成 3 次测速度，配合 --tts-provider A/B）" << std::endl;
             std::cout << "  --llm-model <path>  LLM 模型路径（默认: ../models/Qwen3.5-2B-Q4_0.gguf）" << std::endl;
             std::cout << "  --asr-model <path>  ASR 模型目录路径（默认: ../models/sherpa-onnx-...-14M-...）" << std::endl;
             std::cout << "  --tts-model <path>  TTS 模型目录路径（默认: ../models/vits-icefall-zh-aishell3）" << std::endl;
@@ -247,6 +291,11 @@ int main(int argc, char* argv[]) {
             std::cout << "  --playback-device <alsa> 播放 ALSA 设备名" << std::endl;
             std::cout << "  --threads <n>      LLM 推理线程数（默认: 4）" << std::endl;
             std::cout << "  --llm-n-batch <n>  LLM prefill 批处理线程数（默认: 8）" << std::endl;
+            std::cout << "  --llm-n-predict <n>  单轮生成 token 硬上限（默认: 200）" << std::endl;
+            std::cout << "  --llm-affinity <set>  LLM 线程亲和核集（默认: 不绑定；prefill 需全核，绑核会拖慢）" << std::endl;
+            std::cout << "  --tts-affinity <set>  TTS 线程亲和核集，如 4-7（默认: 4-7，空串禁用）" << std::endl;
+            std::cout << "  --tts-debug-wav   保存 TTS 调试 WAV 到 /tmp（默认关）" << std::endl;
+            std::cout << "  --tts-first-len <n>  首句满 n 字即推 TTS 压首响延迟（默认: 8，0 关闭）" << std::endl;
             std::cout << "  --asr-threads <n>  ASR 识别线程数（默认: 2）" << std::endl;
             std::cout << "  --tts-threads <n>  TTS 合成线程数（默认: 2）" << std::endl;
             std::cout << "  --asr-provider <cpu|spacemit>  ASR 推理后端（RISC-V 默认: spacemit）" << std::endl;
@@ -258,12 +307,22 @@ int main(int argc, char* argv[]) {
 
     std::cout << "--- Voice Bot (Full Pipeline) ---" << std::endl;
 
+    // 解析线程亲和核集（P1-a）：LLM 计算线程由 llm_worker 派生并继承掩码
+    const std::vector<int> llm_cores = affinity::parseRange(llm_affinity);
+    const std::vector<int> tts_cores = affinity::parseRange(tts_affinity);
+    if (!llm_cores.empty() || !tts_cores.empty()) {
+        std::cout << "[Affinity] llm=" << affinity::toString(llm_cores)
+                  << " tts=" << affinity::toString(tts_cores) << std::endl;
+    }
+
     // LLM 自测模式：只加载 LLM，直接流式生成指定文本，验证生成链路与速度
     if (!test_llm_prompt.empty()) {
         std::cout << "Loading Qwen (LLM)..." << std::endl;
         LLMContext llm;
         auto t_load0 = std::chrono::steady_clock::now();
-        if (!llm.load_model(llm_model_path, n_threads, n_threads_batch)) return -1;
+    if (!llm.load_model(llm_model_path, n_threads, n_threads_batch)) return -1;
+    llm.setMaxPredict(llm_n_predict);
+        llm.setMaxPredict(llm_n_predict);
         auto t_load1 = std::chrono::steady_clock::now();
         double load_ms = std::chrono::duration<double, std::milli>(t_load1 - t_load0).count();
         std::cout << "[test-llm] 模型加载 " << load_ms / 1000.0 << "s" << std::endl;
@@ -274,6 +333,8 @@ int main(int argc, char* argv[]) {
             bool abort_requested = false;
             auto t_gen0 = std::chrono::steady_clock::now();
             std::thread llm_thread([&]() {
+                pthread_setname_np(pthread_self(), "llm_worker");
+                affinity::pinSelf(llm_cores);
                 llm.generate_response(prompt, [&](std::string token) {
                     token_count++;
                     std::cout << token << std::flush;
@@ -346,6 +407,30 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
+    // TTS 自测模式：合成同一句 3 次，测合成速度（EP A/B 用）
+    if (!test_tts_text.empty()) {
+        std::cout << "Loading Sherpa (TTS)..." << std::endl;
+        TTSContext tts;
+        if (!tts.load_model(tts_model_path, n_tts_threads, tts_provider)) return -1;
+
+        const std::vector<std::string> sentences = {
+            test_tts_text,
+            "今天天气不错，适合出去走走。",
+            "中山大学位于广州市，是一所历史悠久的大学。",
+        };
+        for (size_t r = 0; r < sentences.size(); ++r) {
+            auto t0 = std::chrono::steady_clock::now();
+            std::vector<float> audio = tts.synthesize(sentences[r]);
+            auto t1 = std::chrono::steady_clock::now();
+            double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+            double audio_sec = audio.size() / (double)tts.getSampleRate();
+            std::cout << "[test-tts] 第" << (r + 1) << "句 | " << ms << "ms | 音频 "
+                      << audio_sec << "s | RTF=" << (audio_sec > 0 ? ms / 1000.0 / audio_sec : 0)
+                      << (audio.empty() ? " | 合成失败" : "") << std::endl;
+        }
+        return 0;
+    }
+
     // 1. 初始化音频硬件
     AudioDeviceConfig audio_cfg;
     if (!capture_device.empty()) audio_cfg.capture_device_name = capture_device.c_str();
@@ -393,9 +478,16 @@ int main(int argc, char* argv[]) {
     // 5. 加载 TTS（使用流水线模式，LLM 生成时 TTS 并行合成）
     std::cout << "Loading Sherpa (TTS)..." << std::endl;
     TTSPipeline tts_pipeline;
-    if (!tts_pipeline.init(tts_model_path, n_tts_threads, tts_provider)) {
-        std::cerr << "Failed to load TTS model. Check path!" << std::endl;
-        return -1;
+    tts_pipeline.setDebugWav(tts_debug_wav);
+    tts_pipeline.setAffinity(tts_cores);
+    {
+        // ORT 线程池在 init 时创建：临时将主线程钉到 TTS 核集，
+        // 派生的 ORT 会话线程继承该掩码，init 结束后主线程恢复全核
+        affinity::ScopedAffinity tts_pin(tts_cores);
+        if (!tts_pipeline.init(tts_model_path, n_tts_threads, tts_provider)) {
+            std::cerr << "Failed to load TTS model. Check path!" << std::endl;
+            return -1;
+        }
     }
 
     // TTS 模型采样率 vs 播放采样率 对比校验
@@ -578,6 +670,7 @@ int main(int argc, char* argv[]) {
 
                     std::string sentence_buffer = "";
                     bool is_thinking = false;
+                    bool first_sentence_pushed = false;
 
                     audio_dev.startPlaying();
                     far_end_ref.clear();
@@ -587,6 +680,8 @@ int main(int argc, char* argv[]) {
                     Timer::begin("LLM");
                     std::atomic<bool> llm_done{false};
                     std::thread llm_thread([&]() {
+                        pthread_setname_np(pthread_self(), "llm_worker");
+                        affinity::pinSelf(llm_cores);
                         llm.generate_response(user_text, [&](std::string token) {
                             if (token.find("<think") != std::string::npos) {
                                 is_thinking = true;
@@ -603,14 +698,24 @@ int main(int argc, char* argv[]) {
                             if (is_thinking) return;
 
                             sentence_buffer += token;
-                            if (sentence_buffer.find("。") != std::string::npos ||
-                                sentence_buffer.find("！") != std::string::npos ||
-                                sentence_buffer.find("？") != std::string::npos ||
-                                sentence_buffer.find("\n") != std::string::npos ||
-                                sentence_buffer.find(".") != std::string::npos ||
-                                sentence_buffer.find("!") != std::string::npos ||
-                                sentence_buffer.find("?") != std::string::npos) {
 
+                            // ---- 分句策略（首响延迟关键路径）----
+                            // 1. 强标点（。！？.!?\n）→ 立即切分（原有行为）
+                            // 2. 逗号（，,）→ 也切分：TTS 提前开工，LLM 边生成
+                            //    边出声；需 ≥2 码点防碎句
+                            // 3. 首句提前切分：首句尚未出声且无任何标点时，满
+                            //    N 码点即推（默认 8，ini 可调/关闭）——覆盖首句
+                            //    很长且不带逗号的情形
+                            const bool strong_break =
+                                sentence_buffer.find_first_of("。！？\n.!?") != std::string::npos;
+                            const bool comma_break =
+                                sentence_buffer.find_first_of("，,") != std::string::npos &&
+                                utf8Len(sentence_buffer) >= 2;
+                            const bool first_break =
+                                !first_sentence_pushed && tts_first_len > 0 &&
+                                utf8Len(sentence_buffer) >= (size_t)tts_first_len;
+
+                            if (strong_break || comma_break || first_break) {
                                 bool has_valid_char = false;
                                 for (char c : sentence_buffer) {
                                     if (c != ' ' && c != '\n' && c != '\r' && c != '\t') {
@@ -621,6 +726,7 @@ int main(int argc, char* argv[]) {
 
                                 if (has_valid_char) {
                                     tts_pipeline.pushSentence(sentence_buffer);
+                                    first_sentence_pushed = true;
                                 }
                                 sentence_buffer.clear();
                             }

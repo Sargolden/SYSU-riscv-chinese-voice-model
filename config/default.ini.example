@@ -42,9 +42,22 @@ threads = 4
 # 板上实测(2026-08-14): VITS 的 Transpose 算子 EP 内核报 "invalid perm"
 # 且导致进程 abort，必须用 cpu；代码已加 try/catch 兜底
 provider = cpu
+# TTS 线程亲和核集（X60 为 2 簇×4 核，每簇独立 L2；与 LLM 各占一簇）；留空禁用绑定
+affinity = 4-7
+# 调试 WAV 落盘开关（默认关；板上写盘拖慢合成，仅排查音质时开）
+debug_wav = 0
+# 首句提前切分长度（码点）：首句满 N 字即推 TTS 压首响延迟（默认 8，0 关闭）
+first_sentence_len = 8
 
 [llm]
 # LLM 推理线程数（decode）
 threads = 4
 # LLM prefill 批处理线程数
 n_threads_batch = 8
+# 单轮生成 token 硬上限（防偶发长篇；4 tok/s 下 200 token ≈ 50s 上限）
+n_predict = 200
+# LLM 线程亲和核集（计算线程由 llm_worker 派生并继承掩码）。
+# 实测(2026-08-24)：默认留空不绑定——decode 不受影响（~178ms/tok），
+# 而 prefill 需要全 8 核（绑 0-3 会让 hybrid 模型 prefill 慢 3.5 倍）。
+# 仅当生产流水线实测 decode 被 TTS 抢核劣化时才设为 0-3
+affinity =

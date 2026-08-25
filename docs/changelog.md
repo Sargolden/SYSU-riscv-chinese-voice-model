@@ -15,7 +15,7 @@
 | P0-e | `n_threads_batch=8` + FlashAttn | ✅ 完成 | 与 P0-d 一并实测，约 +40~90% |
 | P0-f | EP 旋钮环境变量透传（sherpa-onnx session.cc） | ✅ 完成 | `SPACEMIT_EP_DUMP_SUBGRAPHS` 等 5 个旋钮可用，子图 dump 已验证 |
 | P0-g | EP 异常防护（TTS/VAD try/catch） | ✅ 完成 | EP 抛 Ort::Exception 不再 terminate 进程 |
-| P1-a | 线程亲和（`pthread_setaffinity_np` + ORT affinities） | ⏳ 待办 | 10 线程抢 8 核，抖动/首字延迟待优化 |
+| P1-a | 线程亲和（`pthread_setaffinity_np` + ORT affinities） | ✅ 完成并实测定型 | LLM 不绑核（绑簇毁 prefill 3.5 倍）、TTS 绑 4-7，见 2026-08-24 |
 | P1-b | perf 基线 + IME 利用率实测 | ⏳ 待办 | 板上无 perf（需从 `/root/linux-6.6/tools/perf` 自编）；**该内核无 IME PMU 驱动，IME 计数器不可用**，以 EP profile json + CPU PMU 替代 |
 | P2-a | 投机解码（0.5B drafter） | 🔒 已评估暂缓 | 方案已细化（draft-verify 手写路线，约 250 行，详见下方小节） |
 | P2-b | `spine_llm_engine` A/B | 🔒 已否决 | 实为 ORT SDK 示例封装，后端与现状相同，换引擎无收益；仅参数 A/B 价值 |
@@ -29,7 +29,7 @@
 - [x] P0-e LLM n_threads_batch=8 + FlashAttn
 - [x] P0-f EP 旋钮环境变量透传（sherpa-onnx session.cc）
 - [x] P0-g TTS/VAD EP 异常防护（try/catch）
-- [ ] P1-a 线程亲和分核绑定
+- [x] P1-a 线程亲和分核绑定（2026-08-24 代码完成，待上板 A/B 验证）
 - [ ] P1-b 板上自编 perf + CPU PMU 基线 + EP profile 实测
 - [ ] P2-a 投机解码接入 0.5B drafter（含采样器改造）
 - [ ] P2-b spine_llm_engine A/B 评估
@@ -123,6 +123,143 @@ SPACEMIT_EP_DISABLE_FLOAT16_EPILOGUE=1  # 禁止近似后处理
 
 ---
 
+## 2026-08-25
+
+### 首响延迟压缩 + TTS EP 定性 + --test-tts 工具
+
+> 用户实测真实对话首响 10-30s（用户说完 → 首字出声）。链路拆解：
+> VAD 静音(0.5s) → ASR(~1.3s) → prefill(3.2s) → 生成至首完整句(2.5-5s+)
+> → TTS 合成(0.7-1.4s)。
+
+**改动（板上实测验证）:**
+
+1. **分句策略改造**（`src/main.cpp` GENERATING 回调）：
+   - 逗号（，,）也成为切分点（≥2 码点防碎句）——LLM 说到逗号 TTS 即开工，
+     不必等句号；
+   - 首句提前切分：首句无标点时满 N 码点即推（默认 8，ini
+     `[tts] first_sentence_len` / CLI `--tts-first-len`，0 关闭）；
+   - 覆盖"首句很长不带逗号"的最差情形。
+2. **system prompt 精简**（`src/LLM.cpp`）：~110 → ~55 字符，删除已被
+   模板级 think 预填取代的"禁止思考"类指令。首轮 prompt 总量 ~104 →
+   ~66 token（含删 user 后缀、预填替代自生成 think 块的合计效果），
+   **板上 prefill 3214 → 1825ms（-43%）**。
+3. **生成上限与 stop 序列**（`src/LLM.cpp`）：`n_predict` 硬上限（默认
+   200，ini `[llm] n_predict` / `--llm-n-predict`）+ `<|im_start|>` 作为
+   额外 stop（模型开新 turn 时终止本轮）——治尾部 30s 长篇情形。
+4. **TTS EP 恢复实验（定性失败）**：`SPACEMIT_EP_DISABLE_OP_TYPE_FILTER=
+   Transpose` 确实绕过了原 Transpose invalid perm，但暴露 EP 分区器更深的
+   问题——session 创建期依次对 Mul → Reshape → Gather 报 "kernel not
+   found"（认领了未实现类型约束的节点），打地鼠无尽头。**结论：spacemit
+   EP 与 VITS 不兼容，TTS 定格 cpu（RTF 0.35-0.42）**。已顺手在
+   `TTSContext::load_model` 加 EP 异常防护 + 自动回退 cpu（此前防护只包
+   synthesize，session 创建期抛错会 terminate 进程）。
+5. **新增 `--test-tts <text>` 自测模式**：合成 3 句测速（RTF），与
+   `--tts-provider` 配合做 EP A/B——本次实验的工具基础。
+
+**待用户实测**：真实语音对话首响体感（预期简单问题 10s → 6s 左右；
+LLM 到首个逗号 ~8 字 ≈ 2s，加 ASR+prefill+TTS ≈ 5-6s）。
+
+## 2026-08-24
+
+### 彻底解决思考模式泄漏：模板级预填空 think 块
+
+**问题**：换 Qwen3-1.7B 后模型仍会输出思维链。此前尝试过的方法全部失效：
+- system prompt "严禁思考"指令——模型遵循度差；
+- logit bias 物理屏蔽——被采样器单候选路径绕过（从未生效），真正启用后
+  模型直接输出 EOG 放弃作答（见下方"证伪"记录）。
+
+**正解**（`src/LLM.cpp` load_model + generate_response）：Qwen3 官方 chat
+template 的 `enable_thinking=false` 机制——在 `"<|im_start|>assistant\n"`
+之后**预填空 think 块** `"<think>\n\n</think>\n\n"`。模型将预填内容视为
+"思考已完成"，从下一个 token 起直接作答。这是模板级开关，不经采样、
+不依赖指令遵循，稳定可靠。
+
+- 启用判定：`<think>`/`</think>` 各 tokenize 恰好 1 个 token（含该特殊
+  token 的模型才会命中；不能用 `llama_vocab_is_control` 判定——Qwen 系
+  将其标为 USER_DEFINED 而非 CONTROL，此坑实测踩过）；
+- 对 Qwen3.5-0.8B 同样生效：模型原本每句自生成空 think 块（约 5 token），
+  预填后连这也省了（x86 实测 17→7 token/句）；
+- 上板实测（1.7B）："为什么天空是蓝色的"等物理/比较类问题均直接作答，
+  零 think token 输出。
+
+### LLM 性能诊断与修复：1.88 → 4.4+ tok/s（热运行 2.3 倍）
+
+> 背景：1.88 tok/s 与上游同 SoC 参考（Qwen2.5-0.5B Q4_0 tg128 ≈ 10 tok/s）
+> 差距过大，怀疑 Qwen3.5 混合架构（recurrent/SSM 层）未走 IME 加速路径。
+
+#### 一、板上诊断结果（llama-bench A/B + 应用分项计时）
+
+**llama-bench 矩阵**（KV Q8_0 + FA，`/root/llama-bench/bench_20260824_210249.csv`）：
+
+| 模型 | 架构 | pp512 @4t | tg128 @4t |
+|------|------|-----------|-----------|
+| Qwen3.5-0.8B | hybrid | 12.9 t/s | **5.70 t/s** |
+| Qwen3.5-2B | hybrid | 8.7 t/s | 2.93 t/s |
+| Qwen3-1.7B | dense | **20.2 t/s** | 4.22 t/s |
+
+**核心发现：hybrid 无罪，损耗全在应用层。** 0.8B 裸测 5.70 t/s 是应用内
+1.88 的 3 倍；hybrid 的循环层拖慢的是 **prefill**（小算子+频繁屏障，
+pp512 比 dense 1.7B 慢 36%），decode 反而略快。为生成循环新增分项计时
+（prefill/decode/sample，`src/LLM.cpp` generate_response）后定位出两个
+应用层元凶：
+
+1. **采样链顺序错误（~220ms/token 隐性开销）**：原链条
+   `temp → top_p → top_k → …` 中 top_p 的实现第一步就是对候选全集做
+   softmax + partial_sort——248K 词表 = 每 token 248K 次 expf + 全集排序，
+   X60 上耗时上百 ms（llama-bench 不跑采样链故无此项）。重排为
+   `temp → top_k(40) → top_p → penalties → dist` 后 top_p 只作用于
+   40 个元素：**sample 220ms → 6ms/token**。
+2. **LLM 线程绑核反而毁掉 prefill（3.5 倍）**：X60 为 2 簇×4 核（独立
+   1MB L2）。绑簇 0-3 时 decode 不变（178ms/tok，调度器本就归簇），
+   但 prefill 的 8 个 batch 线程被挤进 4 核，hybrid 模型 prefill 从
+   3.6s 恶化到 12.5s（90 token）。跨簇掩码 0-5 更糟（decode 慢 2.5 倍，
+   两 L2 间弹跳）。**最终配置：LLM 不绑核，TTS 绑 4-7 隔离**。
+   另发现：前次记录的"KV Q8_0+FA 后 1.88 tok/s"中约 1/3 是采样链开销。
+
+**修复后实测（0.8B，板上 `--test-llm` 三轮）**：
+
+| 轮次 | 整体 | 分项 |
+|------|------|------|
+| 第 1 轮（冷启动 90 tok prefill） | 2.31 t/s | prefill 3.48s，decode 178ms/tok，sample 6ms/tok |
+| 第 2/3 轮（热运行） | **4.40 / 4.46 t/s** | decode 稳定 5.4 t/s |
+
+#### 二、`<think>` 屏蔽机制证伪与移除
+
+原 logit bias 屏蔽 `<think>` **从未真正生效**：temp=0.2 常把候选集塌缩成
+单个 token，`dist` 的单候选快速路径（`llama-sampler.cpp` size==1 直接
+p=1.0 选中）绕过了 bias——模型一直靠输出空 think 块"<think>\n\n</think>"
+绕行（约 5 token/句，由上层回调隐藏）。实测把 bias 提前生效后：误杀的
+换行符 token (id 198，来自 "Ċ<think>" 字面量 tokenize 的垃圾产物) 直接
+毁掉生成；即便精确只屏蔽 `<think>` 本身，Qwen3.5-Instruct 被拒绝输出
+think 块后次优选择是 `<|im_end|>`（首 token 即 EOG，0 token 输出）。
+**结论：移除 bias**，保留模型自然空 think 块；换 dense 模型（Qwen3-1.7B
+原生支持非思考模式）后可重新评估。
+
+#### 三、其余 Phase 0 改动
+
+1. **TTS 调试 WAV 默认关闭**（`src/TTS.cpp`）：原每句逐样本 fwrite 拖慢
+   tts_worker；改 ini `[tts] debug_wav` / CLI `--tts-debug-wav` 开关，
+   开启时整段缓冲单次写入。
+2. **删 user turn 冗余 think 后缀**（`src/LLM.cpp`）：与 system prompt
+   重复，白耗 prefill。
+3. **P1-a 线程亲和工具**（新增 `include/ThreadAffinity.hpp`）：ini/CLI
+   可调可关；ggml/OpenMP 计算线程由 llm_worker 派生并继承掩码，TTS 的
+   ORT 池经 `ScopedAffinity` 守卫 init 继承 4-7。
+4. **llama-bench 诊断工具包**（`scripts/deploy_bench.sh` +
+   `scripts/bench_llm_board.sh`）：独立交叉构建（同 IME1 标志，验证 160
+   条 vmadot），Qwen3-1.7B-Q4_0 已传板（`/root/models/`，MD5 校验一致）。
+
+#### 四、后续决策点
+
+- **模型切换评估（质量优先）**：1.7B dense 应用级 decode 3.9 t/s（253ms/tok）、
+  prefill 比 0.8B 还快（2.9s vs 3.6s / 90 tok）、参数 2.3 倍。典型回答总时
+  长 0.8B≈10.7s vs 1.7B≈13.0s——质量大幅提升、速度代价 ~20%。ini 改
+  `[models] llm` 一行即可切换 A/B。
+- **投机解码**（P2-a 方案不变）：0.6B-Q8 drafter；verify 换 1.7B 可兼得
+  质量与速度。
+- prefill 仍是冷启动大头（3.5s/90 token）：system prompt 精简、首句
+  更短策略可进一步压首响延迟。
+
 ## 2026-08-14
 
 ### P0 硬件加速优化落地（交叉编译 + 上板实测）
@@ -151,6 +288,16 @@ SPACEMIT_EP_DISABLE_FLOAT16_EPILOGUE=1  # 禁止近似后处理
 - sherpa-onnx session.cc 增加 EP 旋钮环境变量透传（`SPACEMIT_EP_DUMP_SUBGRAPHS` 等），子图 dump 已验证可用
 - 部署: `/root/voice_bot/`（备份 `voice_bot.old` + `voice_bot.crash` + `/root/voice_bot.bak.20260814`），补传 `silero_vad.onnx` + SenseVoice 模型到 `/root/models/`
 - 备份: submodule 内部改动（sherpa-onnx EP 旋钮透传、llama.cpp IME 内核）已另存 `patches/*.patch`——父仓库 push 不携带 submodule 工作树改动，克隆后需 `git apply` 恢复
+
+### 资源监测体系（线程命名 + 采集/分析脚本）
+
+为"是否还有优化空间"数据采集做准备：
+
+- **线程命名**：`llm_worker`（LLM 生成线程）/ `tts_worker`（TTS 合成线程）/ `ma_capture` / `ma_play`（miniaudio 设备线程，在回调内 `pthread_setname_np`）。主线程保持 `voice_bot` 不改名，避免破坏 pgrep/killall
+- **`scripts/monitor_res.sh`**（板上运行，零依赖读 /proc+sysfs）：每 tick 一行 CSV——负载/内存/RSS/每核 CPU%/每核频率/温度/各线程 CPU%。`-p PID` 挂接、`-c cmd` 自启动、`-e` 注入 `SPACEMIT_EP_DEBUG_PROFILE`、`-i/-d/-o` 间隔/时长/输出
+- **`scripts/analyze_res.py`**（开发机）：生成报告——每核 avg/max/超阈值占比、降频占比、温度、RSS、线程 CPU Top-N、饱和窗口判定与优化方向提示
+- 部署: 板上 `/root/voice_bot/scripts/`，输出 `/root/voice_bot/logs/`
+- 采集建议: 完整语音交互会话期间挂接采集（`monitor_res.sh -i 1` 跑到 Ctrl+C），CSV 拉回开发机分析；重点看 GENERATING 阶段 llm_worker 与 tts_worker 的抢核情况
 
 **待办:**
 - SenseVoice 换非 u8 量化方案（fp32 / fp16 权重）或等 EP 支持 u8 权重后再开 ASR spacemit

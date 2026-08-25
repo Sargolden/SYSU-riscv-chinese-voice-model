@@ -11,7 +11,7 @@
 | 模块 | 技术栈 | 配置 | 说明 |
 |------|--------|------|------|
 | 音频采集 | miniaudio + ALSA | 16kHz 单声道 f32, 环形缓冲 65536 帧 | x86: `default` 设备; RISC-V: 板子 CARD 名 |
-| 音频播放 | miniaudio + ALSA | 8kHz 双声道, `--play-rate` 可配 | 当前 8kHz 为实测优化值 |
+| 音频播放 | miniaudio + ALSA | 8kHz 双声道, `--play-rate` 可配 | **采样率链路已上板实测验证无误**（详见下文"采样率说明"） |
 | VAD | Silero VAD (sherpa-onnx) | silero_vad.onnx, threshold=0.5, 16kHz | 神经网络 VAD, 自动语音段分割, 预滚缓冲防吞字 |
 | AEC | SpeexDSP (MDF) | 16kHz/30ms 帧, tail=128ms | 回声消除, 以 TTS 输出为远端参考, 消除麦克风中的扬声器回声 |
 | ASR | sherpa-onnx SenseVoice int8 | 229MB, zh+itn | 离线批式, RTF 0.3-0.5 (RISC-V) |
@@ -131,3 +131,81 @@ miniaudio 封装:
 - 环形缓冲区 (65536 帧 ≈ 4s)
 - 非阻塞键盘输入 (termios)
 - 跨架构设备名适配
+
+### 采样率说明（已确认无误，勿再当作 bug 排查）
+
+> **播放采样率 8kHz 是上板实测后的优化取值，不是 bug。**
+> TTS 输出 → 播放 → AEC 远端参考（重采样到 16kHz）的整条采样率链路
+> 均已在板上验证工作正常，音质与 AEC 打断时间轴均无问题。
+> `src/TTS.cpp` 头部注释中的 44.1kHz 是 aishell3 模型的原始输出规格记录，
+> 与实际播放配置不冲突。后续改动播放链路时保持
+> `--play-rate` / TTS 模型输出 / FarEndRefBuffer 目标率三者一致即可。
+
+## 资源监测 (性能数据采集)
+
+> 目标: 采集板上 CPU/内存/频率/温度/线程级利用率, 判断是否还有优化空间。
+> 组件: `scripts/monitor_res.sh` (板上采集) + `scripts/analyze_res.py` (开发机分析)。
+> 部署位置: `/root/voice_bot/scripts/`, 输出目录: `/root/voice_bot/logs/`。
+
+### 线程命名 (归因前提)
+
+二进制已内置线程名 (`pthread_setname_np`), 采集时可按名归因:
+
+| 线程名 | 职责 |
+|--------|------|
+| `voice_bot` | 主循环 (状态机 / VAD 检测 / AEC 处理) |
+| `llm_worker` | LLM 推理 (GENERATING 阶段) |
+| `tts_worker` | TTS 合成流水线 |
+| `ma_capture` / `ma_play` | miniaudio 录音/播放设备线程 |
+
+注意: 主线程保持 `voice_bot` 不改名 (改主线程名会破坏 `pgrep`/`killall`)。
+
+### 采集 (板上)
+
+```bash
+cd /root/voice_bot
+
+# 方式 1: 挂接已运行的 voice_bot (默认自动找 voice_bot 进程)
+./scripts/monitor_res.sh -i 1 -o logs            # Ctrl+C 结束
+
+# 方式 2: 自启动被监测进程 (后台启动需提供 stdin, 否则音频回调路径异常)
+./scripts/monitor_res.sh -c "./voice_bot" -i 1 -o logs
+
+# 方式 3: 注入 EP profile (同时导出 SPACEMIT_EP_DEBUG_PROFILE=monitor 的子图耗时 json)
+./scripts/monitor_res.sh -c "./voice_bot" -e -i 1 -o logs
+
+# 完整参数
+#   -p PID   挂接进程 | -c "cmd" 自启动 | -i 秒 间隔(默认1) | -d 秒 时长(默认无限)
+#   -o 目录  输出(默认 /root/voice_bot/logs) | -e 注入 EP profile | -h 帮助
+```
+
+后台手动启动 voice_bot 的正确姿势 (stdin 不能关闭):
+
+```bash
+mkfifo /tmp/vbin && (setsid sh -c 'while true; do sleep 60; done > /tmp/vbin' &)
+(setsid sh -c './voice_bot < /tmp/vbin >logs/run.log 2>&1' &)
+./scripts/monitor_res.sh -i 1 -o logs            # Ctrl+C 结束采集
+```
+
+### 输出与拉回
+
+CSV: `logs/res_YYYYmmdd_HHMMSS.csv`, 每行一个采样点:
+`ts, load1, mem_used/avail_kb, rss_kb, proc_cpu_pct, core0-7_pct, freq0-7_khz, temp_max_mC, threads`
+
+`threads` 列为 `TID:线程名:CPU%;...`, 可直接定位抢核线程。
+
+```bash
+# 开发机: 拉回并分析
+scp root@<板子IP>:/root/voice_bot/logs/res_*.csv .
+python3 scripts/analyze_res.py res_*.csv [--top 10] [--threshold 80]
+```
+
+### 分析报告要点
+
+- 每核 CPU avg/max/超 80% 时间占比 → 判断是否核打满
+- 每核频率 min/max/降频(<90%峰值)占比 → 判断是否散热/功耗墙降频
+- 线程 CPU Top-N (按线程名聚合) → 判断 llm_worker / tts_worker 抢核
+- 饱和窗口 (≥6 核超阈值) → 提示是否值得做线程亲和 (P1)
+- 结论区自动给出方向提示 (亲和 / 温度 / 串行 latency → 投机解码)
+
+建议在完整语音对话期间采集, 重点关注 GENERATING 阶段的 llm_worker 与 tts_worker 并发行为。

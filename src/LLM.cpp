@@ -1,6 +1,7 @@
 #include "LLM.hpp"
 #include <iostream>
 #include <cstring>
+#include <chrono>
 #include <algorithm>
 
 /**
@@ -34,40 +35,30 @@ LLMContext::LLMContext() {
 /**
  * @brief 构建采样器链（load_model 与 rebuild_context 共用）
  *
- * 关键：用 logit bias 屏蔽 <think> 标签——Qwen3.5 系模型（尤其 2B）
- * 对"不要思考"指令遵循度差，会输出长思维链拖慢回答。
- * 物理上禁止模型输出 think 标签是最可靠的非思考手段。
+ * 性能关键：top_k 必须在 top_p 之前（见函数内注释），否则每 token 要对
+ * 248K 全词表做 softmax + partial_sort，在 X60 上是百 ms 级隐性开销。
  */
 void LLMContext::init_sampler() {
     sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
     llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.2f));
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.9f, 1));
+
+    // 顺序很关键（性能）：top_k 必须在 top_p 之前。top_p 实现的第一步是
+    // 对候选全集做 softmax（248K 词表 = 248K 次 expf）再 partial_sort，
+    // 在 X60 上每 token 耗上百 ms；先经 top_k(40) 截断后，top_p 的
+    // softmax/排序只作用于 40 个元素，开销可忽略。
     llama_sampler_chain_add(sampler, llama_sampler_init_top_k(40));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.9f, 1));
+
     // 重复惩罚：抑制小模型在低温度下的病态重复循环（在 top-k 之后生效，只惩罚候选集）
     llama_sampler_chain_add(sampler, llama_sampler_init_penalties(128, 1.25f, 0.0f, 0.0f));
 
-    // 屏蔽 <think> 标签（含可能的换行前缀 Ċ<think>），强制非思考模式
-    const llama_vocab* vocab = llama_model_get_vocab(model);
-    const char* think_strs[] = { "<think>", "Ċ<think>", "\n<think>" };
-    llama_logit_bias biases[8];
-    int n_bias = 0;
-    for (const char* s : think_strs) {
-        std::vector<llama_token> t = tokenize(s, false, true);
-        for (llama_token tok : t) {
-            if (n_bias < 8) {
-                biases[n_bias].token = tok;
-                biases[n_bias].bias = -1e9f;  // 近似 -inf，禁止采样
-                ++n_bias;
-            }
-        }
-    }
-    if (n_bias > 0) {
-        llama_sampler_chain_add(sampler, llama_sampler_init_logit_bias(
-            llama_vocab_n_tokens(vocab), n_bias, biases));
-        std::cout << "[LLM] 已屏蔽 <think> 标签（" << n_bias << " 个 token），强制非思考模式" << std::endl;
-    }
-
     llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+
+    // 注：曾尝试用 logit bias 屏蔽 <think> 强制非思考模式，实测对该模型
+    // 行不通——被拒绝输出 think 块后，模型的次优选择是 <|im_end|> 直接
+    // 放弃作答（首 token 即 EOG，生成 0 token）。模型会自然输出空
+    // think 块 "<think>\n\n</think>" 后正常作答，由上层回调隐藏即可，
+    // 代价约 5 个 token。若换 dense 模型（Qwen3-1.7B）可重新评估。
 }
 
 LLMContext::~LLMContext() {
@@ -99,6 +90,29 @@ bool LLMContext::load_model(const std::string& model_path, int n_threads,
 
     ctx = llama_init_from_model(model, ctx_params);
     if (!ctx) return false;
+
+    // Qwen3 系官方非思考开关（chat template 的 enable_thinking=false 等价）：
+    // 在 assistant 起始后预填空 think 块 "<think>\n\n</think>\n\n"，模型视为
+    // "思考已完成"，直接作答。此前用 system prompt 指令、logit bias 事后
+    // 阻止均告失败（见 init_sampler 注释）——模板级预填才是稳定机制。
+    // 判定模型是否支持："<think>"/"</think>" 各 tokenize 恰好 1 个 token
+    // （词汇表含该特殊 token 时为单 token；否则拆成多个普通 token）。
+    // 注意不能用 llama_vocab_is_control——Qwen 系把它们标为 USER_DEFINED。
+    {
+        const std::vector<llama_token> t1 = tokenize("<think>", false, true);
+        const std::vector<llama_token> t2 = tokenize("</think>", false, true);
+        if (t1.size() == 1 && t2.size() == 1) {
+            no_think_block_ = "<think>\n\n</think>\n\n";
+            std::cout << "[LLM] 非思考模式: 预填空 think 块（模板级开关）" << std::endl;
+        } else {
+            no_think_block_ = "";
+        }
+        // <|im_start|> token id：作为额外 stop 序列（模型开新 turn 时终止本轮）
+        const std::vector<llama_token> ts = tokenize("<|im_start|>", false, true);
+        if (ts.size() == 1) {
+            im_start_token_ = ts[0];
+        }
+    }
 
     std::cout << "[LLM] KV cache: " << ggml_type_name(ctx_params.type_k)
               << " / " << ggml_type_name(ctx_params.type_v)
@@ -221,10 +235,11 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     bool add_special = false;
 
     // --- 1. 记忆路由逻辑 (Memory Routing) ---
-    // 非思考模式：assistant 直接开始回答，不插入 <think> 标签（Qwen 系列空思考块
-    // 无法可靠抑制思考，会白白生成大量被丢弃的思考 token，拖慢回答）
+    // 非思考模式：模板级预填空 think 块（no_think_block_，见 load_model），
+    // prompt 里不再需要"禁止思考"类指令（实测对 Qwen3 遵循度差且徒增 prefill）
     const std::string sys_prompt =
-        "<|im_start|>system\n你叫做小萨，是用户的生活朋友,问题的回答都遵循中国大陆的标准。请简短地完全使用中文回答用户的问题，语言口语化，输出的数字全部采用中文数字，不使用阿拉伯数字，不使用表情符号如emoji等。回答时严禁进行任何思考，禁止输出思考过程，直接给出答案，请务必极度精简你的答案。<|im_end|>\n";
+        "<|im_start|>system\n你是小萨，用户的生活朋友，回答遵循中国大陆标准。"
+        "请用口语化中文简短回答，数字用中文数字，不用emoji，答案务必精简。<|im_end|>\n";
 
     std::vector<llama_token> tokens;
     if (n_past == 0) {
@@ -235,13 +250,13 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
         }
         tokens = sys_tokens_;
         std::vector<llama_token> user_tokens = tokenize(
-            "<|im_start|>user\n" + prompt + "（直接回答，禁止任何思考过程，立即给出答案）<|im_end|>\n<|im_start|>assistant\n",
+            "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n" + no_think_block_,
             false, true);
         tokens.insert(tokens.end(), user_tokens.begin(), user_tokens.end());
     } else {
         // 后续对话：热运行中，只需追加新的 User Prompt
         tokens = tokenize(
-            "<|im_start|>user\n" + prompt + "（直接回答，禁止任何思考过程，立即给出答案）<|im_end|>\n<|im_start|>assistant\n",
+            "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n" + no_think_block_,
             false, true);
     }
 
@@ -268,15 +283,23 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     // 因此 decode 失败必须清空 KV 冷启动重建；仅在解码边界正常停止时可保留 KV。
     bool kv_dirty = false;
 
+    // 分项计时：定位 decode（图计算）与 sample（采样链）的耗时占比
+    double prefill_ms = 0;   // 首次 batch（含整段 prompt）
+    double decode_ms = 0;    // 后续逐 token 图计算
+    double sample_ms = 0;    // 采样链（248K 词表上是隐性大头）
+    int n_decoded = 0;
+
     while (true) {
         // 打断检查：decode 之前（边界停止，KV 完整，可保留多轮记忆）
         if (stop_requested_) break;
 
         // 解码当前的 batch（abort callback 可中途打断）
+        auto t_dec0 = std::chrono::steady_clock::now();
         if (llama_decode(ctx, batch) != 0) {
             kv_dirty = true;  // 中止/失败：KV 已被回滚或部分写入
             break;
         }
+        auto t_dec1 = std::chrono::steady_clock::now();
 
         // 打断检查：decode 之后（边界停止，KV 完整）
         if (stop_requested_) break;
@@ -285,9 +308,20 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
         n_past += batch.n_tokens;
 
         llama_token new_token_id = llama_sampler_sample(sampler, ctx, batch.n_tokens - 1);
+        auto t_smp1 = std::chrono::steady_clock::now();
+
+        if (batch.n_tokens > 1) prefill_ms += std::chrono::duration<double, std::milli>(t_dec1 - t_dec0).count();
+        else { decode_ms += std::chrono::duration<double, std::milli>(t_dec1 - t_dec0).count(); ++n_decoded; }
+        sample_ms += std::chrono::duration<double, std::milli>(t_smp1 - t_dec1).count();
 
         // 遇到结束符，跳出。结束符不进入 KV cache。
         if (llama_vocab_is_eog(vocab, new_token_id)) {
+            break;
+        }
+
+        // 额外 stop 序列：模型偶尔不吐 <|im_end|> 而是直接开新 turn
+        // （<|im_start|>），同样视为本轮结束，防止无限制生成
+        if (im_start_token_ != LLAMA_TOKEN_NULL && new_token_id == im_start_token_) {
             break;
         }
 
@@ -303,11 +337,27 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
         batch.logits[batch.n_tokens] = true;
         batch.n_tokens++;
 
+        // 生成硬上限（n_predict）：防偶发长篇（4 tok/s 下每多 20 token ≈ 多 5s）
+        if (n_decoded >= max_predict_) {
+            break;
+        }
+
         // 双重保险，防止模型抽风无限生成超过上限
         if (n_past > max_context - 10) break;
     }
 
     llama_batch_free(batch);
+
+    // 分项耗时报告：decode = 图计算，sample = 采样链；两者之和约等于
+    // 每 token 延迟（采样链在全词表上的 softmax/排序曾是隐性大头）
+    if (n_decoded > 0) {
+        const int n_samples = n_decoded + (prefill_ms > 0 ? 1 : 0);
+        std::cout << "\n[LLM] 分项耗时: prefill " << prefill_ms << "ms | decode "
+                  << decode_ms / n_decoded << "ms/tok | sample "
+                  << sample_ms / n_samples << "ms/tok | " << n_decoded << " tok"
+                  << " | 理论 " << n_decoded * 1000.0 / (decode_ms + sample_ms)
+                  << " tok/s" << std::endl;
+    }
 
     // 解码中止/失败：llama.cpp 的部分 KV 回滚 + seq_rm 清空都无法恢复
     // 混合架构（recurrent/SSM）模型的循环状态，必须完全重建 context

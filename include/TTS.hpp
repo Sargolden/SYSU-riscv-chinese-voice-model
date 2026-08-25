@@ -44,9 +44,17 @@ public:
     /** @brief 获取 TTS 模型输出采样率（首次合成后有效） */
     int getSampleRate() const { return sample_rate_; }
 
+    /** @brief 调试 WAV 落盘开关（默认关闭；板上写盘拖慢合成，仅排查时开） */
+    void setDebugWav(bool v) { debug_wav_ = v; }
+
 private:
+    /** @brief load_model 的实际实现（由 load_model 包裹 EP 异常防护与回退） */
+    bool load_model_impl(const std::string& model_dir, int num_threads,
+                         const std::string& provider);
+
     const SherpaOnnxOfflineTts* tts = nullptr;  ///< Sherpa ONNX TTS 实例
     int sample_rate_ = 0;  ///< 模型输出采样率（首次合成后填充）
+    bool debug_wav_ = false;  ///< 调试 WAV 落盘开关
 };
 
 // ============================================================
@@ -118,6 +126,18 @@ public:
     /** @brief 获取 TTS 模型输出采样率（首次合成后有效） */
     int getSampleRate() const { return tts_ctx_.getSampleRate(); }
 
+    /** @brief 调试 WAV 落盘开关（透传给 TTSContext） */
+    void setDebugWav(bool v) { tts_ctx_.setDebugWav(v); }
+
+    /**
+     * @brief 设置 TTS 线程的 CPU 亲和核集（P1-a 线程分核）
+     *
+     * 空集表示不绑定。在 start() 之前调用；tts_worker 启动时生效。
+     * 注意：TTS 的 ORT 线程池在 init 时创建，需由调用方用
+     * affinity::ScopedAffinity 包住 init() 使其继承同样掩码。
+     */
+    void setAffinity(std::vector<int> cores) { tts_affinity_ = std::move(cores); }
+
 private:
     TTSContext tts_ctx_;                 ///< 内部 TTS 引擎实例
     AudioDevice* audio_dev_ = nullptr;   ///< 音频设备指针，TTS 线程直接喂音频
@@ -130,6 +150,7 @@ private:
 
     std::thread tts_thread_;             ///< TTS 工作线程
     std::atomic<bool> running_{false};   ///< 流水线运行标志
+    std::vector<int> tts_affinity_;      ///< TTS 线程亲和核集（空 = 不绑定）
 
     static constexpr const char* END_MARKER = "__PIPELINE_END__"; ///< 结束标记
 

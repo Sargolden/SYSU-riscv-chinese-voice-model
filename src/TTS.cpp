@@ -1,10 +1,12 @@
 #include "TTS.hpp"
 #include "AudioDevice_v2.1.hpp"
 #include "FarEndRefBuffer.hpp"
+#include "ThreadAffinity.hpp"
 #include <exception>
 #include <iostream>
 #include <cstring>
 #include <chrono>
+#include <pthread.h>
 
 // ============================================================
 // TTSContext 实现
@@ -23,6 +25,30 @@ bool TTSContext::load_model(const std::string& model_dir, int num_threads,
                             const std::string& provider) {
     // 切换模型时一定要去AudioDevice.hpp里把PLAY_RATE也改一下！
     // vits-icefall-zh-aishell3 输出 44100 Hz；原 Kokoro 为 24000 Hz
+
+    try {
+        return load_model_impl(model_dir, num_threads, provider);
+    } catch (const std::exception& e) {
+        // EP 异常会穿过 sherpa-onnx C API 边界（terminate 整个进程），
+        // 必须在此接住。实测(2026-08-25): spacemit EP 对 VITS 在 session
+        // 创建期即失败（Transpose/Mul/Reshape/Gather 依次 kernel not found，
+        // 分区器认领了未实现的内核），故失败时自动回退 cpu
+        std::cerr << "[TTS] provider=" << provider << " 加载异常: " << e.what() << std::endl;
+        if (provider != "cpu") {
+            std::cerr << "[TTS] 回退到 cpu provider 重试..." << std::endl;
+            try {
+                return load_model_impl(model_dir, num_threads, "cpu");
+            } catch (const std::exception& e2) {
+                std::cerr << "[TTS] Error: cpu provider 也失败: " << e2.what() << std::endl;
+                return false;
+            }
+        }
+        return false;
+    }
+}
+
+bool TTSContext::load_model_impl(const std::string& model_dir, int num_threads,
+                                 const std::string& provider) {
 
     SherpaOnnxOfflineTtsConfig config;
     memset(&config, 0, sizeof(config));
@@ -86,8 +112,9 @@ std::vector<float> TTSContext::synthesize(const std::string& text) {
 
     sample_rate_ = audio->sample_rate;
 
-    // ====== DEBUG: save stereo WAV for verification ======
-    {
+    // 调试 WAV 落盘（默认关闭）：板上 eMMC 写入慢，逐样本 fwrite 会拖慢
+    // tts_worker 吞吐并抢内存带宽，仅在排查音质问题时经 ini/CLI 开启
+    if (debug_wav_) {
         FILE* f = fopen("/tmp/tts_debug_stereo.wav", "wb");
         if (f) {
             uint32_t num_channels = 2;
@@ -98,7 +125,7 @@ std::vector<float> TTSContext::synthesize(const std::string& text) {
             uint32_t byte_rate = sr * num_channels * sizeof(int16_t);
             uint16_t block_align = num_channels * sizeof(int16_t);
             uint16_t bits = 16;
-            
+
             fwrite("RIFF", 1, 4, f);
             fwrite(&file_size, 4, 1, f);
             fwrite("WAVE", 1, 4, f);
@@ -113,21 +140,22 @@ std::vector<float> TTSContext::synthesize(const std::string& text) {
             fwrite(&bits, 2, 1, f);
             fwrite("data", 1, 4, f);
             fwrite(&data_size, 4, 1, f);
-            
-            // float32 → int16，mono→stereo（每个样本复制到 L 和 R）
+
+            // float32 → int16，mono→stereo（整段缓冲后一次性写入）
+            std::vector<int16_t> stereo(audio->n * 2);
             for (int i = 0; i < audio->n; i++) {
                 float s = audio->samples[i];
                 if (s > 1.0f) s = 1.0f;
                 if (s < -1.0f) s = -1.0f;
-                int16_t s16 = (int16_t)(s * 32767.0f);
-                fwrite(&s16, 2, 1, f);  // L
-                fwrite(&s16, 2, 1, f);  // R
+                const int16_t s16 = (int16_t)(s * 32767.0f);
+                stereo[2 * i] = s16;      // L
+                stereo[2 * i + 1] = s16;  // R
             }
+            fwrite(stereo.data(), sizeof(int16_t), stereo.size(), f);
             fclose(f);
             std::cout << "[TTS] 已保存立体声调试WAV: /tmp/tts_debug_stereo.wav" << std::endl;
         }
     }
-    // ====== 调试结束 ======
 
     std::vector<float> result(audio->samples, audio->samples + audio->n);
     SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
@@ -212,6 +240,9 @@ void TTSPipeline::stop() {
 }
 
 void TTSPipeline::ttsWorker() {
+    pthread_setname_np(pthread_self(), "tts_worker");
+    // 分核：TTS 线程钉到独立核集，与 LLM 计算线程组隔离（P1-a）
+    affinity::pinSelf(tts_affinity_);
     while (running_) {
         std::string sentence;
 

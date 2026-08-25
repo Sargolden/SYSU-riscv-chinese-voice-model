@@ -1,6 +1,7 @@
 #define MINIAUDIO_IMPLEMENTATION
 
 #include "AudioDevice_v2.1.hpp"
+#include <pthread.h>
 
 const int buffersize = AudioFormat::buffer_frames;
 
@@ -105,6 +106,11 @@ AudioDevice::~AudioDevice(){
 void AudioDevice::captureCallback(ma_device* pDevice, void* pOutput, 
                                    const void* pInput, ma_uint32 frameCount) {
     AudioDevice* self = static_cast<AudioDevice*>(pDevice->pUserData);
+    static thread_local bool renamed = false;
+    if (!renamed) {  // miniaudio 设备线程在回调内命名（线程由 miniaudio 内部创建）
+        pthread_setname_np(pthread_self(), "ma_capture");
+        renamed = true;
+    }
     
     void* pBuffer = nullptr;
     ma_uint32 framesToWrite = frameCount;  // 保存原始请求帧数
@@ -121,6 +127,11 @@ void AudioDevice::captureCallback(ma_device* pDevice, void* pOutput,
 void AudioDevice::playCallback(ma_device* pDevice, void* pOutput,
                                 const void* pInput, ma_uint32 frameCount) {
     AudioDevice* self = static_cast<AudioDevice*>(pDevice->pUserData);
+    static thread_local bool renamed = false;
+    if (!renamed) {  // miniaudio 设备线程在回调内命名（线程由 miniaudio 内部创建）
+        pthread_setname_np(pthread_self(), "ma_play");
+        renamed = true;
+    }
     
     void* pBuffer = nullptr;
     ma_uint32 framesToRead = frameCount;  // 保存原始请求帧数
