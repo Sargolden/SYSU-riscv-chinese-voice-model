@@ -1,26 +1,32 @@
-# toolchain-riscv.cmake — SpacemiT X60 交叉编译工具链
-set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR riscv64)
+# toolchain-riscv.cmake — RISC-V 交叉编译入口
+#
+# 该文件不再硬编码 SpacemiT 工具链，而是根据 BOARD 变量加载
+# boards/<BOARD>.cmake 中的板级配置。
+#
+# 用法：
+#   cmake -B build_riscv -DCMAKE_TOOLCHAIN_FILE=toolchain-riscv.cmake -DBOARD=spacemit_x60
+#   cmake -B build_riscv -DCMAKE_TOOLCHAIN_FILE=toolchain-riscv.cmake -DBOARD=generic_riscv
+#
+# 未指定 BOARD 时，为兼容旧流程，默认使用 spacemit_x60。
 
-# ====== 工具链路径（按实际安装位置修改） ======
-set(SPACEMIT_TOOLCHAIN "/opt/spacemit")
-set(CMAKE_C_COMPILER   "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-gcc")
-set(CMAKE_CXX_COMPILER "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-g++")
-set(CMAKE_AR           "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-ar")
-set(CMAKE_RANLIB       "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-ranlib")
-set(CMAKE_STRIP        "${SPACEMIT_TOOLCHAIN}/bin/riscv64-unknown-linux-gnu-strip")
+# ---------------------------------------------------------------------------
+# 1. 确定 BOARD 并定位 profile 文件
+# ---------------------------------------------------------------------------
+if(NOT DEFINED BOARD)
+    set(BOARD "spacemit_x60" CACHE STRING "目标 RISC-V 板卡")
+    message(STATUS "[Toolchain] 未指定 BOARD，默认使用 spacemit_x60（兼容旧流程）")
+else()
+    set(BOARD "${BOARD}" CACHE STRING "目标 RISC-V 板卡" FORCE)
+endif()
 
-# ====== sysroot ======
-set(CMAKE_SYSROOT "${SPACEMIT_TOOLCHAIN}/sysroot")
-set(CMAKE_FIND_ROOT_PATH "${CMAKE_SYSROOT}")
+# 工具链文件被加载时 CMAKE_CURRENT_LIST_DIR 指向本文件所在目录
+set(BOARD_PROFILE "${CMAKE_CURRENT_LIST_DIR}/boards/${BOARD}.cmake")
+if(NOT EXISTS "${BOARD_PROFILE}")
+    message(FATAL_ERROR "[Toolchain] 未知 BOARD=${BOARD}，找不到 profile: ${BOARD_PROFILE}\n"
+                        "可用 BOARD: spacemit_x60, generic_riscv, generic_rvv_riscv")
+endif()
 
-# ====== 编译标志 ======
-# -march=rv64gcv_zvfh: 启用 RVV 1.0 + 半精度浮点向量
-# -mabi=lp64d: 双精度浮点 ABI
-set(CMAKE_C_FLAGS_INIT   "-march=rv64gcv_zvfh -mabi=lp64d")
-set(CMAKE_CXX_FLAGS_INIT "-march=rv64gcv_zvfh -mabi=lp64d")
-
-# ====== 搜索策略 ======
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)   # 主机上找编译工具
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)     # sysroot 里找库
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)     # sysroot 里找头文件
+# ---------------------------------------------------------------------------
+# 2. 加载板级配置
+# ---------------------------------------------------------------------------
+include("${BOARD_PROFILE}")

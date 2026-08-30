@@ -38,21 +38,67 @@ IDLE → RECORDING → GENERATING → PLAYBACK ──→ IDLE
 CMake 交叉编译, 双架构自适应:
 
 - **x86**: AVX2/SSE4.2/FMA 加速
-- **RISC-V**: GGML_RVV + SpacemiT IME1 + SpacemiT ORT
+- **RISC-V**: 通过 `BOARD` 变量选择板级配置, 不再把 "RISC-V" 等同于 "SpacemiT"
 
-工具链: `/opt/spacemit/bin/riscv64-unknown-linux-gnu-*`, march: `rv64gcv_zvfh`
+工具链: 由 `boards/<BOARD>.cmake` 指定, 默认 `spacemit_x60` 保持旧流程兼容。
 
-### RISC-V 加速选项
+### 板级配置 (Board Profile)
+
+为支持多种 RISC-V 芯片/板卡, 工程引入 `boards/` 目录:
 
 ```
-GGML_RVV=ON
-GGML_RV_ZFH=ON
-GGML_RV_ZICBOP=ON
-GGML_RV_ZIHINTPAUSE=ON
-GGML_CPU_RISCV64_SPACEMIT=ON
-ggml-cpu: -march=rv64gc_zfh_v_zvfh_zicbop_zihintpause_xsmtvdotii
-SHERPA_ONNX_ENABLE_SPACEMIT=ON
+boards/
+├── spacemit_x60.cmake      # SpacemiT X60: RVV + Zfh + IME + ORT
+├── spacemit_x60.ini        # X60 运行时默认配置
+├── generic_riscv.cmake     # 通用 rv64gc: 无 RVV, 无 SpacemiT 加速
+├── generic_riscv.ini       # 通用 RISC-V 运行时默认配置
+├── generic_rvv_riscv.cmake # 带 RVV 1.0 + Zfh 的通用 RISC-V
+└── generic_rvv_riscv.ini   # 对应运行时默认配置
 ```
+
+- `.cmake` 文件负责：工具链路径、`-march`/`-mabi`、各硬件加速开关。
+- `.ini` 文件负责：ALSA 设备名、provider 选择、线程亲和等运行时默认值。
+
+构建时通过 `BOARD` 变量选择板卡:
+
+```bash
+# SpacemiT X60 (默认, 兼容旧流程)
+./scripts/build_riscv.sh
+# 或显式指定
+BOARD=spacemit_x60 ./scripts/build_riscv.sh
+
+# 通用 RISC-V (无 RVV / 无 SpacemiT 加速)
+BOARD=generic_riscv ./scripts/build_riscv.sh
+
+# 带 RVV 1.0 的通用 RISC-V
+BOARD=generic_rvv_riscv ./scripts/build_riscv.sh
+```
+
+运行时把对应模板复制为 `config/default.ini`:
+
+```bash
+# X60
+cp boards/spacemit_x60.ini config/default.ini
+
+# 通用 RISC-V
+cp boards/generic_riscv.ini config/default.ini
+```
+
+### RISC-V 加速选项 (以 X60 为例)
+
+在 `boards/spacemit_x60.cmake` 中开启:
+
+```
+BOARD_ENABLE_RVV=ON
+BOARD_ENABLE_RV_ZFH=ON
+BOARD_ENABLE_RV_ZICBOP=ON
+BOARD_ENABLE_RV_ZIHINTPAUSE=ON
+BOARD_ENABLE_SPACEMIT_IME=ON
+BOARD_ENABLE_SPACEMIT_ORT=ON
+BOARD_GGML_CPU_EXTRA_MARCH="_xsmtvdotii"
+```
+
+`CMakeLists.txt` 读取这些变量并映射到 llama.cpp / whisper.cpp / sherpa-onnx 的对应选项, 不会对所有 RISC-V 目标一刀切。
 
 ## 性能指标
 
@@ -140,6 +186,97 @@ miniaudio 封装:
 > `src/TTS.cpp` 头部注释中的 44.1kHz 是 aishell3 模型的原始输出规格记录，
 > 与实际播放配置不冲突。后续改动播放链路时保持
 > `--play-rate` / TTS 模型输出 / FarEndRefBuffer 目标率三者一致即可。
+
+## 移植到新 RISC-V 板卡
+
+新增板卡只需新增一对 `boards/<BOARD>.cmake` + `boards/<BOARD>.ini`, 无需修改 `CMakeLists.txt` 或 C++ 源码。
+
+### 1. 确认芯片能力
+
+| 项目 | 需要确认 | 影响 |
+|---|---|---|
+| 基础 ISA | rv64gc / rv64imafdc 等 | `BOARD_MARCH` |
+| RVV 版本 | 无 / RVV 0.7.1 / RVV 1.0 | `BOARD_ENABLE_RVV` |
+| Zfh | 有 / 无 | `BOARD_ENABLE_RV_ZFH` |
+| 专有加速 | SpacemiT IME / Sophgo TPU / 其他 NPU | 后端抽象 |
+| 工具链 | 厂商提供或通用 riscv64-unknown-linux-gnu | `TOOLCHAIN_ROOT` |
+
+### 2. 新建 board profile (最小示例)
+
+`boards/my_board.cmake`:
+
+```cmake
+set(BOARD_NAME "my_board" CACHE STRING "" FORCE)
+set(BOARD_DISPLAY_NAME "My RISC-V Board" CACHE STRING "" FORCE)
+
+if(NOT DEFINED TOOLCHAIN_ROOT)
+    set(TOOLCHAIN_ROOT "/opt/riscv" CACHE PATH "RISC-V 工具链根目录")
+endif()
+set(BOARD_MARCH "rv64gc" CACHE STRING "" FORCE)
+set(BOARD_MABI "lp64d" CACHE STRING "" FORCE)
+
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR riscv64)
+set(CMAKE_C_COMPILER "${TOOLCHAIN_ROOT}/bin/riscv64-unknown-linux-gnu-gcc" CACHE FILEPATH "" FORCE)
+set(CMAKE_CXX_COMPILER "${TOOLCHAIN_ROOT}/bin/riscv64-unknown-linux-gnu-g++" CACHE FILEPATH "" FORCE)
+set(CMAKE_SYSROOT "${TOOLCHAIN_ROOT}/sysroot" CACHE PATH "" FORCE)
+
+set(CMAKE_C_FLAGS_INIT   "-march=${BOARD_MARCH} -mabi=${BOARD_MABI}" CACHE STRING "" FORCE)
+set(CMAKE_CXX_FLAGS_INIT "-march=${BOARD_MARCH} -mabi=${BOARD_MABI}" CACHE STRING "" FORCE)
+
+set(BOARD_ENABLE_SPACEMIT_IME OFF CACHE BOOL "" FORCE)
+set(BOARD_ENABLE_SPACEMIT_ORT OFF CACHE BOOL "" FORCE)
+set(BOARD_ENABLE_RVV OFF CACHE BOOL "" FORCE)
+set(BOARD_ENABLE_RV_ZFH OFF CACHE BOOL "" FORCE)
+set(BOARD_GGML_CPU_EXTRA_MARCH "" CACHE STRING "" FORCE)
+```
+
+`boards/my_board.ini`:
+
+```ini
+[audio]
+play_rate = 8000
+capture_device = default
+playback_device = default
+
+[asr]
+threads = 2
+provider = cpu
+
+[vad]
+provider = cpu
+
+[tts]
+threads = 2
+provider = cpu
+affinity =
+
+[llm]
+threads = 4
+n_threads_batch = 4
+n_predict = 200
+affinity =
+```
+
+### 3. 构建并验证
+
+```bash
+BOARD=my_board ./scripts/build_riscv.sh build_my_board
+cp boards/my_board.ini config/default.ini
+./build_my_board/voice_bot --test-llm "你好"
+./build_my_board/voice_bot --test-asr sample.wav
+./build_my_board/voice_bot --test-tts "你好，世界"
+```
+
+### 4. 移植检查清单
+
+- [ ] 工具链路径与 sysroot 正确
+- [ ] `-march`/`-mabi` 与芯片匹配 (可先保守用 `rv64gc`)
+- [ ] 所有 provider 先设为 `cpu`, 跑通后再尝试硬件加速
+- [ ] ALSA 设备名正确 (`arecord -L` / `aplay -L`)
+- [ ] 线程数/亲和性符合板卡核心数
+- [ ] `--test-llm` / `--test-asr` / `--test-tts` 均通过
+- [ ] 端到端 VAD 模式语音交互验证
 
 ## 资源监测 (性能数据采集)
 

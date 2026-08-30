@@ -155,29 +155,22 @@ int main(int argc, char* argv[]) {
     int n_asr_threads = 2;
     int n_tts_threads = 2;
     int n_threads_batch = 8;
-    // 线程亲和核集（P1-a）：X60 为 2 簇×4 核、每簇独立 1MB L2。
-    // 实测(2026-08-24)：LLM 默认【不绑核】——decode 4 线程无论绑不绑都是
-    // ~178ms/tok（调度器自会归簇），而 prefill 需要全 8 核：绑 0-3 会把
-    // 8 个 batch 线程挤进 4 核，hybrid 模型 prefill 直接慢 3.5 倍。
-    // tts=4-7 在生产流水线中把 TTS 隔离到簇 1，避免与 LLM 抢核；
-    // 若生产实测 decode 被抢核劣化，可经 ini 设 llm affinity=0-3（代价
-    // 是 prefill 变慢）。空串 = 不绑定
+    // 线程亲和核集（P1-a）。
+    // 空串 = 不绑定。板级默认值由 boards/<BOARD>.ini 提供；
+    // X60 实测：LLM 默认不绑核，TTS 绑 4-7 与 LLM 隔离。
     std::string llm_affinity = "";
-    std::string tts_affinity = "4-7";
+    std::string tts_affinity = "";
     bool tts_debug_wav = false;
     // 首句提前切分长度（码点）：首句满 N 字即推 TTS 压首响延迟；0 = 关闭。
     // 后续句子有逗号/句号切分 + TTS 流水线缓冲兜底，不需要提前切
     int tts_first_len = 8;
     int llm_n_predict = 200;  ///< 单轮生成 token 硬上限（防偶发长篇）
-#ifdef TARGET_ARCH_RISCV
-    std::string asr_provider = "spacemit";
-    std::string vad_provider = "spacemit";
-    std::string tts_provider = "spacemit";
-#else
+
+    // 推理后端默认值：优先使用纯 cpu，保证任何 RISC-V 板卡都能直接跑通。
+    // 若板卡支持 SpacemiT ORT 等加速，由 boards/<BOARD>.ini 覆盖。
     std::string asr_provider = "cpu";
     std::string vad_provider = "cpu";
     std::string tts_provider = "cpu";
-#endif
 
     // ============ 加载 INI 配置 ============
     // 默认读取 config/default.ini，--config <path> 可指定其他文件
@@ -293,14 +286,14 @@ int main(int argc, char* argv[]) {
             std::cout << "  --llm-n-batch <n>  LLM prefill 批处理线程数（默认: 8）" << std::endl;
             std::cout << "  --llm-n-predict <n>  单轮生成 token 硬上限（默认: 200）" << std::endl;
             std::cout << "  --llm-affinity <set>  LLM 线程亲和核集（默认: 不绑定；prefill 需全核，绑核会拖慢）" << std::endl;
-            std::cout << "  --tts-affinity <set>  TTS 线程亲和核集，如 4-7（默认: 4-7，空串禁用）" << std::endl;
+            std::cout << "  --tts-affinity <set>  TTS 线程亲和核集，如 4-7（默认: 不绑定；X60 可在 ini 设 4-7）" << std::endl;
             std::cout << "  --tts-debug-wav   保存 TTS 调试 WAV 到 /tmp（默认关）" << std::endl;
             std::cout << "  --tts-first-len <n>  首句满 n 字即推 TTS 压首响延迟（默认: 8，0 关闭）" << std::endl;
             std::cout << "  --asr-threads <n>  ASR 识别线程数（默认: 2）" << std::endl;
             std::cout << "  --tts-threads <n>  TTS 合成线程数（默认: 2）" << std::endl;
-            std::cout << "  --asr-provider <cpu|spacemit>  ASR 推理后端（RISC-V 默认: spacemit）" << std::endl;
-            std::cout << "  --vad-provider <cpu|spacemit>  VAD 推理后端（RISC-V 默认: spacemit）" << std::endl;
-            std::cout << "  --tts-provider <cpu|spacemit>  TTS 推理后端（RISC-V 默认: spacemit）" << std::endl;
+            std::cout << "  --asr-provider <cpu|spacemit>  ASR 推理后端（默认: cpu；X60 可在 ini 改 spacemit）" << std::endl;
+            std::cout << "  --vad-provider <cpu|spacemit>  VAD 推理后端（默认: cpu；X60 可在 ini 改 spacemit）" << std::endl;
+            std::cout << "  --tts-provider <cpu|spacemit>  TTS 推理后端（默认: cpu；X60 可在 ini 改 spacemit）" << std::endl;
             return 0;
         }
     }

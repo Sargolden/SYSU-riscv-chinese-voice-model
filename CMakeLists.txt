@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # ==========================================================================
 # 2. 架构识别 (x86 / RISC-V)
-#    注意：RISC-V 的 -march 由 toolchain 文件负责设置，
+#    注意：RISC-V 的 -march 由 board profile / toolchain 文件负责设置，
 #    CMakeLists 不做任何 march 判断，避免与工具链冲突。
 # ==========================================================================
 if(NOT DEFINED ARCH_DETECTED)
@@ -42,9 +42,14 @@ if(ARCH_LOWER MATCHES "^(x86_64|amd64|i686|i386|x86)$")
 elseif(ARCH_LOWER MATCHES "^(riscv64|riscv32|riscv)$")
     set(TARGET_ARCH "riscv")
     message(STATUS "[架构检测] 检测到 RISC-V 架构: ${ARCH_DETECTED}")
-    message(STATUS "[架构检测] -march 由 toolchain 文件控制，CMakeLists 不做额外设置")
 
-    set(GGML_NATIVE OFF CACHE BOOL "禁用 GGML_NATIVE 以避免 x86 检测" FORCE)
+    # RISC-V 板级配置由 toolchain-riscv.cmake 加载；此处校验关键变量
+    if(NOT DEFINED BOARD_NAME)
+        message(FATAL_ERROR "[CMake] 检测到 RISC-V 目标但未设置 BOARD_NAME。"
+                            "请使用 -DCMAKE_TOOLCHAIN_FILE=toolchain-riscv.cmake -DBOARD=<board> 配置")
+    endif()
+    message(STATUS "[架构检测] 板卡: ${BOARD_DISPLAY_NAME} (${BOARD_NAME})")
+    message(STATUS "[架构检测] -march 由 board profile 控制，CMakeLists 不做额外设置")
 else()
     set(TARGET_ARCH "unknown")
 endif()
@@ -61,19 +66,40 @@ set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 # RISC-V 加速选项必须在 add_subdirectory(llama.cpp) 之前设置，
 # 否则 llama.cpp 的 ggml 子构建读不到（GGML_RVV 等缓存变量在配置时点生效）
 if(TARGET_ARCH STREQUAL "riscv")
-    # llama.cpp / whisper.cpp 共享的 RVV 相关选项
-    set(GGML_RVV ON CACHE BOOL "RISC-V 下启用向量扩展" FORCE)
-    set(GGML_RV_ZFH ON CACHE BOOL "RISC-V 下启用 Zfh" FORCE)
-    set(GGML_RV_ZICBOP ON CACHE BOOL "RISC-V 下启用 Zicbop" FORCE)
-    set(GGML_RV_ZIHINTPAUSE ON CACHE BOOL "RISC-V 下启用 Zihintpause" FORCE)
+    # 禁用原生检测，避免在交叉编译时探测主机 x86 特性
+    set(GGML_NATIVE OFF CACHE BOOL "禁用 GGML_NATIVE 以避免 x86 检测" FORCE)
 
-    # SpacemiT IME 硬件矩阵单元（官方支持，加速 Q4_0/Q4_1 的 i8i4 GEMM）
-    # 见 llama.cpp/docs/build-riscv64-spacemit.md
-    set(GGML_CPU_RISCV64_SPACEMIT ON CACHE BOOL "RISC-V 下启用 SpacemiT IME" FORCE)
-    set(RISCV64_SPACEMIT_IME_SPEC "RISCV64_SPACEMIT_IME1" CACHE STRING "SpacemiT IME 规格" FORCE)
-endif()
+    # 板级 profile 控制是否启用 RVV/Zfh 等扩展
+    if(BOARD_ENABLE_RVV)
+        set(GGML_RVV ON CACHE BOOL "启用 RISC-V 向量扩展" FORCE)
+    else()
+        set(GGML_RVV OFF CACHE BOOL "禁用 RISC-V 向量扩展" FORCE)
+    endif()
+    if(BOARD_ENABLE_RV_ZFH)
+        set(GGML_RV_ZFH ON CACHE BOOL "启用 RISC-V Zfh" FORCE)
+    else()
+        set(GGML_RV_ZFH OFF CACHE BOOL "禁用 RISC-V Zfh" FORCE)
+    endif()
+    if(BOARD_ENABLE_RV_ZICBOP)
+        set(GGML_RV_ZICBOP ON CACHE BOOL "启用 RISC-V Zicbop" FORCE)
+    else()
+        set(GGML_RV_ZICBOP OFF CACHE BOOL "禁用 RISC-V Zicbop" FORCE)
+    endif()
+    if(BOARD_ENABLE_RV_ZIHINTPAUSE)
+        set(GGML_RV_ZIHINTPAUSE ON CACHE BOOL "启用 RISC-V Zihintpause" FORCE)
+    else()
+        set(GGML_RV_ZIHINTPAUSE OFF CACHE BOOL "禁用 RISC-V Zihintpause" FORCE)
+    endif()
 
-if(TARGET_ARCH STREQUAL "riscv")
+    # SpacemiT IME 硬件矩阵单元（仅 SpacemiT 系列芯片支持）
+    if(BOARD_ENABLE_SPACEMIT_IME)
+        set(GGML_CPU_RISCV64_SPACEMIT ON CACHE BOOL "启用 SpacemiT IME" FORCE)
+        set(RISCV64_SPACEMIT_IME_SPEC "RISCV64_SPACEMIT_IME1" CACHE STRING "SpacemiT IME 规格" FORCE)
+    else()
+        set(GGML_CPU_RISCV64_SPACEMIT OFF CACHE BOOL "禁用 SpacemiT IME" FORCE)
+    endif()
+
+    # 关闭其他非 RISC-V 后端
     set(GGML_BLAS OFF CACHE BOOL "RISC-V 下关闭 BLAS" FORCE)
     set(GGML_CUDA OFF CACHE BOOL "RISC-V 下关闭 CUDA" FORCE)
     set(GGML_METAL OFF CACHE BOOL "RISC-V 下关闭 Metal" FORCE)
@@ -86,9 +112,9 @@ add_subdirectory(third_party/llama.cpp)
 
 # SpacemiT IME 内核（ime1_kernels.cpp）使用 vmadot 指令（xsmtvdotii 扩展）。
 # ggml-cpu 自身的 -march 不带该扩展，会覆盖 toolchain 的 march，因此这里追加。
-# 注意：保留 ggml 自己的 rv64gc_zfh_v_zvfh_zicbop_zihintpause 基准（含标量 zfh），
-# 只在末尾补 xsmtvdotii。
-if(TARGET_ARCH STREQUAL "riscv" AND TARGET ggml-cpu)
+# 只在启用 SpacemiT IME 且目标存在时追加，避免移植到无 IME 的板子时编译失败。
+if(TARGET_ARCH STREQUAL "riscv" AND BOARD_ENABLE_SPACEMIT_IME AND TARGET ggml-cpu)
+    # 基准 march 来自 board profile，此处只追加 SpacemiT 私有扩展
     target_compile_options(ggml-cpu PRIVATE -march=rv64gc_zfh_v_zvfh_zicbop_zihintpause_xsmtvdotii)
 endif()
 
@@ -105,14 +131,15 @@ set(SHERPA_ONNX_ENABLE_PYTHON OFF CACHE BOOL "" FORCE)
 set(SHERPA_ONNX_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(SHERPA_ONNX_ENABLE_C_API ON CACHE BOOL "" FORCE)
 
-# ---- SpacemiT ORT 加速 (仅 RISC-V) ----
-# 启用后 sherpa-onnx 使用 SpacemiT 官方 ORT (含 spacemit_ep，自动检测 X60 启用 RVV+IME)
+# ---- SpacemiT ORT 加速 (仅该板卡启用时) ----
 # SpacemiT ORT 只提供 .so，因此必须 BUILD_SHARED_LIBS=ON
 # llama.cpp / whisper.cpp 在此之前已 add_subdirectory，不受影响
-if(TARGET_ARCH STREQUAL "riscv")
+if(TARGET_ARCH STREQUAL "riscv" AND BOARD_ENABLE_SPACEMIT_ORT)
     set(SHERPA_ONNX_ENABLE_SPACEMIT ON CACHE BOOL "启用 SpacemiT ORT (RVV+IME 加速)" FORCE)
     set(BUILD_SHARED_LIBS ON CACHE BOOL "SpacemiT ORT 需要动态链接" FORCE)
     message(STATUS "[SpacemiT] 已启用 SpacemiT ORT 加速 (RVV+IME)")
+else()
+    set(SHERPA_ONNX_ENABLE_SPACEMIT OFF CACHE BOOL "禁用 SpacemiT ORT" FORCE)
 endif()
 
 add_subdirectory(third_party/sherpa-onnx)
@@ -182,7 +209,7 @@ target_link_libraries(voice_bot
 
 # RISC-V 动态库 RPATH（SpacemiT ORT 运行时依赖 libonnxruntime.so + libspacemit_ep.so）
 # $ORIGIN/lib = 可执行文件同目录下的 lib/ 子目录
-if(TARGET_ARCH STREQUAL "riscv")
+if(TARGET_ARCH STREQUAL "riscv" AND BOARD_ENABLE_SPACEMIT_ORT)
     set_target_properties(voice_bot PROPERTIES
         BUILD_RPATH "$ORIGIN/lib"
         INSTALL_RPATH "$ORIGIN/lib"
@@ -220,12 +247,15 @@ message(STATUS "========================================")
 message(STATUS " VoiceAssistant v${PROJECT_VERSION} 构建配置")
 message(STATUS "========================================")
 message(STATUS " 目标架构: ${TARGET_ARCH} (${ARCH_DETECTED})")
+if(TARGET_ARCH STREQUAL "riscv")
+message(STATUS " 目标板卡: ${BOARD_DISPLAY_NAME} (${BOARD_NAME})")
+message(STATUS " RVV:      ${BOARD_ENABLE_RVV}")
+message(STATUS " Zfh:      ${BOARD_ENABLE_RV_ZFH}")
+message(STATUS " SpacemiT IME: ${BOARD_ENABLE_SPACEMIT_IME}")
+message(STATUS " SpacemiT ORT: ${BOARD_ENABLE_SPACEMIT_ORT}")
+endif()
 message(STATUS " C++ 标准: C++${CMAKE_CXX_STANDARD}")
 message(STATUS " 构建类型: ${CMAKE_BUILD_TYPE}")
 message(STATUS " 音频后端: miniaudio (v2.1)")
-if(TARGET_ARCH STREQUAL "riscv")
-message(STATUS " SpacemiT ORT: ON (RVV+IME 加速)")
-message(STATUS " 动态链接: ON (libonnxruntime.so + libspacemit_ep.so)")
-endif()
 message(STATUS "========================================")
 message(STATUS "")

@@ -47,9 +47,14 @@ tar xvf vits-icefall-zh-aishell3.tar.bz2
 # x86 开发机
 ./scripts/build_x86.sh
 
-# RISC-V 交叉编译 (需要 /opt/spacemit 工具链)
+# RISC-V 交叉编译 (默认 SpacemiT X60 /opt/spacemit 工具链)
 ./scripts/build_riscv.sh
+
+# 其他 RISC-V 板卡 (例如无 RVV/无 SpacemiT 加速的通用板卡)
+BOARD=generic_riscv ./scripts/build_riscv.sh
 ```
+
+可用 `BOARD` 值见 `boards/` 目录；移植新板卡只需新增 `boards/<BOARD>.cmake` + `boards/<BOARD>.ini`。
 
 ### 运行
 

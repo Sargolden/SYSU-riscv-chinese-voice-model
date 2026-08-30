@@ -32,17 +32,12 @@ class AudioFormat{
 /**
  * @brief AudioDevice 可配置参数
  *
- * RISC-V（开发板）：USB 声卡 CARD 名固定（重启后不变），需精确指定。
- * x86（本机）：使用 ALSA "default" 设备，自动路由到 PulseAudio/PipeWire。
+ * 默认使用 ALSA "default" 设备，由系统音频服务（PulseAudio/PipeWire/ALSA）自动路由。
+ * 板级默认值由 boards/<BOARD>.ini 提供；可通过 CLI --capture-device / --playback-device 覆盖。
  */
 struct AudioDeviceConfig {
-#ifdef TARGET_ARCH_RISCV
-    const char* capture_device_name = "plughw:CARD=Device_1,DEV=0";
-    const char* playback_device_name = "plughw:CARD=Device,DEV=0";
-#else
     const char* capture_device_name = "default";
     const char* playback_device_name = "default";
-#endif
     int play_rate = AudioFormat::play_rate;
 };
 
