@@ -3,6 +3,10 @@
 > 基于 2026-08-14 代码快照（commit `2f04c27`）的全量走读。
 > 与 `docs/changelog.md` 顶部"硬件优化路线图"互补：该文档跟踪**硬件/推理后端**的执行状态，
 > 本文补充**应用代码、模型选型、系统链路**三个维度的剩余优化空间，并给出统一优先级矩阵。
+>
+> **2026-08-30 更新**：A1（TTS 调试 WAV）、B1 输出长度治理、prompt 冗余清理、
+> P1-a 线程亲和、模型 A/B 定型（Qwen3-1.7B）、首响压缩已全部完成（详见 changelog
+> 08-24/08-25/08-30 条目）。基线表已同步，其余章节中已完成项在优先级矩阵标注。
 
 ## 现状基线
 
@@ -10,9 +14,10 @@
 |------|------|----------------|
 | VAD | Silero (spacemit EP) | 正常 |
 | ASR | SenseVoice int8 (cpu, EP 因 u8 权重回退) | RTF 0.25 |
-| LLM | Qwen3.5-0.8B-Q4_0, KV Q8_0 + FlashAttn | 1.88 tok/s |
-| TTS | vits-icefall-zh-aishell3 (cpu, EP 因 Transpose 回退) | 1-2 s/句 |
+| LLM | **Qwen3-1.7B-Q4_0** (8/30 A/B 定型), KV Q8_0 + FlashAttn | decode ~3.9 t/s, prefill 2.9s/90 tok |
+| TTS | vits-icefall-zh-aishell3 (cpu, EP 定性不兼容) | RTF 0.35-0.42 |
 | 打断 | SpeexDSP AEC + Silero | 6 帧（≈180ms）确认 |
+| 首响 | 分句压缩 + prompt 精简后 | **~6s（8/30 实测达标）** |
 
 ---
 
@@ -80,11 +85,11 @@ x86 上无感，X60 上这些是 L2/L3 cache 污染源，与 LLM 推理抢内存
 
 | 方向 | 说明 | 备注 |
 |------|------|------|
-| 投机解码 | 0.6B-Q8 drafter + 0.8B-Q4 verify，预期 1.88 → 3+ tok/s | roadmap P2-a 已有 250 行细化方案，**剩余最高杠杆** |
-| 量化格式约束 | IME1 仅加速 Q4_0/Q4_1 的 i8i4 GEMM；换 Q4_K_M/Q5 等会掉出 IME 内核，得不偿失 | 模型选型时必须停留在 Q4_0/Q4_1 |
-| 输出长度治理 | "极度精简"已写入 system prompt；可再加 `n_predict` 硬上限与按场景的 stop 序列（`<|im_start|>`），防止偶发长篇 | 1.88 tok/s 下每省 20 token ≈ 省 10s |
-| prompt 冗余 | 每轮 user turn 附加"（直接回答，禁止任何思考过程…）"（`src/LLM.cpp:238/244`），与 system prompt 重复；think 已被 logit bias 物理屏蔽，该后缀可删，省 prefill | 小收益零风险 |
-| 上下文参数配置化 | `max_context=2048` / `sliding_window_keep=1024` 硬编码在 `include/LLM.hpp:61-67` | 挪到 ini/CLI |
+| 投机解码 | 0.6B-Q8 drafter + 1.7B-Q4 verify（8/30 定型后的新组合），预期 3.9 → 5-6+ t/s | roadmap P2-a 已有 250 行细化方案，**剩余最高杠杆** |
+| 量化格式约束 | IME1 仅加速 Q4_0/Q4_1 的 i8i4 GEMM；换 Q4_K_M/Q5 等会掉出 IME 内核，得不偿失 | 模型选型时必须停留在 Q4_0/Q4_1（1.7B 当前 Q4_0 ✅） |
+| ~~输出长度治理~~ | ✅ 已完成（08-25：`n_predict` 硬上限 + `<\|im_start\|>` stop） | — |
+| ~~prompt 冗余~~ | ✅ 已完成（08-24 删 user 后缀 + 08-25 system prompt 精简，prefill -43%） | — |
+| 上下文参数配置化 | `max_context=2048` / `sliding_window_keep=1024` 硬编码在 `include/LLM.hpp:63-70` | 挪到 ini/CLI，待办 |
 | 场景微调/蒸馏 | 对"短问答"风格 SFT 或蒸馏到 0.4B 级，可再提 decode 速度 | 长期项，2026-08-11 已列入议题 |
 
 ### B2. ASR
@@ -99,11 +104,11 @@ x86 上无感，X60 上这些是 L2/L3 cache 污染源，与 LLM 推理抢内存
 
 ### B3. TTS
 
+- `config.max_num_sentences = 1`（`src/TTS.cpp`）已是最小延迟配置，保持。
+- ~~分句粒度"首句更短"策略~~ ✅ 已完成（08-25：逗号切分 + 首句满 8 字即推，
+  ini `[tts] first_sentence_len` / CLI `--tts-first-len`）。
 - `models/` 已备 `kokoro-int8-multi-lang-v1_1`，与 aishell3 做 A/B：合成速度、中文韵律、
-  采样率匹配度。
-- `config.max_num_sentences = 1`（`src/TTS.cpp:56`）已是最小延迟配置，保持。
-- 分句粒度：`main.cpp:609-615` 按标点切分，可加"首句更短"策略（首句满 6-8 字即推，
-  后续按完整标点），进一步压首音频出声时间。
+  采样率匹配度。**仍未做**（可选）。
 
 ### B4. VAD
 
@@ -148,14 +153,15 @@ RVV + Zfh + Zicbop/Zihintpause、IME1（i8i4 GEMM，`vmadot` ×160）、SpacemiT
 
 | # | 项目 | 维度 | 收益 | 成本 | 风险 |
 |---|------|------|------|------|------|
-| 1 | 删 TTS 调试 WAV（A1） | 代码 | 中（每句省百 ms 级写盘） | 10 min | 无 |
-| 2 | 投机解码（B1/P2-a） | 模型+硬件 | 高（→3 tok/s） | ~250 行 | tokenizer 兼容需首验 |
-| 3 | 线程亲和（P1-a） | 硬件 | 中（抖动/首字延迟） | 半天 | 配置错反抖动，逐项 A/B |
-| 4 | ASR EP 重量化（B2） | 模型+硬件 | 中（RTF 0.25 → 预期 <0.1） | 1-2 天 | EP 算子覆盖不确定 |
+| ~~1~~ | ~~删 TTS 调试 WAV（A1）~~ | 代码 | ✅ 已完成（08-24，ini 开关化） | — | — |
+| 2 | 投机解码（B1/P2-a，drafter 0.6B + verifier 1.7B） | 模型+硬件 | 高（3.9 → 5-6+ t/s） | ~250 行 | tokenizer 兼容需首验 |
+| ~~3~~ | ~~线程亲和（P1-a）~~ | 硬件 | ✅ 已完成（08-24，TTS 绑 4-7） | — | — |
+| 4 | ASR EP 重量化（B2） | 模型+硬件 | 中（RTF 0.25 → 预期 <0.1，再压首响） | 1-2 天 | EP 算子覆盖不确定 |
 | 5 | 音频热路径去堆分配（A2） | 代码 | 小-中 | 1-2 天 | 低 |
 | 6 | PMU/IME 覆盖率实测（P1-b） | 硬件 | 间接（指路后续优化） | 1 天 | 无 |
 | 7 | THP 大页 A/B | 硬件 | 小-中（若 TLB 受限） | 半天 | 内存碎片 |
 | 8 | 状态机重构 + 测试骨架（A3） | 代码 | 长期（可维护性） | 2-3 天 | 回归风险，需手动验证 |
 | 9 | 裁剪 whisper/StreamingASR/piper（A6） | 代码 | 小（编译时间/体积） | 1 小时 | 无 |
+| 10 | 上下文参数配置化（B1） | 代码 | 小（可 A/B） | 半小时 | 无 |
 
-建议执行顺序：1 → 2 → 3 → 4，其余按人力穿插。
+建议执行顺序：2 → 6 → 4，其余按人力穿插（A3 状态机重构回归风险高，单独立项）。

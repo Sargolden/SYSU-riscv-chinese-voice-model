@@ -145,7 +145,7 @@ int main(int argc, char* argv[]) {
     std::string test_asr_model_override;
     std::string test_tts_text;
     int test_abort_round = 0;
-    std::string llm_model_path = "../models/Qwen3.5-0.8B-Q4_0.gguf";
+    std::string llm_model_path = "../models/Qwen3-1.7B-Q4_0.gguf";
     std::string asr_model_path = "../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17";
     std::string tts_model_path = "../models/vits-icefall-zh-aishell3";
     int play_rate = 8000;
@@ -276,8 +276,8 @@ int main(int argc, char* argv[]) {
             std::cout << "  --test-llm <prompt> [q2 q3...]  LLM 自测模式（支持多轮连续提问）" << std::endl;
             std::cout << "  --test-asr <wav> [model_dir]  ASR 自测模式（读 wav 测识别精度/速度）" << std::endl;
             std::cout << "  --test-tts <text>  TTS 自测模式（合成 3 次测速度，配合 --tts-provider A/B）" << std::endl;
-            std::cout << "  --llm-model <path>  LLM 模型路径（默认: ../models/Qwen3.5-2B-Q4_0.gguf）" << std::endl;
-            std::cout << "  --asr-model <path>  ASR 模型目录路径（默认: ../models/sherpa-onnx-...-14M-...）" << std::endl;
+            std::cout << "  --llm-model <path>  LLM 模型路径（默认: ../models/Qwen3-1.7B-Q4_0.gguf）" << std::endl;
+            std::cout << "  --asr-model <path>  ASR 模型目录路径（默认: ../models/sherpa-onnx-sense-voice-...-int8-...）" << std::endl;
             std::cout << "  --tts-model <path>  TTS 模型目录路径（默认: ../models/vits-icefall-zh-aishell3）" << std::endl;
             std::cout << "  --play-rate <rate>  TTS 播放采样率 Hz（默认: 8000）" << std::endl;
             std::cout << "  --capture-device <alsa>  录音 ALSA 设备名" << std::endl;
@@ -463,7 +463,7 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
-    // 4. 加载 LLM (Qwen3.5-0.8B)
+    // 4. 加载 LLM (Qwen3-1.7B，见 boards/spacemit_x60.ini)
     std::cout << "Loading Qwen (LLM)..." << std::endl;
     LLMContext llm;
     if (!llm.load_model(llm_model_path, n_threads, n_threads_batch)) return -1;

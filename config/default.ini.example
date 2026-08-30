@@ -12,7 +12,9 @@ type = vad
 
 [models]
 # LLM 模型文件路径 (GGUF 格式)
-llm = ../models/Qwen3.5-0.8B-Q4_0.gguf
+# SpacemiT X60 实测定型 Qwen3-1.7B-Q4_0 (2026-08-30 A/B 结论，质量优先)；
+# 低端板卡可回退 Qwen3.5-0.8B-Q4_0
+llm = ../models/Qwen3-1.7B-Q4_0.gguf
 # ASR 离线模型目录路径 (SenseVoice int8)
 asr = ../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
 # TTS 模型目录路径 (icefall VITS)

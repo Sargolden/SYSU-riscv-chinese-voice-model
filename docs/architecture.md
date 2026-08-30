@@ -15,7 +15,7 @@
 | VAD | Silero VAD (sherpa-onnx) | silero_vad.onnx, threshold=0.5, 16kHz | 神经网络 VAD, 自动语音段分割, 预滚缓冲防吞字 |
 | AEC | SpeexDSP (MDF) | 16kHz/30ms 帧, tail=128ms | 回声消除, 以 TTS 输出为远端参考, 消除麦克风中的扬声器回声 |
 | ASR | sherpa-onnx SenseVoice int8 | 229MB, zh+itn | 离线批式, RTF 0.3-0.5 (RISC-V) |
-| LLM | llama.cpp | Qwen3.5-0.8B-Q4_0 | KV 滑动窗口 + think 屏蔽, 1-1.4 tok/s (RISC-V) |
+| LLM | llama.cpp | Qwen3-1.7B-Q4_0 (8/30 A/B 定型，质量优先) | KV 滑动窗口 + 模板级非思考预填, 应用级 decode ~3.9 tok/s (RISC-V) |
 | TTS | sherpa-onnx icefall VITS | zh-aishell3 | 句式流水线并行合成 |
 | 加速 | GGML_RVV + SpacemiT IME1 + SpacemiT ORT | RISC-V 专属 | 向量扩展 + 硬件矩阵单元 |
 
@@ -102,10 +102,11 @@ BOARD_GGML_CPU_EXTRA_MARCH="_xsmtvdotii"
 
 ## 性能指标
 
-| 环节 | x86 | RISC-V (预估) |
+| 环节 | x86 | RISC-V (实测) |
 |------|-----|---------------|
-| LLM 0.8B Q4_0 | ~8.5 tok/s | 1.0-1.4 tok/s |
-| ASR SenseVoice | RTF 0.019 | RTF 0.3-0.5 |
+| LLM Qwen3-1.7B Q4_0 | — | decode ~3.9 tok/s, prefill 2.9s/90 tok |
+| 首响延迟 (说完→首字出声) | — | ~6s (2026-08-30 实测达标) |
+| ASR SenseVoice | RTF 0.019 | RTF 0.25 |
 | TTS 20字句子 | ~200ms | 1-2s |
 
 ## 运行模式

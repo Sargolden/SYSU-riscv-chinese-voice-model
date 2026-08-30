@@ -33,8 +33,8 @@ mkdir models && cd models
 aria2c -x 4 -s 4 https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/resolve/main/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
 tar xvf sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
 
-# LLM: Qwen3.5-0.8B Q4_0
-aria2c -x 16 -s 16 https://huggingface.co/Qwen/Qwen3.5-0.8B-Instruct-GGUF/resolve/main/Qwen3.5-0.8B-Instruct-Q4_0.gguf
+# LLM: Qwen3-1.7B Q4_0 (X60 实测定型，质量优先；低端板卡可换 0.8B)
+aria2c -x 16 -s 16 https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_0.gguf
 
 # TTS: icefall VITS (zh aishell3)
 wget https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-icefall-zh-aishell3.tar.bz2
@@ -66,7 +66,7 @@ BOARD=generic_riscv ./scripts/build_riscv.sh
 ./build/voice_bot --manual
 
 # 指定模型路径
-./build/voice_bot --llm-model ../models/Qwen3.5-0.8B-Q4_0.gguf \
+./build/voice_bot --llm-model ../models/Qwen3-1.7B-Q4_0.gguf \
                   --asr-model ../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
 
 # LLM 自测
@@ -78,7 +78,7 @@ BOARD=generic_riscv ./scripts/build_riscv.sh
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
 | `--vad` / `--manual` | 运行模式 | `--vad` |
-| `--llm-model <path>` | LLM 模型路径 | `../models/Qwen3.5-0.8B-Q4_0.gguf` |
+| `--llm-model <path>` | LLM 模型路径 | `../models/Qwen3-1.7B-Q4_0.gguf` |
 | `--asr-model <path>` | ASR 模型目录 | `../models/sherpa-onnx-sense-voice-...` |
 | `--tts-model <path>` | TTS 模型目录 | `../models/vits-icefall-zh-aishell3` |
 | `--play-rate <rate>` | 播放采样率 | `8000` |

@@ -16,10 +16,10 @@
 | P0-f | EP 旋钮环境变量透传（sherpa-onnx session.cc） | ✅ 完成 | `SPACEMIT_EP_DUMP_SUBGRAPHS` 等 5 个旋钮可用，子图 dump 已验证 |
 | P0-g | EP 异常防护（TTS/VAD try/catch） | ✅ 完成 | EP 抛 Ort::Exception 不再 terminate 进程 |
 | P1-a | 线程亲和（`pthread_setaffinity_np` + ORT affinities） | ✅ 完成并实测定型 | LLM 不绑核（绑簇毁 prefill 3.5 倍）、TTS 绑 4-7，见 2026-08-24 |
-| P1-b | perf 基线 + IME 利用率实测 | ⏳ 待办 | 板上无 perf（需从 `/root/linux-6.6/tools/perf` 自编）；**该内核无 IME PMU 驱动，IME 计数器不可用**，以 EP profile json + CPU PMU 替代 |
-| P2-a | 投机解码（0.5B drafter） | 🔒 已评估暂缓 | 方案已细化（draft-verify 手写路线，约 250 行，详见下方小节） |
+| P1-b | 资源/性能基线实测 | ⏳ 待办 | 不自编 perf（该内核无 IME PMU 驱动，自编仅剩 CPU PMU 诊断价值）；用现有 `SPACEMIT_EP_DEBUG_PROFILE` profile json + `monitor_res.sh`/`analyze_res.py` 出基线 |
+| P2-a | 投机解码（0.6B drafter） | 🔒 已评估暂缓 | 方案已细化（draft-verify 手写路线，复估约 300-450 行含配置/日志，详见下方小节） |
 | P2-b | `spine_llm_engine` A/B | 🔒 已否决 | 实为 ORT SDK 示例封装，后端与现状相同，换引擎无收益；仅参数 A/B 价值 |
-| P3-a | `-march`/`-mtune` 调优 + LTO/PGO + RVV FFT for AEC | 🔒 已评估暂缓 | 子项拆解完成，长尾收益（详见下方小节） |
+| P3-a | `-march`/`-mtune` 调优 | 🔒 已评估暂缓 | 2026-08-30 复审后仅保留 march/mtune 子项；LTO/PGO/RVV-FFT 因复杂度/收益比过差已删（见下方小节） |
 
 ### 待办清单
 
@@ -30,12 +30,11 @@
 - [x] P0-f EP 旋钮环境变量透传（sherpa-onnx session.cc）
 - [x] P0-g TTS/VAD EP 异常防护（try/catch）
 - [x] P1-a 线程亲和分核绑定（2026-08-24 代码完成，待上板 A/B 验证）
-- [ ] P1-b 板上自编 perf + CPU PMU 基线 + EP profile 实测
-- [ ] P2-a 投机解码接入 0.5B drafter（含采样器改造）
-- [ ] P2-b spine_llm_engine A/B 评估
-- [ ] P3-a toolchain-riscv.cmake 试 zba/zbb/zvl256b + -mtune + LTO
-- [ ] ASR spacemit 恢复: SenseVoice 换非 u8 量化权重或等 EP 支持 u8
-- [ ] TTS spacemit 恢复: 试 SPACEMIT_EP_DISABLE_OP_TYPE_FILTER=Transpose 绕过 invalid perm
+- [ ] P1-b 用 SPACEMIT_EP_DEBUG_PROFILE profile json + monitor_res.sh/analyze_res.py 出板上性能基线（不自编 perf）
+- [ ] P2-a 投机解码接入 0.6B drafter（含采样器改造）
+- [ ] P3-a march 试 zba/zbb/zbs/zvl256b + -mtune（LTO/PGO/RVV-FFT 子项已删）
+- [ ] ASR threads 4→8 A/B（ASR 阶段 LLM 空闲、8 核全可用，改 ini 即测，RTF 0.25 或可 ~0.15）
+- [ ] ASR spacemit 恢复（低优先级，依赖外部条件：换非 u8 量化权重或 EP 升级支持 u8）
 - [ ] VAD spacemit 长时间 A/B 观察
 ```
 
@@ -46,15 +45,19 @@
 **原理**：draft-verify。drafter 小模型每步快速猜 n_draft 个 token，
 verifier 大模型单 batch 并行验证——批量 GEMM 摊薄 X60 上 per-token
 串行 latency 瓶颈（IME 吞吐高、串行慢的场景最受益）。0.6B-Q8 当
-drafter 配 0.8B-Q4 verifier，接受率预计 0.6-0.8，理论 1.8-2.5×。
+drafter 配 1.7B-Q4 verifier（08-30 模型定型后的组合，08-24 实测 1.7B
+应用级 decode 3.9 t/s），接受率预计 0.6-0.8，理论 1.8-2.5×。
 
 **代码事实（已核实）**：
-- 本仓库 llama.cpp b8234 无 C API 投机接口
+- 本仓库 llama.cpp 213c4a0b8（b7855-379，无 C API 投机接口）
   （llama.h 无 `llama_completion` / `llama_draft_model`）
 - 投机支持仅存在于 common/（`common_speculative_*`），本项目未构建
-  （`LLAMA_BUILD_COMMON` 未开）
+  （`LLAMA_BUILD_COMMON` 未开）；但树内
+  `examples/speculative-simple` 是纯 C API draft-verify 的现成模板
+- `generate_response`（src/LLM.cpp:224）仅 ~140 行、纯 C API，
+  外部契约只有 per-token 回调 + requestStop()，改造面收敛于单文件
 
-**方案 A（推荐，约 250 行）**：
+**方案 A（推荐，复估约 300-450 行含配置/日志）**：
 1. drafter: `models/Qwen3-0.6B-Q8_0.gguf`（本地已有）+ 独立 context
 2. draft: drafter 每轮 prefill 完整历史 → greedy 猜最多 n_draft=8
 3. verify: verifier 单 batch decode（吃满 `n_threads_batch=8`）→
@@ -68,7 +71,7 @@ drafter 配 0.8B-Q4 verifier，接受率预计 0.6-0.8，理论 1.8-2.5×。
 **方案 B（不推荐）**：开 `LLAMA_BUILD_COMMON` 接 `common_speculative_*`，
 与 common_params/CLI 全家桶耦合深，改造量反而更大
 
-**风险**：tokenizer 一致性需上板首验（Qwen3-0.6B 与 Qwen3.5-0.8B
+**风险**：tokenizer 一致性需上板首验（Qwen3-0.6B 与 Qwen3-1.7B
 同属 Qwen3 系 BPE，理论兼容）；输出分布无偏性由 verify 复用同一
 sampler chain 保证；接受率低即关闭；内存 +~600MB（16GB 板无压力）
 
@@ -84,17 +87,24 @@ sampler chain 保证；接受率低即关闭；内存 +~600MB（16GB 板无压�
 - 结论: 不做引擎替换；如需可把 `n_batch` 做成 ini 项做 10 分钟 A/B
   （仅 prefill 长提示场景可能有感）
 
-#### P3-a march/LTO/PGO/RVV-FFT（子项拆解完成，长尾收益）
+#### P3-a march/mtune（2026-08-30 复审后仅存子项）
+
+> 原方案含 LTO/PGO/AEC RVV-FFT 三个子项，复审因复杂度/收益比过差**整体删除，不再考虑**：
+> - **LTO**：`BUILD_SHARED_LIBS=ON`（SpacemiT ORT 仅 .so），热路径全在
+>   libggml-cpu/libllama 等 .so 内，跨 .so LTO 无效，仅惠及非热点的
+>   voice_bot 自身，且链接时间/内存翻倍——收益趋零
+> - **PGO**：需逐 .so instrument（热路径在第三方 .so）+ `GCOV_PREFIX`
+>   板上路径适配，1-2 天工作量换 5-10% 且依赖负载代表性
+> - **AEC RVV FFT**：AEC 仅 PLAYBACK 打断态跑 30ms 帧非瓶颈，
+>   kissfft 移植 1-2 天 / 手写 RVV 混合基 3-5 天，ROI 全表最低
 
 | 子项 | 改动点 | 复杂度 | 收益/风险 |
 |------|--------|--------|-----------|
-| march 追加 zba/zbb/zbs + zvl256b + `-mtune=spacemit-x60` | `toolchain-riscv.cmake:20-21` 一行 + `CMakeLists.txt:92` ggml-cpu 一行 | 半小时（每改一轮全量重编 20-40min） | 个位数%，仅惠及标量密集代码；板上 ISA 已含 `zba_zbb_zbc_zbs`（cpuinfo 核实），SpacemiT 官方库 `.comment` 同组 flags，无非法指令风险 |
-| LTO | voice_bot/llama/ggml 目标加 `INTERPROCEDURAL_OPTIMIZATION`（sherpa-onnx 已开，见其 `CMakeLists.txt:209`） | 半天 | 跨 .so 无效（`BUILD_SHARED_LIBS=ON`），收益局限于 voice_bot 自身 + sherpa-onnx-core 静态库；链接时间/内存翻倍 |
-| PGO | `-fprofile-generate` 编 → 板上 `--test-llm`/`--test-asr` 跑训练负载 → `.gcda` 拷回 `-fprofile-use` 重编 | 1-2 天 | 热路径在 libggml-cpu.so/libllama.so，需逐 .so instrument；`GCOV_PREFIX` 适配板上路径；收益 5-10% 且依赖负载代表性 |
-| AEC RVV FFT | `smallft.c`（1261 行，960 点混合基 2^6×3×5）→ `kiss_fft.c`（已随 speexdsp vendor 自带但为标量 C，需 `spx_fft_*` glue）或手写 RVV 混合基 FFT | kissfft 1-2 天 / RVV FFT 3-5 天 | ROI 最低：AEC 仅在 PLAYBACK 打断态跑 30ms 帧，非瓶颈 |
+| march 追加 zba/zbb/zbs + zvl256b + `-mtune=spacemit-x60` | `boards/spacemit_x60.cmake` BOARD_MARCH 一行 + `CMakeLists.txt:118` ggml-cpu 一行 | 半小时（每改一轮全量重编 20-40min） | 个位数%，仅惠及标量密集代码；板上 ISA 已含 `zba_zbb_zbc_zbs`（cpuinfo 核实），SpacemiT 官方库 `.comment` 同组 flags，无非法指令风险 |
 
 **决策**：硬件优化暂告段落。剩余杠杆排序：P2-a（投机解码）>
-P1（线程亲和）> P3-a 前两项（march/LTO）>> P3-a PGO/RVV-FFT 与 P2-b。
+P1-a 线程亲和上板验证 > P1-b 基线实测 > ASR threads A/B > P3-a
+march/mtune >> 已删除的 LTO/PGO/RVV-FFT 与已否决的 P2-b。
 
 ### EP 调优旋钮速查
 
@@ -118,10 +128,30 @@ SPACEMIT_EP_DISABLE_FLOAT16_EPILOGUE=1  # 禁止近似后处理
 | EP 算子覆盖度差（已实测: u8 权重、Transpose invalid perm 不兼容） | provider 经 CLI/ini 暴露，一键回 `cpu`；EP 异常已被 try/catch 兜住 |
 | KV Q4_0 精度损失 | 当前用 Q8_0，未启用 Q4_0 |
 | 线程亲和配置错误反而抖动 | 每 stage 单独改，记录 `/proc/sched` 前后对比 |
-| spine_llm_engine 兼容性未知 | 仅 A/B，不替换主干 |
 | 投机解码 drafter 接受率低 | 先 dry-run 测接受长度，不达标则撤销 |
 
 ---
+
+## 2026-08-30
+
+### 模型 A/B 决策落定 + 首响实测达标（模型层优化收尾）
+
+承接 2026-08-24 的"后续决策点"与 2026-08-25 的"待用户实测"，两项均已完成：
+
+1. **LLM 模型 A/B 结论：质量优先，定型 Qwen3-1.7B-Q4_0**。
+   板上已实际切换运行（dense 架构，应用级 decode ~3.9 t/s、prefill 2.9s/90 tok，
+   均优于 0.8B hybrid 对应项，详见 08-24 对比矩阵）。仓库内默认配置同步更新，
+   消除文档/代码与实际运行状态的偏差：
+   - `boards/spacemit_x60.ini` `[models] llm` → `Qwen3-1.7B-Q4_0.gguf`
+   - `config/default.ini.example`、`README.md`、`src/main.cpp` 默认路径同步
+   - 通用板卡模板（`boards/generic_*.ini`）保留 0.8B（低配板兜底）
+   - 投机解码 drafter 沿用 `Qwen3-0.6B-Q8_0`，verifier 即 1.7B 本体
+2. **首响实测达标**：8/25 分句策略（逗号切分 + 首句 8 字提前切）+ system
+   prompt 精简后，真实对话首响（说完 → 首字出声）约 **6s**（优化前 10-30s），
+   达到预期目标。
+
+**模型层遗留（转入下一阶段，非阻塞）**：kokoro TTS A/B、ASR EP 重量化（RTF
+0.25 → 预期 <0.1）、上下文参数配置化。
 
 ## 2026-08-25
 
