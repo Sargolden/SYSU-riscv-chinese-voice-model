@@ -4,6 +4,13 @@
 
 在 MilkV Jupiter M1 (Spacemit X60, 16GB RAM, BianbuOS 2.0) 上部署完整的中文语音助手。
 
+> **English**: A fully offline Chinese voice assistant deployed on RISC-V hardware
+> (MilkV Jupiter M1, SpacemiT X60). The pipeline combines VAD-triggered recording,
+> offline ASR (SenseVoice), a local LLM (Qwen3, via llama.cpp with RVV/IME
+> optimizations), and streaming TTS (VITS via sherpa-onnx). Everything runs
+> on-device with no cloud dependency. See [Quick Start](#快速开始) below and
+> [docs/architecture.md](docs/architecture.md) (Chinese) for details.
+
 ## 流水线
 
 ```
@@ -15,11 +22,13 @@ VAD 触发 → 录音 → 离线 ASR (SenseVoice) → LLM (Qwen) → 流式 TTS 
 ```
 ├── include/            # 头文件
 ├── src/                # 源文件
-├── tests/              # 测试代码
+├── boards/             # 板级配置 (<BOARD>.cmake + <BOARD>.ini)
 ├── config/             # 配置文件模板
-├── scripts/            # 构建脚本
+├── scripts/            # 构建/基准/监控脚本
 ├── docs/               # 详细文档
-├── third_party/        # 子模块 (llama.cpp, whisper.cpp, sherpa-onnx, miniaudio, WebRTC VAD)
+├── patches/            # 对第三方子模块的补丁
+├── toolchain-riscv.cmake  # RISC-V 交叉编译工具链文件
+├── third_party/        # 子模块 (llama.cpp, whisper.cpp, sherpa-onnx, miniaudio, speexdsp)
 └── models/             # 模型文件 (自行下载, 不提交)
 ```
 
@@ -92,3 +101,21 @@ BOARD=generic_riscv ./scripts/build_riscv.sh
 
 - [系统架构](docs/architecture.md)
 - [变更日志](docs/changelog.md)
+- [答辩题库](docs/defense-qa.md)
+- [贡献指南](CONTRIBUTING.md)
+
+## 许可证
+
+本项目以 [Apache License 2.0](LICENSE) 发布。
+
+第三方组件（`third_party/` 子模块）遵循各自许可证：
+
+| 组件 | 许可证 |
+|------|--------|
+| [llama.cpp](https://github.com/ggerganov/llama.cpp) | MIT |
+| [whisper.cpp](https://github.com/ggerganov/whisper.cpp) | MIT |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Apache-2.0 |
+| [miniaudio](https://github.com/mackron/miniaudio) | MIT-0 / 公有领域 |
+| [speexdsp](https://github.com/xiph/speexdsp) | BSD-3-Clause |
+
+模型文件需自行下载（见上文），其使用受各自模型许可证约束。
