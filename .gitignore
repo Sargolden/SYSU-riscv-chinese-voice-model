@@ -5,6 +5,15 @@ build_simple/
 cmake-build-debug/
 spacemit-ort/
 
+# 开发环境 (个人配置不入库)
+.venv/
+.vscode/
+
+# 运行时产物
+temp/
+tts_output/
+*.tar.bz2
+
 # 忽略运行时配置 (模板见 config/default.ini.example)
 config/default.ini
 
