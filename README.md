@@ -91,6 +91,8 @@ BOARD=generic_riscv ./scripts/build_riscv.sh
 ## 文档
 
 - [系统架构](docs/architecture.md)
+- [交叉编译完整教程](docs/cross-compile-guide.md)
+- [IME NORM 补丁详解](docs/ime-norm-patch-analysis.md)
 - [变更日志](docs/changelog.md)
 - [答辩题库](docs/defense-qa.md)
 - [贡献指南](CONTRIBUTING.md)

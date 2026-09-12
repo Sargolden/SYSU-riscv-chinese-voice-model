@@ -1,6 +1,6 @@
 # toolchain-riscv.cmake — RISC-V 交叉编译入口
 #
-# 该文件不再硬编码 SpacemiT 工具链，而是根据 BOARD 变量加载
+# 根据 BOARD 变量加载
 # boards/<BOARD>.cmake 中的板级配置。
 #
 # 用法：
