@@ -46,12 +46,6 @@ public:
     /** @brief 是否已请求停止 */
     bool stopRequested() const { return stop_requested_.load(); }
 
-    /** @brief 获取当前 KV Cache 已使用的 token 数 */
-    int get_n_past() const { return n_past; }
-
-    /** @brief 设置驱逐日志输出（默认关闭，避免正常对话刷屏） */
-    void setVerboseEvict(bool verbose) { verbose_evict_ = verbose; }
-
     /** @brief 设置单轮生成 token 硬上限（默认 200；防偶发长篇拖慢交互） */
     void setMaxPredict(int n) { max_predict_ = n; }
 
@@ -83,7 +77,6 @@ private:
     int max_predict_ = 200;             ///< 单轮生成 token 硬上限
 
     std::atomic<bool> stop_requested_{false};  ///< 停止生成请求标志
-    bool verbose_evict_ = false;               ///< 是否打印驱逐日志
 
     /**
      * @brief 将字符串转为 token 序列

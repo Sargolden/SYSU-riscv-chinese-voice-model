@@ -1,11 +1,10 @@
 #include "TTS.hpp"
-#include "AudioDevice_v2.1.hpp"
+#include "AudioDevice.hpp"
 #include "FarEndRefBuffer.hpp"
 #include "ThreadAffinity.hpp"
 #include <exception>
 #include <iostream>
 #include <cstring>
-#include <chrono>
 #include <pthread.h>
 
 // ============================================================
@@ -107,55 +106,7 @@ std::vector<float> TTSContext::synthesize(const std::string& text) {
         return {};
     }
 
-    std::cout << "[TTS] sample_rate=" << audio->sample_rate 
-              << " | samples=" << audio->n << std::endl;
-
     sample_rate_ = audio->sample_rate;
-
-    // 调试 WAV 落盘（默认关闭）：板上 eMMC 写入慢，逐样本 fwrite 会拖慢
-    // tts_worker 吞吐并抢内存带宽，仅在排查音质问题时经 ini/CLI 开启
-    if (debug_wav_) {
-        FILE* f = fopen("/tmp/tts_debug_stereo.wav", "wb");
-        if (f) {
-            uint32_t num_channels = 2;
-            uint32_t data_size = audio->n * num_channels * sizeof(int16_t);
-            uint32_t file_size = 36 + data_size;
-            uint16_t one = 1, ch = num_channels;
-            uint32_t sr = audio->sample_rate;
-            uint32_t byte_rate = sr * num_channels * sizeof(int16_t);
-            uint16_t block_align = num_channels * sizeof(int16_t);
-            uint16_t bits = 16;
-
-            fwrite("RIFF", 1, 4, f);
-            fwrite(&file_size, 4, 1, f);
-            fwrite("WAVE", 1, 4, f);
-            fwrite("fmt ", 1, 4, f);
-            uint32_t fmt_size = 16;
-            fwrite(&fmt_size, 4, 1, f);
-            fwrite(&one, 2, 1, f);
-            fwrite(&ch, 2, 1, f);
-            fwrite(&sr, 4, 1, f);
-            fwrite(&byte_rate, 4, 1, f);
-            fwrite(&block_align, 2, 1, f);
-            fwrite(&bits, 2, 1, f);
-            fwrite("data", 1, 4, f);
-            fwrite(&data_size, 4, 1, f);
-
-            // float32 → int16，mono→stereo（整段缓冲后一次性写入）
-            std::vector<int16_t> stereo(audio->n * 2);
-            for (int i = 0; i < audio->n; i++) {
-                float s = audio->samples[i];
-                if (s > 1.0f) s = 1.0f;
-                if (s < -1.0f) s = -1.0f;
-                const int16_t s16 = (int16_t)(s * 32767.0f);
-                stereo[2 * i] = s16;      // L
-                stereo[2 * i + 1] = s16;  // R
-            }
-            fwrite(stereo.data(), sizeof(int16_t), stereo.size(), f);
-            fclose(f);
-            std::cout << "[TTS] 已保存立体声调试WAV: /tmp/tts_debug_stereo.wav" << std::endl;
-        }
-    }
 
     std::vector<float> result(audio->samples, audio->samples + audio->n);
     SherpaOnnxDestroyOfflineTtsGeneratedAudio(audio);
@@ -266,25 +217,13 @@ void TTSPipeline::ttsWorker() {
         }
 
         // 合成音频
-        auto t0 = std::chrono::steady_clock::now();
         std::vector<float> audio_data = tts_ctx_.synthesize(sentence);
-        auto t1 = std::chrono::steady_clock::now();
-        double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
 
         if (audio_data.empty()) {
             std::cerr << "[TTS Pipeline] Generation failed for: "
                       << sentence << std::endl;
             continue;
         }
-
-
-          
-        double audio_sec = (double)audio_data.size() / AudioFormat::play_channels / AudioFormat::play_rate;
-        std::cout << "\033[36m[TTS] \"" << sentence.substr(0, 20)
-                  << (sentence.size() > 20 ? "..." : "")
-                  << "\" 合成 " << ms << "ms, 音频 " << audio_sec << "s"
-                  << (ms > audio_sec * 1000 ? " ⚠️慢于实时" : " ✓")
-                  << "\033[0m" << std::endl;
 
         // 直接喂入播放设备的环形缓冲区
         if (audio_dev_) {

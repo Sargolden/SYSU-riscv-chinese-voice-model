@@ -1,7 +1,6 @@
 #include "LLM.hpp"
 #include <iostream>
 #include <cstring>
-#include <chrono>
 #include <algorithm>
 
 /**
@@ -159,9 +158,6 @@ void LLMContext::sliding_window_evict(int tokens_to_add) {
 
     // 极端情况：连 system + 最小对话都放不下 → 清空 KV 冷启动重建
     if (keep <= 0 || n_past - sys_len <= keep) {
-        if (verbose_evict_) {
-            std::cout << "\n\033[33m[System: Memory Full. Resetting KV Cache...]\033[0m\n" << std::endl;
-        }
         llama_memory_seq_rm(llama_get_memory(ctx), -1, -1, -1);
         n_past = 0;
         return;
@@ -169,12 +165,6 @@ void LLMContext::sliding_window_evict(int tokens_to_add) {
 
     // 丢弃最旧的 (n_past - sys_len - keep) 个对话 token，System Prompt 不动
     const int discard = n_past - sys_len - keep;
-
-    if (verbose_evict_) {
-        std::cout << "\n\033[33m[System: KV sliding window evict " << discard
-                  << " tokens, keep " << keep << " dialog tokens, "
-                  << "system prompt " << sys_len << " pinned]\033[0m\n" << std::endl;
-    }
 
     llama_memory_seq_rm(llama_get_memory(ctx), 0, sys_len, sys_len + discard);
     // 将剩余对话 KV 从 [sys_len+discard, n_past) 平移到 [sys_len, sys_len+keep)
@@ -283,10 +273,7 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     // 因此 decode 失败必须清空 KV 冷启动重建；仅在解码边界正常停止时可保留 KV。
     bool kv_dirty = false;
 
-    // 分项计时：定位 decode（图计算）与 sample（采样链）的耗时占比
-    double prefill_ms = 0;   // 首次 batch（含整段 prompt）
-    double decode_ms = 0;    // 后续逐 token 图计算
-    double sample_ms = 0;    // 采样链（248K 词表上是隐性大头）
+    // decode 循环内逐 token 计数：仅用于 max_predict_ 硬上限
     int n_decoded = 0;
 
     while (true) {
@@ -294,12 +281,10 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
         if (stop_requested_) break;
 
         // 解码当前的 batch（abort callback 可中途打断）
-        auto t_dec0 = std::chrono::steady_clock::now();
         if (llama_decode(ctx, batch) != 0) {
             kv_dirty = true;  // 中止/失败：KV 已被回滚或部分写入
             break;
         }
-        auto t_dec1 = std::chrono::steady_clock::now();
 
         // 打断检查：decode 之后（边界停止，KV 完整）
         if (stop_requested_) break;
@@ -308,11 +293,8 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
         n_past += batch.n_tokens;
 
         llama_token new_token_id = llama_sampler_sample(sampler, ctx, batch.n_tokens - 1);
-        auto t_smp1 = std::chrono::steady_clock::now();
 
-        if (batch.n_tokens > 1) prefill_ms += std::chrono::duration<double, std::milli>(t_dec1 - t_dec0).count();
-        else { decode_ms += std::chrono::duration<double, std::milli>(t_dec1 - t_dec0).count(); ++n_decoded; }
-        sample_ms += std::chrono::duration<double, std::milli>(t_smp1 - t_dec1).count();
+        if (batch.n_tokens == 1) ++n_decoded;
 
         // 遇到结束符，跳出。结束符不进入 KV cache。
         if (llama_vocab_is_eog(vocab, new_token_id)) {
@@ -347,17 +329,6 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
     }
 
     llama_batch_free(batch);
-
-    // 分项耗时报告：decode = 图计算，sample = 采样链；两者之和约等于
-    // 每 token 延迟（采样链在全词表上的 softmax/排序曾是隐性大头）
-    if (n_decoded > 0) {
-        const int n_samples = n_decoded + (prefill_ms > 0 ? 1 : 0);
-        std::cout << "\n[LLM] 分项耗时: prefill " << prefill_ms << "ms | decode "
-                  << decode_ms / n_decoded << "ms/tok | sample "
-                  << sample_ms / n_samples << "ms/tok | " << n_decoded << " tok"
-                  << " | 理论 " << n_decoded * 1000.0 / (decode_ms + sample_ms)
-                  << " tok/s" << std::endl;
-    }
 
     // 解码中止/失败：llama.cpp 的部分 KV 回滚 + seq_rm 清空都无法恢复
     // 混合架构（recurrent/SSM）模型的循环状态，必须完全重建 context

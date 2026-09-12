@@ -117,9 +117,10 @@ BOARD_GGML_CPU_EXTRA_MARCH="_xsmtvdotii"
 ```bash
 ./build/voice_bot --vad                    # VAD 模式
 ./build/voice_bot --manual                 # 手动模式
-./build/voice_bot --test-llm "你好"        # LLM 自测
-./build/voice_bot --test-asr audio.wav     # ASR 自测
 ```
+
+> 注：`--test-llm` / `--test-asr` / `--test-tts` 自测模式已于 2026-09-12
+> 精简化中移除（原代码备份在 `backup_debug_version/`），详见 changelog 同日条目。
 
 ## 模块详解
 
@@ -264,10 +265,11 @@ affinity =
 ```bash
 BOARD=my_board ./scripts/build_riscv.sh build_my_board
 cp boards/my_board.ini config/default.ini
-./build_my_board/voice_bot --test-llm "你好"
-./build_my_board/voice_bot --test-asr sample.wav
-./build_my_board/voice_bot --test-tts "你好，世界"
+./build_my_board/voice_bot --vad    # 端到端语音交互验证
 ```
+
+> 注：原先用于移植验证的 `--test-llm` / `--test-asr` / `--test-tts` 自测模式
+> 已于 2026-09-12 精简化中移除，见 changelog 同日条目。
 
 ### 4. 移植检查清单
 
@@ -276,7 +278,6 @@ cp boards/my_board.ini config/default.ini
 - [ ] 所有 provider 先设为 `cpu`, 跑通后再尝试硬件加速
 - [ ] ALSA 设备名正确 (`arecord -L` / `aplay -L`)
 - [ ] 线程数/亲和性符合板卡核心数
-- [ ] `--test-llm` / `--test-asr` / `--test-tts` 均通过
 - [ ] 端到端 VAD 模式语音交互验证
 
 ## 资源监测 (性能数据采集)
@@ -345,5 +346,44 @@ python3 scripts/analyze_res.py res_*.csv [--top 10] [--threshold 80]
 - 线程 CPU Top-N (按线程名聚合) → 判断 llm_worker / tts_worker 抢核
 - 饱和窗口 (≥6 核超阈值) → 提示是否值得做线程亲和 (P1)
 - 结论区自动给出方向提示 (亲和 / 温度 / 串行 latency → 投机解码)
+
+## 对比实验采集 (模型/加速 A/B)
+
+> 目标: 批量对比不同模型 / provider(硬件加速) / 线程配置下的指标
+> (首 token 延迟、tok/s、RTF、CPU 占用、RSS、温度), 自动产出聚合 CSV。
+> 组件: `scripts/run_experiments.sh` + 矩阵文件 `scripts/experiment_matrix.example.tsv`。
+> 原理: 复用 voice_bot 的 `--test-llm/--test-asr/--test-tts` 自测模式,
+> 解析 stdout 计时行 + /proc 采样资源占用; 纯 bash 零依赖, 板上/开发机通用。
+>
+> ⚠️ 注: 上述自测模式已于 2026-09-12 精简化中移除，本套实验脚本对当前二进制
+> 已失效（保留仅供参考），见 changelog 同日条目。
+
+```bash
+# 按矩阵批量跑（每组重复 3 次取均值更稳）
+bash scripts/run_experiments.sh -m scripts/experiment_matrix.example.tsv -r 3
+
+# 快速单测（无矩阵时跑内置默认 LLM/TTS/ASR 各一组）
+bash scripts/run_experiments.sh -p "介绍一下中山大学" -t 300
+```
+
+矩阵每行: `标签 | 模式(llm|asr|tts) | 附加 voice_bot 参数`, 例:
+
+```
+llm-qwen3.5-0.8b-t4 | llm | --llm-model ../models/Qwen3.5-0.8B-Q4_0.gguf --threads 4
+asr-spacemit        | asr | --asr-provider spacemit
+tts-cpu-t2          | tts | --tts-provider cpu --tts-threads 2
+```
+
+输出 `experiment_logs/exp_<时间戳>.csv` (25 列, 一行 = 一轮 LLM/一句 TTS/一次 ASR;
+顶部 # 行为环境元信息), 结束打印按标签聚合的汇总表。关键列:
+
+- `ttft_ms_est` — 首 token 延迟估算 ≈ prefill + 1×decode + 1×sample (即"首字回答时间";
+  完整链路的"话音落→出声"延迟需麦克风回路, 不在自测模式覆盖范围)
+- `tok_per_s` / `prefill_ms` / `decode_ms_per_tok` / `sample_ms_per_tok` — LLM 分项
+- `rtf` — ASR/TTS 实时率 (<1 即快于实时)
+- `proc_cpu_avg/max_pct` (进程), `sys_cpu_avg/max_pct` (整机), `rss_peak_mb`, `temp_max_c`
+
+与 `monitor_res.sh` 的分工: run_experiments.sh 出**每次实验一行**的对比指标;
+monitor_res.sh 出**每秒一个采样点**的细粒度时序, 用于对单次运行做深入归因。
 
 建议在完整语音对话期间采集, 重点关注 GENERATING 阶段的 llm_worker 与 tts_worker 并发行为。

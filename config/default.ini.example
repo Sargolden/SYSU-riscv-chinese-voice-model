@@ -49,8 +49,6 @@ provider = cpu
 # TTS 线程亲和核集；空串表示不绑定。不同板卡拓扑差异大，默认不绑。
 # X60 实测可设为 4-7（2 簇×4 核，与 LLM 隔离），详见 boards/spacemit_x60.ini
 affinity =
-# 调试 WAV 落盘开关（默认关；板上写盘拖慢合成，仅排查音质时开）
-debug_wav = 0
 # 首句提前切分长度（码点）：首句满 N 字即推 TTS 压首响延迟（默认 8，0 关闭）
 first_sentence_len = 8
 

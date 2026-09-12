@@ -44,9 +44,6 @@ public:
     /** @brief 获取 TTS 模型输出采样率（首次合成后有效） */
     int getSampleRate() const { return sample_rate_; }
 
-    /** @brief 调试 WAV 落盘开关（默认关闭；板上写盘拖慢合成，仅排查时开） */
-    void setDebugWav(bool v) { debug_wav_ = v; }
-
 private:
     /** @brief load_model 的实际实现（由 load_model 包裹 EP 异常防护与回退） */
     bool load_model_impl(const std::string& model_dir, int num_threads,
@@ -54,7 +51,6 @@ private:
 
     const SherpaOnnxOfflineTts* tts = nullptr;  ///< Sherpa ONNX TTS 实例
     int sample_rate_ = 0;  ///< 模型输出采样率（首次合成后填充）
-    bool debug_wav_ = false;  ///< 调试 WAV 落盘开关
 };
 
 // ============================================================
@@ -125,9 +121,6 @@ public:
 
     /** @brief 获取 TTS 模型输出采样率（首次合成后有效） */
     int getSampleRate() const { return tts_ctx_.getSampleRate(); }
-
-    /** @brief 调试 WAV 落盘开关（透传给 TTSContext） */
-    void setDebugWav(bool v) { tts_ctx_.setDebugWav(v); }
 
     /**
      * @brief 设置 TTS 线程的 CPU 亲和核集（P1-a 线程分核）

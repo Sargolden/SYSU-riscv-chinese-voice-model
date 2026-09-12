@@ -13,12 +13,14 @@
 BOARD=generic_riscv ./scripts/build_riscv.sh
 ```
 
-改动后请用内置自测模式验证：
+改动后请做端到端验证（VAD 模式实际语音交互）：
 
 ```bash
-./build/voice_bot --test-llm "今天天气怎么样"   # LLM 自测
-./build/voice_bot --test-asr <wav文件>          # ASR 自测
+./build/voice_bot --vad
 ```
+
+> 注：原先的 `--test-llm` / `--test-asr` 内置自测模式已于 2026-09-12
+> 精简化中移除（备份在 `backup_debug_version/`），见 docs/changelog.md 同日条目。
 
 ## 提交信息规范
 

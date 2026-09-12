@@ -118,22 +118,13 @@ if(TARGET_ARCH STREQUAL "riscv" AND BOARD_ENABLE_SPACEMIT_IME AND TARGET ggml-cp
     target_compile_options(ggml-cpu PRIVATE -march=rv64gc_zfh_v_zvfh_zicbop_zihintpause_xsmtvdotii)
 endif()
 
-set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-if(TARGET_ARCH STREQUAL "riscv")
-    set(WHISPER_BLAS OFF CACHE BOOL "RISC-V 下关闭 BLAS" FORCE)
-    set(WHISPER_CUBLAS OFF CACHE BOOL "RISC-V 下关闭 CUBLAS" FORCE)
-    set(WHISPER_OPENBLAS OFF CACHE BOOL "RISC-V 下关闭 OpenBLAS" FORCE)
-endif()
-add_subdirectory(third_party/whisper.cpp)
-
 set(SHERPA_ONNX_ENABLE_PYTHON OFF CACHE BOOL "" FORCE)
 set(SHERPA_ONNX_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
 set(SHERPA_ONNX_ENABLE_C_API ON CACHE BOOL "" FORCE)
 
 # ---- SpacemiT ORT 加速 (仅该板卡启用时) ----
 # SpacemiT ORT 只提供 .so，因此必须 BUILD_SHARED_LIBS=ON
-# llama.cpp / whisper.cpp 在此之前已 add_subdirectory，不受影响
+# llama.cpp 在此之前已 add_subdirectory，不受影响
 if(TARGET_ARCH STREQUAL "riscv" AND BOARD_ENABLE_SPACEMIT_ORT)
     set(SHERPA_ONNX_ENABLE_SPACEMIT ON CACHE BOOL "启用 SpacemiT ORT (RVV+IME 加速)" FORCE)
     set(BUILD_SHARED_LIBS ON CACHE BOOL "SpacemiT ORT 需要动态链接" FORCE)
@@ -175,8 +166,6 @@ message(STATUS "[AEC] SpeexDSP 回声消除模块就绪")
 include_directories(
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/third_party/llama.cpp/include
-    ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/include
-    ${CMAKE_SOURCE_DIR}/third_party/whisper.cpp/ggml/include
     ${CMAKE_SOURCE_DIR}/third_party/sherpa-onnx
     ${MINIAUDIO_INCLUDE_DIR}
 )
@@ -186,12 +175,11 @@ include_directories(
 # ==========================================================================
 add_executable(voice_bot
     src/main.cpp
-    src/AudioDevice_v2.1.cpp
+    src/AudioDevice.cpp
     src/SileroVAD.cpp
     src/ASR.cpp
     src/LLM.cpp
     src/TTS.cpp
-    src/Timer.cpp
     src/AecProcessor.cpp
     src/FarEndRefBuffer.cpp
 )
@@ -201,7 +189,6 @@ add_executable(voice_bot
 # ==========================================================================
 target_link_libraries(voice_bot
     PRIVATE
-        whisper
         llama
         sherpa-onnx-c-api
         speexdsp-aec

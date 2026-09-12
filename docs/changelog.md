@@ -16,12 +16,15 @@
 | P0-f | EP 旋钮环境变量透传（sherpa-onnx session.cc） | ✅ 完成 | `SPACEMIT_EP_DUMP_SUBGRAPHS` 等 5 个旋钮可用，子图 dump 已验证 |
 | P0-g | EP 异常防护（TTS/VAD try/catch） | ✅ 完成 | EP 抛 Ort::Exception 不再 terminate 进程 |
 | P1-a | 线程亲和（`pthread_setaffinity_np` + ORT affinities） | ✅ 完成并实测定型 | LLM 不绑核（绑簇毁 prefill 3.5 倍）、TTS 绑 4-7，见 2026-08-24 |
-| P1-b | 资源/性能基线实测 | ⏳ 待办 | 不自编 perf（该内核无 IME PMU 驱动，自编仅剩 CPU PMU 诊断价值）；用现有 `SPACEMIT_EP_DEBUG_PROFILE` profile json + `monitor_res.sh`/`analyze_res.py` 出基线 |
-| P2-a | 投机解码（0.6B drafter） | 🔒 已评估暂缓 | 方案已细化（draft-verify 手写路线，复估约 300-450 行含配置/日志，详见下方小节） |
+| P1-b | 资源/性能基线实测 | 🔒 已否决（2026-09-03） | 不立专项；需要时用现有 `monitor_res.sh`/`analyze_res.py`/`run_experiments.sh` 临时采集即可 |
+| P2-a | 投机解码（0.6B drafter） | 🔒 已否决（2026-09-03） | 复杂度/收益比不划算（300-450 行 + tokenizer 兼容风险 + 采样器改造），方案存档见下方小节，不再执行 |
 | P2-b | `spine_llm_engine` A/B | 🔒 已否决 | 实为 ORT SDK 示例封装，后端与现状相同，换引擎无收益；仅参数 A/B 价值 |
 | P3-a | `-march`/`-mtune` 调优 | 🔒 已评估暂缓 | 2026-08-30 复审后仅保留 march/mtune 子项；LTO/PGO/RVV-FFT 因复杂度/收益比过差已删（见下方小节） |
 
 ### 待办清单
+
+> 2026-09-03 优化收尾决策后，本清单只保留"改配置/一行代码"级别的可选项，
+> 其余全部否决（详见 2026-09-03 条目）。
 
 ```
 - [x] P0-a/b/c ASR/VAD/TTS provider 可配置（--asr-provider/--vad-provider/--tts-provider + ini）
@@ -29,18 +32,22 @@
 - [x] P0-e LLM n_threads_batch=8 + FlashAttn
 - [x] P0-f EP 旋钮环境变量透传（sherpa-onnx session.cc）
 - [x] P0-g TTS/VAD EP 异常防护（try/catch）
-- [x] P1-a 线程亲和分核绑定（2026-08-24 代码完成，待上板 A/B 验证）
-- [ ] P1-b 用 SPACEMIT_EP_DEBUG_PROFILE profile json + monitor_res.sh/analyze_res.py 出板上性能基线（不自编 perf）
-- [ ] P2-a 投机解码接入 0.6B drafter（含采样器改造）
-- [ ] P3-a march 试 zba/zbb/zbs/zvl256b + -mtune（LTO/PGO/RVV-FFT 子项已删）
-- [ ] ASR threads 4→8 A/B（ASR 阶段 LLM 空闲、8 核全可用，改 ini 即测，RTF 0.25 或可 ~0.15）
-- [ ] ASR spacemit 恢复（低优先级，依赖外部条件：换非 u8 量化权重或 EP 升级支持 u8）
-- [ ] VAD spacemit 长时间 A/B 观察
+- [x] P1-a 线程亲和分核绑定（2026-08-24 完成并实测定型：LLM 不绑核、TTS 绑 4-7）
+- [ ] P3-a march 试 zba/zbb/zbs/zvl256b + -mtune（半小时，可选；LTO/PGO/RVV-FFT 子项已删）
+- [ ] ASR threads 4→8 A/B（只改 ini，可选）
+- [ ] THP 大页 A/B（半天，可选）
+- [ ] VAD spacemit 长时间观察（被动，不设专项）
+- [v] P1-b 基线专项（已否决，需要时临时采集）
+- [v] P2-a 投机解码（已否决，方案存档）
+- [v] ASR spacemit 恢复 / EP 重量化（已否决）
+- [v] kokoro TTS A/B、上下文参数配置化、音频热路径重构、状态机重构、事件驱动、微调蒸馏（已否决）
 ```
 
 ### P2/P3 详细方案（已评估，暂缓执行）
 
-#### P2-a 投机解码（剩余最高杠杆，预期 1.88 → 3+ tok/s）
+> **2026-09-03 更新：P2-a 投机解码已正式否决**（见当日条目），本节仅作方案存档，不再执行。
+
+#### P2-a 投机解码（剩余最高杠杆，预期 1.88 → 3+ tok/s）【已否决，方案存档】
 
 **原理**：draft-verify。drafter 小模型每步快速猜 n_draft 个 token，
 verifier 大模型单 batch 并行验证——批量 GEMM 摊薄 X60 上 per-token
@@ -106,6 +113,9 @@ sampler chain 保证；接受率低即关闭；内存 +~600MB（16GB 板无压�
 P1-a 线程亲和上板验证 > P1-b 基线实测 > ASR threads A/B > P3-a
 march/mtune >> 已删除的 LTO/PGO/RVV-FFT 与已否决的 P2-b。
 
+> 2026-09-03 收尾决策后此排序作废：P2-a / P1-b 已否决，P1-a 已完成，
+> 仅余 P3-a march/mtune、ASR threads A/B、THP 三个可选项。
+
 ### EP 调优旋钮速查
 
 ```bash
@@ -131,6 +141,87 @@ SPACEMIT_EP_DISABLE_FLOAT16_EPILOGUE=1  # 禁止近似后处理
 | 投机解码 drafter 接受率低 | 先 dry-run 测接受长度，不达标则撤销 |
 
 ---
+
+## 2026-09-12
+
+### 代码精简化：删除全部调试/测试代码，CLI 收敛为三个选项
+
+项目进入交付阶段，将含大量调试代码的版本整体备份至 `backup_debug_version/`
+（src/、include/、CMakeLists.txt、README.md、config/、boards/），主代码做如下精简：
+
+**已删除的调试/测试设施：**
+
+| 删除项 | 原位置 |
+|--------|--------|
+| `--test-llm` / `--test-asr` / `--test-tts` 自测模式（含 `--test-abort` 模拟打断） | main.cpp |
+| `Timer` 全局计时报告（`Timer::begin/end/report`、按状态计时、`[STATE]` 迁移日志） | Timer.cpp/hpp（文件已删）+ main.cpp |
+| LLM 逐 token 分项耗时（prefill/decode/sample ms + tok/s 报告） | LLM.cpp |
+| `setVerboseEvict()` KV 驱逐日志开关、`get_n_past()` | LLM.cpp/hpp |
+| TTS 调试 WAV 落盘（`setDebugWav`、`tts.debug_wav` ini 键、`/tmp/tts_debug_stereo.wav`） | TTS.cpp/hpp + 4 个 ini |
+| TTS 每句合成计时打印（"合成 Xms ⚠️慢于实时"）与每次合成的 sample_rate 打印 | TTS.cpp |
+| `StreamingASR` 流式识别类（早已被 OfflineASR 取代的死代码） | ASR.cpp/hpp |
+| `AudioDevice::debugPlayBuffer()`（从未被调用） | AudioDevice_v2.1.cpp/hpp |
+
+**CLI 收敛：** 只保留 `--config <path>` / `--vad` / `--manual`（外加 `--help`）。
+原 `--llm-model`、`--threads`、`--asr-provider` 等约 20 个命令行选项全部删除，
+对应配置统一经 INI 文件设置（`config/default.ini.example` / `boards/<BOARD>.ini`）。
+
+**构建精简：** whisper.cpp 子模块在代码中完全未使用，已从 CMakeLists 摘除
+（不再编译/链接）；子模块目录本身保留在磁盘上未删除。
+
+**影响说明：** `scripts/run_experiments.sh`、`bench_llm_board.sh`、`deploy_bench.sh`、
+`monitor_res.sh`、`analyze_res.py` 等基准脚本依赖已删除的 `--test-*` 模式与
+分项耗时输出，对本版本二进制已失效，保留在仓库中仅供参考；如需恢复测试能力，
+从 `backup_debug_version/` 取回对应代码即可。
+
+## 2026-09-03
+
+### 优化收尾决策：硬件优化阶段关闭，复杂项全部否决
+
+用户决策：不再进行复杂优化（复杂系统稳定性差，也无法沉淀稳定方法论）。
+据此对全部剩余优化项做最终处置，已应用手段清单另见
+`docs/applied-optimizations.md`（同日创建）。
+
+**已否决（不再执行，方案/分析存档备查）：**
+
+| 项目 | 否决理由 |
+|------|----------|
+| P2-a 投机解码（0.6B drafter） | 300-450 行改造 + tokenizer 兼容风险 + 采样器链改动，换 decode 局部提速；复杂度高 |
+| ASR EP 恢复 / 重量化 | EP 算子覆盖打地鼠（u8 权重、Transpose、Mul/Reshape/Gather 连环不兼容），依赖外部 EP 升级，不可控 |
+| P1-b 性能基线专项 | 不立专项；需要时用 `monitor_res.sh`/`analyze_res.py`/`run_experiments.sh` 临时采集 |
+| kokoro TTS A/B | 当前 aishell3 RTF 0.35-0.42 已达标，换模型收益不确定 |
+| 音频热路径去堆分配（A2） | x86 无感、板上非瓶颈，重构引入回归风险 |
+| 状态机重构 + 测试骨架（A3） | 2-3 天工作量，纯可维护性收益，回归风险高 |
+| 轮询 → 事件驱动（A5） | 当前不是瓶颈 |
+| 上下文参数配置化 | 现值可用，无 A/B 需求 |
+| 场景微调/蒸馏 | 长期项，超出本阶段范围 |
+
+**保留的可选项（零架构变化，失败即回退，想做才做）：**
+
+1. **P3-a march/mtune**：`boards/spacemit_x60.cmake` BOARD_MARCH 追加 zba/zbb/zbs/zvl256b + `-mtune=spacemit-x60`，半小时改动 + 一次全量重编。
+2. **ASR threads 4→8 A/B**：只改 ini（ASR 阶段 LLM 空闲，8 核可用）。
+3. **THP 大页 A/B**：板上半天实验，`--test-llm` 即可验证。
+
+**被动观察（不写代码，不设专项）：** VAD spacemit 长期稳定性随日常使用观察；
+llama.cpp 上游 IME/RVV 内核改进半年左右 re-pin 一次并回归 `--test-llm`。
+
+## 2026-09-02
+
+### 对比实验指标采集脚本（run_experiments.sh）
+
+为"不同模型 / 硬件加速 provider / 线程配置"的批量 A/B 实验新增
+`scripts/run_experiments.sh`（纯 bash 零依赖，板上/开发机通用）：
+
+- 复用 `--test-llm/--test-asr/--test-tts` 自测模式，按实验矩阵
+  （`scripts/experiment_matrix.example.tsv`：`标签 | 模式 | 附加参数`）逐组拉起进程
+- 指标：LLM 加载耗时 / tok/s / prefill/decode/sample 分项 / 首 token 延迟估算
+  （ttft_ms_est ≈ prefill+decode+sample）、ASR/TTS RTF、进程与整机 CPU%、
+  RSS 峰值、温度峰值
+- 输出单个聚合 CSV（`experiment_logs/exp_<时间戳>.csv`，25 列，顶部 # 行环境元信息）
+  + 终端汇总表；支持 `-r` 重复取均值
+- 与 `monitor_res.sh` 分工：本脚本出每次实验一行的对比指标，后者出细粒度时序
+- 已在 x86 开发机验证（LLM 多轮 × 重复 / TTS / ASR 三种模式解析均正确）；
+  可直接支撑 P1-b 性能基线与后续 P3-a march A/B
 
 ## 2026-08-30
 

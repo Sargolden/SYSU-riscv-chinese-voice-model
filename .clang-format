@@ -1,4 +1,3 @@
-# 与 src/ 现有风格对齐：4 空格缩进、K&R 大括号、指针星号靠右
 BasedOnStyle: LLVM
 IndentWidth: 4
 TabWidth: 4

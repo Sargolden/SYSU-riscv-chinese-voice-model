@@ -15,7 +15,7 @@
  *
  * X60 拓扑：2 簇 × 4 核，每簇独立 1MB L2（lscpu: "L2 cache: 1 MiB (2 instances)"）。
  *
- * 实测结论（2026-08-24，板上 --test-llm 分项计时）：
+ * 实测结论（2026-08-24，板上分项计时实测）：
  * - LLM：默认不绑定。decode 4 线程绑簇(0-3)与不绑同为 ~178ms/tok（调度器
  *   自会归簇）；而 prefill 用 n_threads_batch=8 需要全核——绑 0-3 会把
  *   8 线程挤进 4 核，hybrid 模型（Qwen3.5，SSM 层小算子+频繁屏障）prefill
