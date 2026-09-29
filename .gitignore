@@ -2,8 +2,11 @@
 build/
 build_riscv/
 build_simple/
+build_vf2/
 cmake-build-debug/
 spacemit-ort/
+deploy_vf2/
+deploy_x60/
 
 # 开发环境 (个人配置不入库)
 .venv/

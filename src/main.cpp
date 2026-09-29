@@ -4,6 +4,7 @@
 #include <cstring>
 #include <atomic>
 #include <csignal>
+#include <cmath>
 #include <pthread.h>
 #include "AudioDevice.hpp"
 #include "SileroVAD.hpp"
@@ -80,6 +81,15 @@ int main(int argc, char* argv[]) {
     std::string vad_provider = "cpu";
     std::string tts_provider = "cpu";
 
+    // VAD 参数（默认值与原硬编码一致，ini [vad] 段可覆盖）
+    float vad_threshold        = 0.5f;   ///< 语音判定阈值，越低越灵敏
+    float vad_min_silence      = 0.3f;   ///< 最短静音时长（秒），触发语音段结束
+    float vad_min_speech       = 0.1f;   ///< 最短语音时长（秒），过滤瞬时噪声
+    float vad_max_speech       = 20.0f;  ///< 最长语音时长（秒），超时强制截断
+    int   vad_window_size      = 512;    ///< 窗口大小（512/1024/1536）
+    // 调试：每秒打印一次送入 VAD 的音频电平（dBFS），排查"收不到音"
+    bool  dbg_capture_rms      = false;
+
     // ============ 加载 INI 配置 ============
     // 默认读取 config/default.ini，--config <path> 可指定其他文件
     {
@@ -108,6 +118,12 @@ int main(int argc, char* argv[]) {
             if (ini.hasKey("tts", "first_sentence_len")) tts_first_len = ini.getInt("tts", "first_sentence_len", 8);
             if (ini.hasKey("asr", "provider")) asr_provider = ini.get("asr", "provider");
             if (ini.hasKey("vad", "provider")) vad_provider = ini.get("vad", "provider");
+            if (ini.hasKey("vad", "threshold"))        vad_threshold   = ini.getFloat("vad", "threshold", 0.5f);
+            if (ini.hasKey("vad", "min_silence"))      vad_min_silence = ini.getFloat("vad", "min_silence", 0.3f);
+            if (ini.hasKey("vad", "min_speech"))       vad_min_speech  = ini.getFloat("vad", "min_speech", 0.1f);
+            if (ini.hasKey("vad", "max_speech"))       vad_max_speech  = ini.getFloat("vad", "max_speech", 20.0f);
+            if (ini.hasKey("vad", "window_size"))      vad_window_size = ini.getInt("vad", "window_size", 512);
+            if (ini.hasKey("debug", "capture_rms"))    dbg_capture_rms = (ini.getInt("debug", "capture_rms", 0) != 0);
             if (ini.hasKey("tts", "provider")) tts_provider = ini.get("tts", "provider");
             if (ini.hasKey("mode", "type")) {
                 std::string mode = ini.get("mode", "type");
@@ -153,8 +169,14 @@ int main(int argc, char* argv[]) {
     // 2. 加载 Silero VAD（唯一 VAD 引擎，带 AEC 打断支持）
     SileroVAD silero_vad;
     {
-        bool vad_ok = silero_vad.init("../models/silero_vad.onnx", 0.5f, 0.3f, 0.1f,
-                                      20.0f, 512, vad_provider);
+        bool vad_ok = silero_vad.init("../models/silero_vad.onnx",
+                                      vad_threshold, vad_min_silence, vad_min_speech,
+                                      vad_max_speech, vad_window_size, vad_provider);
+        if (vad_ok) {
+            std::cout << "[SileroVAD] threshold=" << vad_threshold
+                      << " min_silence=" << vad_min_silence
+                      << " min_speech=" << vad_min_speech << std::endl;
+        }
         if (!vad_ok) {
             std::cerr << "[ERROR] Silero VAD 加载失败，无法继续" << std::endl;
             return -1;
@@ -275,6 +297,19 @@ int main(int argc, char* argv[]) {
 
                     std::vector<float> chunk = audio_dev.fetchRecordedData();
                     if (!chunk.empty()) {
+                        if (dbg_capture_rms) {
+                            static double rms_acc = 0.0;
+                            static size_t rms_n = 0;
+                            for (float v : chunk) rms_acc += (double)v * v;
+                            rms_n += chunk.size();
+                            if (rms_n >= (size_t)AudioFormat::asr_rate) {
+                                double rms = std::sqrt(rms_acc / rms_n);
+                                std::cout << "[DBG] capture RMS " << std::fixed
+                                          << (20.0 * std::log10(rms + 1e-9))
+                                          << " dBFS" << std::endl;
+                                rms_acc = 0.0; rms_n = 0;
+                            }
+                        }
                         pre_roll.insert(pre_roll.end(), chunk.begin(), chunk.end());
                         const size_t max_pre_roll = 1 * AudioFormat::asr_rate;
                         if (pre_roll.size() > max_pre_roll) {

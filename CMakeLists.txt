@@ -99,6 +99,13 @@ if(TARGET_ARCH STREQUAL "riscv")
         set(GGML_CPU_RISCV64_SPACEMIT OFF CACHE BOOL "禁用 SpacemiT IME" FORCE)
     endif()
 
+    # 非 SpacemiT 板卡强制静态链接：sherpa-onnx 的预编译共享版 onnxruntime
+    # 面向 T-Head 工具链 (RVV 0.7.1 + xtheadc)，无法在 SiFive 等无 RVV 核上运行；
+    # 静态版为纯 rv64gc，且本地文件可覆盖下载（见 onnxruntime-linux-riscv64-static.cmake）
+    if(NOT BOARD_ENABLE_SPACEMIT_ORT)
+        set(BUILD_SHARED_LIBS OFF CACHE BOOL "非 SpacemiT 板卡使用静态 onnxruntime" FORCE)
+    endif()
+
     # 关闭其他非 RISC-V 后端
     set(GGML_BLAS OFF CACHE BOOL "RISC-V 下关闭 BLAS" FORCE)
     set(GGML_CUDA OFF CACHE BOOL "RISC-V 下关闭 CUDA" FORCE)
@@ -216,6 +223,11 @@ if(UNIX)
         target_include_directories(voice_bot PRIVATE ${PULSEAUDIO_INCLUDE_DIRS})
     endif()
 endif()
+
+# VAD 探针（诊断工具，不参与默认构建）：vad_probe <silero.onnx> <16k wav> [threshold]
+# 用与 voice_bot 完全相同的 SherpaOnnx VAD 配置回放音频文件，验证模型/参数链
+add_executable(vad_probe EXCLUDE_FROM_ALL tools/vad_probe.cpp)
+target_link_libraries(vad_probe PRIVATE sherpa-onnx-c-api)
 
 # ==========================================================================
 # 9. 编译定义 (根据架构)

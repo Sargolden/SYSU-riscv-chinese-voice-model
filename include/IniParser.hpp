@@ -74,6 +74,16 @@ public:
         return std::atoi(s.c_str());
     }
 
+    float getFloat(const std::string& section, const std::string& key, float default_val = 0.0f) const {
+        std::string s = get(section, key);
+        if (s.empty()) return default_val;
+        try {
+            return std::stof(s);
+        } catch (...) {
+            return default_val;
+        }
+    }
+
     bool hasSection(const std::string& section) const {
         return data_.find(section) != data_.end();
     }
