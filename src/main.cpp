@@ -5,6 +5,7 @@
 #include <atomic>
 #include <csignal>
 #include <cmath>
+#include <cctype>
 #include <pthread.h>
 #include "AudioDevice.hpp"
 #include "SileroVAD.hpp"
@@ -50,6 +51,30 @@ static size_t utf8Len(const std::string& s) {
         if ((c & 0xC0) != 0x80) ++n;  // 非 UTF-8 续字节即为码点起始
     }
     return n;
+}
+
+/**
+ * @brief TTS 文本规整：把 ASCII 字母替换为中文读音
+ *
+ * VITS 中文词典对英文字母 OOV 会静默丢字（lexicon "OOV x. Ignore it!"），
+ * 如 "A有什么特性" 的 "A" 播不出来。整句映射为中文读音规避丢失。
+ */
+static std::string normalizeForTTS(const std::string& s) {
+    static const char* kNames[] = {
+        "诶", "比", "西", "第", "亿", "爱福", "鸡", "诶吃", "爱", "杰", "凯",
+        "爱偶", "爱母", "恩", "欧", "批", "扣", "啊", "爱死", "提", "优",
+        "维", "达不溜", "爱克斯", "歪", "贼"
+    };
+    std::string out;
+    out.reserve(s.size());
+    for (unsigned char c : s) {
+        if (c < 0x80 && std::isalpha(c)) {
+            out += kNames[std::tolower(c) - 'a'];
+        } else {
+            out += static_cast<char>(c);
+        }
+    }
+    return out;
 }
 
 int main(int argc, char* argv[]) {
@@ -260,6 +285,10 @@ int main(int argc, char* argv[]) {
     // Silero VAD 预滚缓冲：存最近 1s 音频，语音段就绪后追加到段前防止吞字
     std::vector<float> pre_roll;
 
+    // PLAYBACK 退出时用户在说话（VAD 正在收在途语音）：带回 IDLE 继续收完，
+    // 不 reset VAD——否则句子开头被静默丢弃（ASR 对残段产生幻觉文本）
+    bool vad_carry = false;
+
     while (running) {
         // 键盘输入始终检测（ESC 退出在两种模式下都需要）
         int input = audio_dev.processInput();
@@ -288,9 +317,13 @@ int main(int argc, char* argv[]) {
                         if (!audio_dev.startRecording()) {
                             std::cerr << "[ERROR] IDLE: startRecording() 失败!" << std::endl;
                         }
-                        silero_vad.reset();
+                        // vad_carry：在途语音带回时保留 VAD 状态，收完用户这整句话
+                        if (!vad_carry) {
+                            silero_vad.reset();
+                        }
                         pre_roll.clear();
                     }
+                    vad_carry = false;
                     if (audio_dev.isPlaying()) {
                         audio_dev.stopPlaying();
                     }
@@ -463,7 +496,7 @@ int main(int argc, char* argv[]) {
                                 }
 
                                 if (has_valid_char) {
-                                    tts_pipeline.pushSentence(sentence_buffer);
+                                    tts_pipeline.pushSentence(normalizeForTTS(sentence_buffer));
                                     first_sentence_pushed = true;
                                 }
                                 sentence_buffer.clear();
@@ -474,7 +507,20 @@ int main(int argc, char* argv[]) {
 
                     // 等待 LLM 生成完毕（仅检测 ESC）
                     bool quit = false;
+                    static const int GEN_AEC_FRAME = 480;  // 30ms @16kHz，与 AEC 帧长一致
                     while (!llm_done && !quit) {
+                        // 取走积压麦克流过 AEC 保温（输出丢弃）：防止进入 PLAYBACK 时
+                        // 数秒积压与参考信号错位涌入；同时让 AEC 在播放前保持收敛。
+                        // 生成期间的用户说话维持"忽略"语义（思考期打断不在本实现范围）
+                        std::vector<float> drain = audio_dev.fetchRecordedData();
+                        size_t drain_off = 0;
+                        while (drain_off + GEN_AEC_FRAME <= drain.size()) {
+                            std::vector<float> ref_frame(GEN_AEC_FRAME);
+                            std::vector<float> aec_tmp(GEN_AEC_FRAME);
+                            far_end_ref.fetchFrames(ref_frame.data(), GEN_AEC_FRAME);
+                            aec.processFrame(drain.data() + drain_off, ref_frame.data(), aec_tmp.data());
+                            drain_off += GEN_AEC_FRAME;
+                        }
                         if (g_user_stop) { quit = true; break; }
                         if (audio_dev.processInput() == 2) { quit = true; break; }
                         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -503,7 +549,7 @@ int main(int argc, char* argv[]) {
 
                     // 推送剩余句子，等待 TTS 合成完毕
                     if (!sentence_buffer.empty()) {
-                        tts_pipeline.pushSentence(sentence_buffer);
+                        tts_pipeline.pushSentence(normalizeForTTS(sentence_buffer));
                     }
                     tts_pipeline.finish();
 
@@ -528,7 +574,7 @@ int main(int argc, char* argv[]) {
                     static auto pb_empty_since = std::chrono::steady_clock::now();
                     static bool pb_was_empty = false;
                     static int barge_detect_frames = 0;
-                    static const int BARGE_CONFIRM_FRAMES = 6;
+                    static const int BARGE_CONFIRM_FRAMES = 15;  // 450ms，防播放尾回声误触发
 
                     static bool pb_first = true;
                     if (pb_first) {
@@ -538,6 +584,22 @@ int main(int argc, char* argv[]) {
                         barge_detect_frames = 0;
                         pb_first = false;
                     }
+
+                    // 退出 PLAYBACK 的统一出口。
+                    // keep_vad = 用户正在说话（VAD 在途语音）：不停录音、不 reset VAD，
+                    // 带回 IDLE 收完这句话——避免状态切换把句子开头吃掉（ASR 幻觉根因之一）
+                    auto leavePlayback = [&](bool keep_vad) {
+                        tts_pipeline.stop();
+                        audio_dev.stopPlaying();
+                        if (!keep_vad) {
+                            audio_dev.stopRecording();
+                            silero_vad.reset();
+                        }
+                        far_end_ref.clear();
+                        aec.reset();
+                        pb_first = true;
+                        vad_carry = keep_vad;
+                    };
 
                     std::vector<float> mic_chunk = audio_dev.fetchRecordedData();
                     bool barge_triggered = false;
@@ -567,14 +629,10 @@ int main(int argc, char* argv[]) {
                     }
 
                     if (barge_triggered) {
-                        std::cout << "\n[INTERRUPT] 用户打断，停止播放" << std::endl;
-                        tts_pipeline.stop();
-                        audio_dev.stopPlaying();
-                        audio_dev.stopRecording();
-                        silero_vad.reset();
-                        far_end_ref.clear();
-                        aec.reset();
-                        pb_first = true;
+                        const bool keep = silero_vad.isDetected();
+                        std::cout << (keep ? "\n[INTERRUPT] 用户打断，保留在途语音"
+                                           : "\n[INTERRUPT] 用户打断，停止播放") << std::endl;
+                        leavePlayback(keep);
                         state = TestState::IDLE;
                         break;
                     }
@@ -584,13 +642,13 @@ int main(int argc, char* argv[]) {
                             pb_empty_since = std::chrono::steady_clock::now();
                             pb_was_empty = true;
                         }
-                        if (std::chrono::steady_clock::now() - pb_empty_since > std::chrono::milliseconds(150)) {
-                            audio_dev.stopPlaying();
-                            audio_dev.stopRecording();
-                            silero_vad.reset();
-                            far_end_ref.clear();
-                            aec.reset();
-                            pb_first = true;
+                        const auto empty_ms =
+                            std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::steady_clock::now() - pb_empty_since).count();
+                        // 用户在播放尾声开口时不退出：留在 PLAYBACK 由打断逻辑接住
+                        // 整句；3s 兜底防回声残余把状态卡死
+                        if ((empty_ms > 150 && !silero_vad.isDetected()) || empty_ms > 3000) {
+                            leavePlayback(false);
                             state = TestState::IDLE;
                             break;
                         }
@@ -600,23 +658,13 @@ int main(int argc, char* argv[]) {
 
                     if (std::chrono::steady_clock::now() - pb_start > std::chrono::seconds(30)) {
                         std::cout << "\n[PLAYBACK] 30s 超时，强制退出" << std::endl;
-                        audio_dev.stopPlaying();
-                        audio_dev.stopRecording();
-                        silero_vad.reset();
-                        far_end_ref.clear();
-                        aec.reset();
-                        pb_first = true;
+                        leavePlayback(silero_vad.isDetected());
                         state = TestState::IDLE;
                         break;
                     }
 
                     if (input == 2) {
-                        audio_dev.stopPlaying();
-                        audio_dev.stopRecording();
-                        silero_vad.reset();
-                        far_end_ref.clear();
-                        aec.reset();
-                        pb_first = true;
+                        leavePlayback(silero_vad.isDetected());
                         state = TestState::IDLE;
                         break;
                     }

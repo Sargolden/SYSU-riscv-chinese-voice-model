@@ -95,6 +95,7 @@ BOARD=generic_riscv ./scripts/build_riscv.sh
 - [IME NORM 补丁详解](docs/ime-norm-patch-analysis.md)
 - [变更日志](docs/changelog.md)
 - [答辩题库](docs/defense-qa.md)
+- [答辩指标采集教程](docs/metrics-collection-guide.md)
 - [贡献指南](CONTRIBUTING.md)
 
 ## 许可证

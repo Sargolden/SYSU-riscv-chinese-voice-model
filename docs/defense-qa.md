@@ -3,13 +3,19 @@
 > 用途：赛前抽题演练 + 技术文档/答辩 PPT 素材索引。
 > 难度：★ 基础送分题 / ★★ 需要讲清因果 / ★★★ 老师可能深挖到底的题。
 >
-> **口径原则：本文档不含任何性能数字。** 所有指标值以 `docs/changelog.md` 对应日期的
-> 实测存档（日志/CSV/记录）为准，答辩时引用数字前，先回去翻一下原始记录，免得说错。
-> 答题要点后括号内为证据锚点：changelog 日期、文件路径。
+> **口径原则：本文档不含任何性能数字。** 答辩 PPT 引用的数字必须全部来自
+> `scripts/collect_defense_metrics.sh` 的板上复测（2026-09-29 决策：changelog 中的
+> 优化期数字为早期 AI 会话所测、未经答辩人亲自复现，一律不作答辩引用，仅内部备查）。
+> 答题要点后括号内为证据锚点：changelog 日期、文件路径——锚点用于讲清来龙去脉，
+> 数字以复测报告 `defense_metrics/<ts>/report.md` 为准。
 >
 > ⚠️ 注：文中涉及的 `--test-llm`/`--test-asr`/`--test-tts` 自测模式、Timer 计时报告
 > 与 LLM 分项耗时均已于 2026-09-12 精简化中从主代码移除（备份在 `backup_debug_version/`），
 > 本文档相关测量方法描述的是优化阶段的历史做法，见 changelog 同日条目。
+> 2026-09-29 起，最终采集改用 `scripts/collect_defense_metrics.sh`：不改交付代码，
+> 从进程外部测量（stdout 写块时间戳还原分段耗时 + llama-bench 基线与 --ab 开关阶梯 +
+> tools/tts_bench 的 TTS RTF + 资源监测 + IME 验证），自动汇总 report.md，
+> 见 changelog 2026-09-29 条目。
 
 ## 0. 指标体系与测量方法（背这节"怎么测"）
 
@@ -20,16 +26,16 @@ MilkV Jupiter M1（SpacemiT X60，8 核，2 簇×4 核、每簇独立 L2，16GB 
 
 | 指标 | 定义 | 测量方式 | 工具/位置 |
 |------|------|----------|-----------|
-| LLM decode 速度（应用级 tok/s） | 生成阶段每 token 平均耗时的倒数 | 生成循环里对 prefill/decode/sample 三段分别计时，用 `--test-llm` 多轮实测；冷/热分开报（首轮含冷 prefill，后面各轮是增量） | src/LLM.cpp generate_response；changelog 08-24 |
-| 裸模型基线（pp/tg） | llama-bench 的 pp512 / tg128，模型×线程数矩阵 | `scripts/bench_llm_board.sh`，参数镜像运行时配置（FA、KV Q8_0、同线程数），CSV 存档于板 | scripts/ + deploy_bench.sh；板上 llama-bench 目录 |
+| LLM decode 速度（应用级 tok/s） | 生成阶段每 token 平均耗时的倒数 | 生成循环里对 prefill/decode/sample 三段分别计时，用 `--test-llm` 多轮实测；冷/热分开报（首轮含冷 prefill，后面各轮是增量） | src/LLM.cpp generate_response；changelog 08-24；复测: `collect_defense_metrics.sh bench`（tg128 裸值）+ `dialog`（TTFT/整轮生成时长/字每秒，应用级） |
+| 裸模型基线（pp/tg） | llama-bench 的 pp512 / tg128，模型×线程数矩阵 | `scripts/bench_llm_board.sh`，参数镜像运行时配置（FA、KV Q8_0、同线程数），CSV 存档于板 | scripts/ + deploy_bench.sh；板上 llama-bench 目录；最终模型复测: `collect_defense_metrics.sh bench [--ab]` |
 | prefill 延迟 | 提示词编码耗时（注意标注 token 数） | 分项计时 prefill 段；或按 pp 速率换算；对比时固定 token 数 | 同上 |
 | 采样开销 | 每 token 的 sample 段耗时 | 分项计时 sample 段；采样链调整前后各测一轮 | src/LLM.cpp init_sampler 注释 |
-| 首响延迟 | 用户说完（VAD 判定静音）→ 首字出声 | 真实对话人工秒表/录像核对；链路拆解 = VAD 静音窗 + ASR 耗时 + prefill + 生成至首句（由分句策略决定）+ TTS 合成首句，各段都有日志计时可以交叉验证 | changelog 08-25 |
-| ASR RTF | 识别耗时 / 音频时长（<1 才实时） | `--test-asr` 自测模式，固定测试音频 | src/ASR.cpp |
-| TTS RTF | 合成耗时 / 合成音频时长 | `--test-tts <text>` 合成多句测速 | src/TTS.cpp |
-| 资源占用 | 每核 CPU%/频率/温度/RSS/单线程占比 | `monitor_res.sh` 零依赖读 /proc+sysfs 出 CSV → `analyze_res.py` 出报告（关注 GENERATING 期 llm_worker 与 tts_worker 抢核） | scripts/ |
+| 首响延迟 | 用户说完（VAD 判定静音）→ 首字出声 | 真实对话人工秒表/录像核对；链路拆解 = VAD 静音窗 + ASR 耗时 + prefill + 生成至首句（由分句策略决定）+ TTS 合成首句，各段都有日志计时可以交叉验证 | changelog 08-25；复测: `collect_defense_metrics.sh dialog`（秒表录入 + ASR/TTFT/生成分段自动拆解） |
+| ASR RTF | 识别耗时 / 音频时长（<1 才实时） | `--test-asr` 自测模式，固定测试音频（已移除）；现用 `collect_defense_metrics.sh dialog`：stdout 写块时间戳还原每轮 ASR 耗时÷音频时长 | src/ASR.cpp；collect_defense_metrics.sh |
+| TTS RTF | 合成耗时 / 合成音频时长 | `--test-tts <text>` 合成多句测速（已移除）；复测用 `tools/tts_bench`（配置与 src/TTS.cpp 完全一致，3 句×3 轮逐句计时），由 `collect_defense_metrics.sh tts` 驱动 | src/TTS.cpp；tools/tts_bench.cpp |
+| 资源占用 | 每核 CPU%/频率/温度/RSS/单线程占比 | `monitor_res.sh` 零依赖读 /proc+sysfs 出 CSV → `analyze_res.py` 出报告（关注 GENERATING 期 llm_worker 与 tts_worker 抢核）；dialog 阶段自动挂接 | scripts/ |
 | EP 子图耗时 | EP 编译子图逐段耗时 | 环境变量 `SPACEMIT_EP_DEBUG_PROFILE` 导出 profile json | sherpa-onnx session.cc patch |
-| IME 生效验证 | 编译产物确实含矩阵扩展指令 | `objdump -d libggml-cpu.so \| grep vmadot`（应大量命中）；`readelf -d` 查 NEEDED 与 RPATH | changelog 08-14 |
+| IME 生效验证 | 编译产物确实含矩阵扩展指令 | `objdump -d libggml-cpu.so \| grep vmadot`（应大量命中）；`readelf -d` 查 NEEDED 与 RPATH | changelog 08-14；一键复测: `collect_defense_metrics.sh ime` |
 | 打断/恢复正确性 | abort 后 KV 状态恢复且不崩 | `--test-llm` 带 `--test-abort`（定时模拟打断，走 rebuild 路径） | src/main.cpp 测试模式 |
 | 线程亲和 A/B | 绑定方案对 prefill/decode/RTF 的影响 | **单变量**改 ini，同负载重跑，monitor CSV + 分项计时前后对比 | changelog 08-24 |
 | 投机接受率（未来） | 每 verify 轮 accepted / n_draft | 计划在 P2-a 实现中逐轮日志打印，先 dry-run 再决定去留 | changelog P2-a 小节 |
@@ -37,6 +43,13 @@ MilkV Jupiter M1（SpacemiT X60，8 核，2 簇×4 核、每簇独立 L2，16GB 
 **测量纪律（答辩方法论得分点）**：单变量对照；ini/CLI 一键回退；冷热分开报；
 裸 bench 与应用级分开归因（两者 gap 本身就是定位线索）；**反例也存档**
 （绑核、logit bias、TTS EP 三大证伪案例都在 changelog）。
+
+**历史对比数字的答法（2026-09-29 决策）**：凡涉及"优化前→后"的问答（Q3.1、Q6.2、
+Q6.4 等），故事照 changelog 讲（每步做了什么、为什么），但**数字用复测值**：
+开关阶梯用 `collect_defense_metrics.sh bench --ab`（f16+noFA → q8KV → +FA，
+同板同模型单变量）；应用级指标用 dialog/report 实测；绑核反例如被追问数字，
+改 ini 单变量重跑一轮即可现场补齐。changelog 存档数字只用于内部交叉 sanity check，
+不写上 PPT。
 
 ---
 
@@ -223,10 +236,10 @@ i8 激活×i4 权重这条数据通路）、**ISA**（RVV 1.0 / zvfh / 厂商自
 | 系统架构 | 流水线图 + 状态机图（Q1.3, Q2.1-2.2） | docs/architecture.md, src/main.cpp |
 | 硬件平台 | X60 框图：2 簇×4 核/L2/IME/RVV 三路加速（第 0 节） | changelog 头部 |
 | 指标体系 | 指标×测量方法表（第 0 节），体现评测严谨性 | 本文档 |
-| 优化主线 | 各阶段优化阶梯/对比图——**数字从 changelog 实测存档中摘录并标注测量口径**（Q3.1, Q6.2） | changelog 08-14/08-24/08-25/08-30 |
-| 踩坑案例 | 采样链顺序 / 绑核反例 / EP 打地鼠 / think 三连败（Q3.2/3.3/4.2/3.6） | changelog 各日期 |
+| 优化主线 | 各阶段优化阶梯/对比图——**数字全部来自 collect_defense_metrics.sh 复测**（最终配置实测 + bench --ab 开关阶梯），标注测量口径（Q3.1, Q6.2） | defense_metrics/<ts>/report.md |
+| 踩坑案例 | 采样链顺序 / 绑核反例 / EP 打地鼠 / think 三连败（Q3.2/3.3/4.2/3.6）——故事按 changelog 讲，数字用单变量复测补齐 | changelog 各日期 |
 | 工程体系 | patch 管理 / monitor 体系 / bench 工具包 / A/B 纪律（Q5.4-5.6, Q6.3） | patches/, scripts/ |
 | 展望 | 投机解码方案图（draft-verify 时序）（Q7.1-7.2） | changelog P2-a 小节 |
-| 备查附录 | 指标测量方法表（第 0 节）+ 板上 bench CSV 路径 | 本文档 + 板 /root/llama-bench/ |
+| 备查附录 | 指标测量方法表（第 0 节）+ 复测原始 CSV（dialog_timing/bench_baseline/tts_rtf） | 本文档 + defense_metrics/<ts>/ |
 
 **答辩演示建议**：现场跑 `--test-llm`（分项计时直出）+ 演示打断；备 `objdump | grep vmadot` 截图防现场翻车。

@@ -142,6 +142,60 @@ SPACEMIT_EP_DISABLE_FLOAT16_EPILOGUE=1  # 禁止近似后处理
 
 ---
 
+## 2026-09-29
+
+### 答辩收尾：新增 `scripts/collect_defense_metrics.sh` 外部测量采集脚本
+
+进入答辩准备阶段。2026-09-12 精简化删除 `--test-*` 自测模式与分项计时后，
+`run_experiments.sh` 对交付二进制失效；本脚本**不改交付代码**，完全从进程
+外部采集答辩所需指标并自动汇总报告。答辩演示的二进制即被测二进制。
+
+**口径决策（用户拍板）**：changelog 中优化期的性能数字均为早期 AI 会话所测、
+未经答辩人亲自复现，**一律不作答辩引用**（仅内部备查）；PPT 数字全部来自
+本脚本在最终交付二进制、最终配置上的板上复测。"优化前→后"的对比叙事改用
+`bench --ab` 开关阶梯（f16+noFA → q8KV+noFA → q8KV+FA，同板同模型单变量）
+表达，含义直接且可现场重测；绑核等反例如被追问数字，改 ini 单变量重跑补齐。
+
+**子命令与产出（`all` = 依次全跑，输出 `defense_metrics/<时间戳>/`）：**
+
+| 阶段 | 产出 | 内容 |
+|------|------|------|
+| `env` | env_snapshot.txt + config_snapshot.ini | cpuinfo ISA（核对 RVV/xsmtvdotii）、频率/调频、内存、温度、ini 快照、模型文件与大小、二进制 sha256 |
+| `ime` | ime_check.txt | objdump vmadot 计数 + readelf NEEDED/RPATH + ldd，输出 PASS/FAIL 判定（答辩截图素材） |
+| `bench` | bench_baseline.csv | llama-bench pp512/tg128 × 线程 4,8，口径同 bench_llm_board.sh，只测最终定型模型；`--ab` 追加上述开关阶梯（CSV 首列 preset） |
+| `tts` | tts_rtf.csv | 新增 `tools/tts_bench.cpp`（EXCLUDE_FROM_ALL，仿 vad_probe 模式；配置与 src/TTS.cpp 完全一致），3 句×3 轮逐句计时出 RTF |
+| `dialog` | dialog_timing.csv + res_*.csv + first_response_manual.csv | 真实对话分段计时（每轮 ASR RTF、ASR→LLM 间隙、TTFT、整轮生成时长、回复字数与字/秒）+ 自动挂接 monitor_res.sh + 秒表首响手动录入 |
+| `report` | report.md + summary.csv | 自动汇总"指标×数值×口径×来源文件"；**不含历史存档清单**，附复测方法说明 |
+
+**dialog 外部计时原理**：voice_bot stdout 标记（`[ASR] Transcribing Xs...` /
+`[You]:` / `[AI]: ` / 生成结束 `\033[0m`）都是无换行 flush，行级时间戳无法区分；
+改为对 stdout **每个写块**打时间戳（`script -T` 优先，python3 捕获兜底，
+`COLLECT_ENGINE` 可强制），再用 `grep -abo` 取标记字节偏移映射回写块时间，
+逐轮还原分段耗时。应用级 TTFT ≈ prefill + 首个 decode + sample（含采样链）；
+回复字数取 `[AI]: ` → `\033[0m` 区间的 UTF-8 码点数，字/秒为应用级生成速度
+（与裸 bench 的 tg 对照，gap 即应用层开销）。
+
+**与 defense-qa §0 口径的一点偏差**（文档已同步）：
+"生成至首句"段改用 TTFT 代替——`[Speaking...]` 标记只在 think token 经过
+回调时打印，模板级 think 预填后正常对话不出现。
+
+**实现期踩坑存档**（复用价值）：
+- `script -T` timing 文件记录的是**块间隔**而非绝对时间（scriptreplay 格式），需累计；
+- 新版 util-linux `script -q` 只抑终端提示，typescript 文件仍带 `Script started/done`
+  头尾行，不在 timing 字节流内，必须剥行否则偏移整体错位；
+- awk（含 mawk）中**未初始化变量做数组下标是空串键而非 0**，计数器必须 BEGIN 初始化；
+- 非交互 shell 的后台任务继承 SIGINT=IGNORE（trap 装不上），停 monitor_res.sh 须用 TERM。
+
+已验证：x86 开发机全阶段实跑（env/ime/report 真二进制；tts_bench 真实模型
+RTF；bench --ab 用 stub 验证三档阶梯与 preset 列；dialog 用模拟 stdout 时序
+双引擎对照，解析值与已知时序完全一致，字数统计正确）；shellcheck 零告警。
+板上待跑：`cmake --build build_riscv --target tts_bench` 并部署后，
+`bash collect_defense_metrics.sh all --ab -b ./voice_bot`。
+
+操作文档：**[docs/metrics-collection-guide.md](metrics-collection-guide.md)**
+（部署清单、分阶段判读要点、产物对照表、PPT 引用格式、故障排除、
+答辩前一天 checklist），README 文档列表已收录。
+
 ## 2026-09-12
 
 ### 代码精简化：删除全部调试/测试代码，CLI 收敛为三个选项

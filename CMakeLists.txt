@@ -229,6 +229,11 @@ endif()
 add_executable(vad_probe EXCLUDE_FROM_ALL tools/vad_probe.cpp)
 target_link_libraries(vad_probe PRIVATE sherpa-onnx-c-api)
 
+# TTS RTF 基准（诊断工具，不参与默认构建）：tts_bench <model_dir> [threads] [provider] [rounds]
+# 配置与 src/TTS.cpp 一致，答辩前对最终库复测 TTS RTF（替代已删除的 --test-tts）
+add_executable(tts_bench EXCLUDE_FROM_ALL tools/tts_bench.cpp)
+target_link_libraries(tts_bench PRIVATE sherpa-onnx-c-api)
+
 # ==========================================================================
 # 9. 编译定义 (根据架构)
 # ==========================================================================
