@@ -1,0 +1,182 @@
+{
+  "original": "E:\\File\\competition\\dachuang\\2026.10.1",
+  "backup": "E:\\File\\competition\\dachuang\\2026.10.1-backup-before-vad-fix",
+  "original_file_count": 89,
+  "original_backup_sha256_verified": true,
+  "changes": [
+    {
+      "path": ".gitignore",
+      "status": "modified",
+      "before_sha256": "71b171ed3766b3bbda0f800a95cf81ee82ba71627cd094b07f85fadfdfdeeafd",
+      "after_sha256": "1a0422f8796644328cab62df9f17217973da27caf40b17714a4829075d75f07b"
+    },
+    {
+      "path": "boards/visionfive2.ini",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "fe972cae1b445a5a16aaeb545d1db9b35004a0cfd9aa86a11c6ddc8a14f63e40"
+    },
+    {
+      "path": "cmake/VadDiagnostics.cmake",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "aae5f5f12f84e808d95f80b46b0f07147d6b936c01d05afd7bbfa834226a6cc8"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "status": "modified",
+      "before_sha256": "fd0761d6bdfdd4b1a3fb24c0ef062b9b530153725af6058dd26fb367f730e1e5",
+      "after_sha256": "996d9cba611d8990c4805031f7225c30f0829643bdd67824d82c23f8bc341681"
+    },
+    {
+      "path": "docs/02-VF2-VAD解决计划.md",
+      "status": "modified",
+      "before_sha256": "d9e02c2032a71a822a881fa840366e71fadc2890cf5b5d0ebc743ac44ba04ba0",
+      "after_sha256": "3661234622f97af5909426d69a15b2b7d4b5f45c09ccaee62dea93e98d852460"
+    },
+    {
+      "path": "docs/03-VF2诊断版使用说明.md",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "1d547a71d6edcf1dc16dbb0e9dcfb619332f9b052c34da25e1983b00f6b39cdc"
+    },
+    {
+      "path": "docs/cross-compile-guide.md",
+      "status": "modified",
+      "before_sha256": "95fc358e505d13d1ef4945951156b3c9d8bb4af8aca32c8abcd9c696c1d704d8",
+      "after_sha256": "0ac414a6cb15b65e74246347984b18d3d6742b865e4431b58b686292c3f9c110"
+    },
+    {
+      "path": "docs/vf2-build-manifest.md",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "6beea690d07a674890617d0c5486cb302ad268945b80271e23d9656a1963ccbc"
+    },
+    {
+      "path": "include/AudioDevice.hpp",
+      "status": "modified",
+      "before_sha256": "90574181501805957500e883543bddfacc764f75893530aec3afea7a1a05f1a4",
+      "after_sha256": "ec9f3281b401af089e9a5c30b664bf1cb58669823fda6c9e515b1ac01bef57fb"
+    },
+    {
+      "path": "include/CaptureRing.hpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "74875b69d5dbfdd6c07a1d181012f244b187c544ff664b6c22ae31b9903d73c4"
+    },
+    {
+      "path": "include/IniParser.hpp",
+      "status": "modified",
+      "before_sha256": "a7fd8919ee57b3d7d5e4ec2b6d151b3e0ad8b42236e37d286b8fb903326d10e4",
+      "after_sha256": "804a490570031a78dccdc1ddbd9261044c79e4012ee367823a4f1a8a81c5cedf"
+    },
+    {
+      "path": "include/SileroVAD.hpp",
+      "status": "modified",
+      "before_sha256": "3762fd179d5d6ae2d58a915c3a3ddc83eca47192a118ed58ecb3d26cfd524900",
+      "after_sha256": "29c39bfac949c71b4de3a6e025cdef484e2c9e5a62ae3522ce3fd47c76a370e6"
+    },
+    {
+      "path": "include/VadSettings.hpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "ddebcdad991bbdc1493cbffce02aa5358f8c8d1cdc6a728e260749687f505384"
+    },
+    {
+      "path": "include/WavIO.hpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "70c90f9d9c41446f46186c0f4eb413abf4b27c68757baa26909cb271c65c493d"
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "before_sha256": "a7ae5384fa3bc9fca2bb39806215eebfefd57a87a89fadc9eea81a7eb828f20a",
+      "after_sha256": "4b78064e46aee7bb0a397ecf585f128c744ab8ae03ba1b73a4ce955b22147bb9"
+    },
+    {
+      "path": "scripts/build_vad_diagnostics.sh",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "f1df3fe2d0c64ce5a6ffbadea3ac62dd30e0a58fa7b0a8eba2957da8367614c1"
+    },
+    {
+      "path": "scripts/collect_vf2_info.sh",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "8ffb2a6349756bee6068f340c1e372b5221c370381a6853d1aaecdad1a5dc140"
+    },
+    {
+      "path": "scripts/run_vf2_tool.sh",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "c30ed1afcd257b80768827ece819c66ce7691075cb4d3c476a77aad47f1213c6"
+    },
+    {
+      "path": "src/AudioDevice.cpp",
+      "status": "modified",
+      "before_sha256": "36f52a6398cbb510e69511bba45767574c2535e5c9af944dac9132a9129cfd92",
+      "after_sha256": "82ec5c51473f2f200f0dd7c4f5aa403cc69039e8eb88bbc0568ffa7017535d5c"
+    },
+    {
+      "path": "src/main.cpp",
+      "status": "modified",
+      "before_sha256": "886ed3981162b1450eca3dfec7fe65173096475e416e94cfb9b7719a3a58d0fb",
+      "after_sha256": "e6379371b76b58dfa2f69d8f72bf338a6d3d5ee160681129ce58726ceee03cfb"
+    },
+    {
+      "path": "src/SileroVAD.cpp",
+      "status": "modified",
+      "before_sha256": "26035fa0300cf20812ce83d4c2217d35f4df8314ae7a5e71c88f908fac5b1f9b",
+      "after_sha256": "92558d2528a3170cdc58812bbef21b72db8e69c852887c2fda957f5082c2986c"
+    },
+    {
+      "path": "tests/check_probe_errors.py",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "b8b2ddc1b1d438e2ff77ab3d10ec2474769f280361419b5d30b040dd1e7adcc4"
+    },
+    {
+      "path": "tests/check_wav_cases.py",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "31546dc1edf2b66beb979db0c7148a57ef65d94fde68b845707a36c439f125c1"
+    },
+    {
+      "path": "tests/fake_vad_api.cpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "b27f31ab8abb8cd3ee3740b34c26b21dcd08c65bf6f86eb66a1bb4230469abd8"
+    },
+    {
+      "path": "tests/run_vad_checks.sh",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "a29f10bafb55aef5111ae739b08b3005cc592d83be9d9fa647dd38fbcabb2a49"
+    },
+    {
+      "path": "tests/test_capture_ring.cpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "6fd322f413186ac253cf16cd2862b9438a83ae5ba053088516ebac7f2646adf0"
+    },
+    {
+      "path": "tests/test_wav_io.cpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "1d0bc3f50a756add8939cb7770f1fc4e1dbfec0b5786ff77020d5a61bddaed8b"
+    },
+    {
+      "path": "tools/vad_capture.cpp",
+      "status": "added",
+      "before_sha256": null,
+      "after_sha256": "a07acc78dadbc5ff9337dfe56939cfedbf8ea76651ad2492993afaab8b4f425b"
+    },
+    {
+      "path": "tools/vad_probe.cpp",
+      "status": "modified",
+      "before_sha256": "8465fa1555897063949ae78c5d1608be53598775eb06ff454ee94b355600d176",
+      "after_sha256": "676c30261ac9833c32c7dac82452191ae6683c7b9ae53b0890e5f3de0653b207"
+    }
+  ]
+}

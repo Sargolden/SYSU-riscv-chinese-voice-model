@@ -1,0 +1,1576 @@
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore
++++ b/.gitignore
+@@ -3,6 +3,9 @@
+ build_riscv/
+ build_simple/
+ build_vf2/
++build_vad_*/
++build_checks/
++diagnostic-results/
+ cmake-build-debug/
+ spacemit-ort/
+ deploy_vf2/
+@@ -35,4 +38,4 @@
+ 
+ # 忽略巨大的模型文件
+ *.gguf
+-models/
+\ No newline at end of file
++models/
+diff --git a/boards/visionfive2.ini b/boards/visionfive2.ini
+new file mode 100644
+--- /dev/null
++++ b/boards/visionfive2.ini
+@@ -0,0 +1,44 @@
++# VisionFive 2 JH7110 / U74, no RVV. Build with BOARD=generic_riscv.
++# Run from deployment root. All relative model paths use process CWD, not INI directory.
++[mode]
++type = vad
++
++[models]
++llm = ../models/Qwen3.5-0.8B-Q4_0.gguf
++asr = ../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
++tts = ../models/vits-icefall-zh-aishell3
++
++[audio]
++capture_device = hw:CARD=UACDemoV10,DEV=0
++playback_device = hw:CARD=UACDemoV10,DEV=0
++# Application playback rate must match the TTS model; hardware conversion is separate.
++play_rate = 8000
++
++[vad]
++model = ../models/silero_vad.onnx
++provider = cpu
++threads = 2
++threshold = 0.5
++min_silence = 0.3
++min_speech = 0.1
++max_speech = 20
++window_size = 512
++
++[debug]
++capture_rms = 1
++
++[asr]
++threads = 2
++provider = cpu
++
++[tts]
++threads = 2
++provider = cpu
++affinity =
++first_sentence_len = 8
++
++[llm]
++threads = 4
++n_threads_batch = 4
++n_predict = 200
++affinity =
+diff --git a/cmake/VadDiagnostics.cmake b/cmake/VadDiagnostics.cmake
+new file mode 100644
+--- /dev/null
++++ b/cmake/VadDiagnostics.cmake
+@@ -0,0 +1,33 @@
++if(NOT EXISTS "${CMAKE_SOURCE_DIR}/third_party/sherpa-onnx/CMakeLists.txt")
++    message(FATAL_ERROR "Missing sherpa-onnx submodule. Use a complete Git clone and git submodule update --init --recursive. Do not infer dependency revisions from a ZIP snapshot.")
++endif()
++if(CMAKE_SYSTEM_PROCESSOR MATCHES "riscv")
++    if(NOT DEFINED BOARD_NAME)
++        message(FATAL_ERROR "RISC-V diagnostics require toolchain-riscv.cmake and an explicit BOARD")
++    endif()
++    if(BOARD_ENABLE_SPACEMIT_ORT)
++        set(SHERPA_ONNX_ENABLE_SPACEMIT ON CACHE BOOL "" FORCE)
++        set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
++    else()
++        set(SHERPA_ONNX_ENABLE_SPACEMIT OFF CACHE BOOL "" FORCE)
++        set(BUILD_SHARED_LIBS OFF CACHE BOOL "Use generic static RISC-V ORT" FORCE)
++    endif()
++else()
++    set(SHERPA_ONNX_ENABLE_SPACEMIT OFF CACHE BOOL "" FORCE)
++endif()
++set(SHERPA_ONNX_ENABLE_PYTHON OFF CACHE BOOL "" FORCE)
++set(SHERPA_ONNX_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
++set(SHERPA_ONNX_ENABLE_C_API ON CACHE BOOL "" FORCE)
++add_subdirectory(third_party/sherpa-onnx)
++add_executable(vad_probe tools/vad_probe.cpp src/SileroVAD.cpp)
++target_include_directories(vad_probe PRIVATE include third_party/sherpa-onnx)
++target_link_libraries(vad_probe PRIVATE sherpa-onnx-c-api)
++option(VAD_BUILD_CAPTURE "Also build Linux microphone diagnostic" ON)
++if(VAD_BUILD_CAPTURE AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
++    if(NOT EXISTS "${CMAKE_SOURCE_DIR}/third_party/miniaudio/miniaudio.h")
++        message(FATAL_ERROR "Missing miniaudio submodule; populate it or configure -DVAD_BUILD_CAPTURE=OFF for file-only tests")
++    endif()
++    add_executable(vad_capture tools/vad_capture.cpp src/SileroVAD.cpp src/AudioDevice.cpp)
++    target_include_directories(vad_capture PRIVATE include third_party/sherpa-onnx third_party/miniaudio)
++    target_link_libraries(vad_capture PRIVATE sherpa-onnx-c-api pthread dl)
++endif()
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -6,6 +6,13 @@
+ # 设置 C++ 标准
+ set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_CXX_STANDARD_REQUIRED True)
++
++# Configure only sherpa and the diagnostics, without llama.cpp/SpeexDSP/ASR/TTS.
++option(VAD_DIAGNOSTICS_ONLY "Build standalone VAD diagnostics only" OFF)
++if(VAD_DIAGNOSTICS_ONLY)
++    include(cmake/VadDiagnostics.cmake)
++    return()
++endif()
+ 
+ # ==========================================================================
+ # 2. 架构识别 (x86 / RISC-V)
+@@ -224,10 +231,15 @@
+     endif()
+ endif()
+ 
+-# VAD 探针（诊断工具，不参与默认构建）：vad_probe <silero.onnx> <16k wav> [threshold]
+-# 用与 voice_bot 完全相同的 SherpaOnnx VAD 配置回放音频文件，验证模型/参数链
+-add_executable(vad_probe EXCLUDE_FROM_ALL tools/vad_probe.cpp)
++# VAD 探针：vad_probe --config <ini> <16k-mono-pcm16.wav>
++# 复用 voice_bot 的 SileroVAD 封装；同一 ini 下参数一致。
++add_executable(vad_probe EXCLUDE_FROM_ALL tools/vad_probe.cpp src/SileroVAD.cpp)
+ target_link_libraries(vad_probe PRIVATE sherpa-onnx-c-api)
++
++if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++    add_executable(vad_capture EXCLUDE_FROM_ALL tools/vad_capture.cpp src/SileroVAD.cpp src/AudioDevice.cpp)
++    target_link_libraries(vad_capture PRIVATE sherpa-onnx-c-api pthread dl)
++endif()
+ 
+ # TTS RTF 基准（诊断工具，不参与默认构建）：tts_bench <model_dir> [threads] [provider] [rounds]
+ # 配置与 src/TTS.cpp 一致，答辩前对最终库复测 TTS RTF（替代已删除的 --test-tts）
+diff --git a/docs/02-VF2-VAD解决计划.md b/docs/02-VF2-VAD解决计划.md
+--- a/docs/02-VF2-VAD解决计划.md
++++ b/docs/02-VF2-VAD解决计划.md
+@@ -2,7 +2,7 @@
+ 
+ 日期：2026-10-01。对应排查依据：`01-VF2-VAD排查说明.md`。
+ 
+-状态：方案已完成，业务代码尚未修改，未编译、未板测、未创建或推送 GitHub 分支。所有新增选项、脚本和诊断功能均为待实施项。
++更新：2026-10-01 已在独立副本完成第一轮源码修复和本地边界测试，详见 `03-VF2诊断版使用说明.md`。下文保留原实施计划供对照；完整 Linux/VF2 构建、真实模型与板测仍待完成，未创建或推送 GitHub 分支。
+ 
+ ## 1. 能不能通过修改文件和上传分支解决
+ 
+diff --git a/docs/03-VF2诊断版使用说明.md b/docs/03-VF2诊断版使用说明.md
+new file mode 100644
+--- /dev/null
++++ b/docs/03-VF2诊断版使用说明.md
+@@ -0,0 +1,145 @@
++# VF2 VAD 诊断修复版使用说明
++
++日期：2026-10-01。此文档描述已实现的改动，优先于 `02-VF2-VAD解决计划.md` 中的待实施状态。
++
++## 当前能做什么
++
++本版修复了已确认的 WAV 探针缺陷和录音环形缓冲区跨边界写入问题，提供文件回放与独立麦克风诊断。尚未在 VF2 上验证，不能将它视作已解决 Silero/ORT 根因的正式版本。
++
++| 改动 | 实际行为 |
++| --- | --- |
++| `vad_probe` | 正确解析 RIFF chunk，校验 16k/单声道/PCM16；512 样本分块回放、及时取段、结束 flush；复用 `SileroVAD`，输出检测状态、语音段与 RTF。 |
++| `vad_capture` | 复用真实 `AudioDevice` 和 VAD，连续录制 1–120 秒，不加载 ASR/LLM/TTS，也不打开播放设备。支持 `--record-only`，即使模型不能加载也能录音。 |
++| 输入保存 | 在消费线程将实际送入 VAD 的输入量化为 PCM16 存内存，结束后写 WAV，最多约 3.84 MB；推理异常也尽量保存已采集输入。非有限值/削波单独计数。 |
++| 录音缓冲修复 | 环绕时继续写剩余采样，满缓冲有界返回；统计输入、写入、读取、丢弃、错误、缓冲高水位；读取失败返回 0。 |
++| 配置与报错 | 主程序新增 `[vad] model`、`threads`；探针读取相同五个 VAD 参数和线程/provider。错误数字不再悄悄回退；VAD 异常明确报错退出。 |
++| 路径与启动 | 保持所有相对路径相对于进程工作目录的旧约定；主程序打印解析后的 VAD 路径。新启动脚本固定部署根目录并完整转发参数。 |
++
++`vad_capture` 是独立持续录音测试，不包含主程序的对话状态切换或 AEC。WAV 为 PCM16 诊断副本，不是 float32 逐位一致转储；数字静音、声音质量和平台对照可用，微小数值差异仍需专门诊断。工具输出 `STATE detected=0/1` 是状态，不是模型概率。
++
++## 1. 先恢复完整仓库
++
++当前交付是源码快照，仍无 `.git`、实际子模块、模型、ORT 库或板端 `run.sh`。不能仅解压就编译。不要将旧目录找到的较新依赖版本直接替代问题记录中的版本。
++
++在已有完整仓库中创建 `fix/vf2-vad-diagnostics` 分支，应用本交付的源码补丁，或按改动清单复制对应文件。再执行：
++
++```bash
++git submodule update --init --recursive
++git submodule status --recursive
++```
++
++保存原构建的工具链、sherpa、ORT、miniaudio 版本及模型哈希；sherpa 1.12.23、ORT 1.18 目前只是原问题记录中的版本，交付中没有可独立核实的相应源码或库。不要直接 `git submodule update --remote` 跟随最新版。
++
++## 2. 在 Linux 开发机编译
++
++独立诊断只配置 sherpa；录音工具另需 miniaudio。不需要 llama、SpeexDSP 或大模型。脚本默认 VF2，并显式指定 `generic_riscv`。
++
++```bash
++# x86 基准；在 x86 Linux 上运行
++bash scripts/build_vad_diagnostics.sh x86 build_vad_x86
++
++# VF2；按实际工具链覆盖以下两个参数
++bash scripts/build_vad_diagnostics.sh vf2 build_vad_vf2 \
++  -DTOOLCHAIN_ROOT=/opt/riscv \
++  -DBOARD_TOOLCHAIN_PREFIX=riscv64-buildroot-linux-gnu
++```
++
++只有文件测试需要时可加 `-DVAD_BUILD_CAPTURE=OFF`。脚本默认 `JOBS=2`，可用环境变量覆盖。用全新构建目录，不能混用 X60/VF2 或 native/cross 的 CMake cache。
++
++需要完整主程序时另行构建：
++
++```bash
++BOARD=generic_riscv bash scripts/build_riscv.sh build_vf2_vad
++```
++
++完整程序的 ggml non-RVV 补丁必须针对锁定依赖检查；独立诊断不构建 llama，因此无需为该目标先修 ggml。所有预编译 ORT 库仍需核验 rv64gc/lp64d 和实际库版本，CMake 开关不等于验证库的指令集。
++
++## 3. 队友准备候选部署目录
++
++保留旧 `/root/deploy_vf2/`，新建例如 `/root/deploy_vf2_vadfix/`：
++
++```text
++deploy_vf2_vadfix/
++  vad_probe                  # VF2 产物，不是 x86 二进制
++  vad_capture                # VF2 产物
++  voice_bot                  # 可选；完整程序重新编译的产物
++  config/visionfive2.ini     # 从 boards/visionfive2.ini 复制后校准路径
++  scripts/run_vf2_tool.sh
++  scripts/collect_vf2_info.sh
++  diagnostic-results/
++```
++
++`[vad] model` 推荐改为板上已确认的绝对路径。其余 ASR/LLM/TTS 路径用于完整主程序；独立探针不会加载它们。VF2 ini 保留应用播放采样率 8000，必须与实际 TTS 输出一致，不能因为声卡原生 48k 就直接把它改成 48k。
++
++原板子依赖自带 glibc，必须查看旧 `run.sh`，复用经过验证的 loader 与库目录。新脚本不猜测这些路径。确认后设置（下面是格式示例，必须替换成实际值）：
++
++```bash
++export VF2_LOADER=/实际路径/ld-linux-riscv64-lp64d.so.1
++export VF2_LIBRARY_PATH=/实际路径/运行库目录:/实际路径/其他依赖库目录
++```
++
++如果实际系统库已能满足新产物，则不用设置这两个变量。不要仅指定私有 libc 的库路径却仍使用系统 loader，也不要覆盖系统 glibc。
++
++## 4. 建议第一轮板测命令
++
++先在部署根目录操作，逐条执行。每个测试使用新文件名；录音工具拒绝覆盖已有 WAV。请用本地终端，按 Ctrl+C 可提前结束并保存部分音频。
++
++```bash
++cd /root/deploy_vf2_vadfix
++mkdir -p diagnostic-results
++set -o pipefail
++
++# 将末尾模型路径换成 ini 里实际生效的路径
++bash scripts/collect_vf2_info.sh /root/models/silero_vad.onnx \
++  > diagnostic-results/environment.txt 2>&1
++
++# 先验证纯录音；前3秒静音，中间说话，后3秒静音
++bash scripts/run_vf2_tool.sh vad_capture --config config/visionfive2.ini \
++  15 diagnostic-results/input-record-only.wav --record-only \
++  2>&1 | tee diagnostic-results/record-only.log
++
++# 同配置，用 VAD 对上一条实际录到的文件回放
++bash scripts/run_vf2_tool.sh vad_probe --config config/visionfive2.ini \
++  diagnostic-results/input-record-only.wav \
++  2>&1 | tee diagnostic-results/replay.log
++
++# 连续实时录音+VAD；同样前后留静音
++bash scripts/run_vf2_tool.sh vad_capture --config config/visionfive2.ini \
++  15 diagnostic-results/input-live.wav \
++  2>&1 | tee diagnostic-results/live.log
++
++# 纯静音/环境底噪测试，单独一轮
++bash scripts/run_vf2_tool.sh vad_capture --config config/visionfive2.ini \
++  60 diagnostic-results/input-quiet.wav \
++  2>&1 | tee diagnostic-results/quiet.log
++```
++
++如果第一条出现设备错误，先回传错误，不同时运行另一个占用声卡的程序。如果 VAD 初始化失败，仍可用 `--record-only` 取输入。若推理异常跨 C API 以 C++ exception 抛出，将记录 `status=error`；底层直接 abort/非法指令无法由 C++ catch 恢复，也可能来不及保存 WAV。
++
++工具正常完成返回 0；输入/推理/丢帧等错误返回 2；信号中断通常返回 130，提前中止不是“完成了目标录音时长”。实时计数是近似快照，最终停止后计数更适合核对。由于结束时停止录音并清空残余缓冲，`written-read` 可为未消费尾部；应满足 `input=written+dropped`。
++
++将相同模型与录音 WAV 拿到 x86，用同配置的 VAD 参数运行 `vad_probe`（修改模型路径，文件回放不使用声卡配置）。核对 SHA-256 后比较结果。再仅改变 `threads=1` 做一组 A/B；不要同时修改模型、阈值、采样率。
++
++## 5. 结果与下一步
++
++- `status=ok segments=0` 表示成功处理但未检出语音；与加载/推理失败不同。
++- `dropped>0`、`errors>0`、`nonfinite>0` 表示输入完整性有问题；不要用该轮结果认定 ORT 数值异常。
++- RTF 为推理耗时/送入的音频时长；`--record-only` 输出的 RTF=0 不代表执行过推理。RTF<1 是必要参考，仍需看负载和积压。
++- 两端文件测试正常而完整程序异常：重点检查主程序配置、实时性能、状态切换和 AEC。
++- x86 正常、VF2 文件测试异常：按 `01-VF2-VAD排查说明.md` 收敛平台推理链，下一轮再对 ORT/模型做单变量修复。
++
++基础测试通过后，运行新编译的 `voice_bot --config config/visionfive2.ini --manual` 与 `--vad` 做多轮交互。手动模式仍初始化 VAD；真正绕过 VAD 初始化的工具是 `vad_capture --record-only`。
++
++## 6. 已做验证与限制
++
++本地使用 Windows MinGW GCC 16.1，真实 miniaudio 0.11.25 头文件及旧目录中 sherpa 1.13.6 的 C API 头文件，均仅用于检查，没有复制进新项目或改变依赖锁定。
++
++- 通过 14 类 WAV 输入和写入测试：标准 WAV、奇数附加块、不同 chunk 顺序、40 秒输入、截断、错误格式、块越界等。
++- 通过真实 miniaudio 环形缓冲测试：跨边界写入、满缓冲有界退出、采样顺序、空指针和错误读路径。
++- `SileroVAD.cpp`、`vad_probe.cpp` 通过 `-Wall -Wextra -Werror` 编译接口检查。
++- 探针配合显式测试替身，验证 40 秒分块、0 段成功、异常非零退出、NaN 和非法配置。测试替身不做语音识别，不能证明实际 ONNX 推理正确。
++- Shell 脚本通过语法检查；缺少 sherpa 子模块时 CMake 能明确报错停止。
++
++尚未完成：锁定 sherpa 1.12.23 的完整链接、Linux `AudioDevice`/`vad_capture` 与完整主程序编译、VF2 交叉编译、真实模型推理、声卡录音及 Jupiter 回归。因此本版交付的是待 Linux 构建和板测的源码修复，不含可直接运行的 VF2 二进制。
++
++源码中 `tests/run_vad_checks.sh` 可在依赖齐备的 Linux 环境重跑相关测试。详细构建信息待填写 `vf2-build-manifest.md`。旧备份未修改；出现退化时退出候选包并从原目录启动旧程序即可回退。
+diff --git a/docs/cross-compile-guide.md b/docs/cross-compile-guide.md
+--- a/docs/cross-compile-guide.md
++++ b/docs/cross-compile-guide.md
+@@ -45,7 +45,9 @@
+ 5 个子模块（llama.cpp、sherpa-onnx、whisper.cpp、miniaudio、speexdsp）体量很大。
+ **不拉子模块，后面 cmake 一定报错。**
+ 
+-### 1.3 打补丁（仅 X60 必须；通用板跳过）
++### 1.3 打补丁（按板卡和锁定依赖版本检查）
++
++VF2 等无 RVV 板需要检查 `patches/llama-cpp-riscv-quants-non-rvv-guard.patch` 是否适用于当前 llama 提交以及是否已经应用；不能笼统跳过所有补丁。独立 VAD 诊断不构建 llama，可使用 `scripts/build_vad_diagnostics.sh`，详见 `03-VF2诊断版使用说明.md`。下面的 SpacemiT 专用补丁仅用于 X60。
+ 
+ ```bash
+ cd third_party/llama.cpp && git apply ../../patches/llama-cpp-spacemit-ime.patch
+diff --git a/docs/vf2-build-manifest.md b/docs/vf2-build-manifest.md
+new file mode 100644
+--- /dev/null
++++ b/docs/vf2-build-manifest.md
+@@ -0,0 +1,36 @@
++# VF2 构建与板测清单
++
++本文件是待填写清单，不代表产物已经生成。原记录声称 sherpa 1.12.23 / ORT 1.18，当前快照没有对应依赖和 Git 元数据，必须用实际构建记录补齐。
++
++| 项目 | 实际值 |
++| --- | --- |
++| 父仓库提交 / 分支 | 待完整仓库填写 |
++| sherpa 子模块提交 / 版本 | 待填写 |
++| miniaudio 子模块提交 / 版本 | 待填写 |
++| llama / speexdsp 提交（完整程序） | 待填写 |
++| 工具链下载来源 / 版本 / SHA-256 | 待填写 |
++| ORT 包来源 / 版本 / SHA-256 / 静态或动态 | 待填写 |
++| BOARD / march / ABI | 目标应为 generic_riscv / rv64gc / lp64d，待核验实际构建 |
++| CMake 配置命令及 CMakeCache | 待附构建日志 |
++| 第三方补丁及 apply 状态 | 待填写；独立诊断不依赖 ggml |
++| VAD 模型来源 / SHA-256 / 输入输出元数据 | 待填写 |
++| 测试 WAV SHA-256 | 待填写 |
++| vad_probe / vad_capture / voice_bot SHA-256 | 待产物生成后填写 |
++| 板系统 / kernel / glibc | 待板端回传 |
++| 私有 loader / 运行库目录及来源 | 从旧 run.sh 核实 |
++| 生效 ini / 工作目录 | 待填写 |
++| 文件回放 x86 / VF2 结果 | 待填写 |
++| 1/2 线程对照 / RTF / 丢帧 | 待填写 |
++| Jupiter 回归结果 | 待填写 |
++
++常用记录命令（完整 Git 仓库或产物目录中执行）：
++
++```bash
++git rev-parse HEAD
++git submodule status --recursive
++cmake --version
++sha256sum /实际模型路径/silero_vad.onnx
++sha256sum vad_probe vad_capture
++```
++
++不要把“通过本地测试替身测试”填写成“真实 VAD 模型测试通过”。
+diff --git a/include/AudioDevice.hpp b/include/AudioDevice.hpp
+--- a/include/AudioDevice.hpp
++++ b/include/AudioDevice.hpp
+@@ -12,6 +12,7 @@
+ #include <chrono>
+ #include <thread>
+ #include <cstdint>
++#include <atomic>
+ 
+ /**
+  * @brief 全局音频格式常量
+@@ -20,7 +21,7 @@
+  */
+ class AudioFormat{
+     public:
+-        static constexpr int sample_rate = 16000;    ///< 录音采样率（Hz）：16k 直采，与 ASR/VAD 同频，无重采样损失
++        static constexpr int sample_rate = 16000;    ///< 录音采样率（Hz）：应用层 16k；设备原生速率不同时由 miniaudio 转换
+         static constexpr int play_rate = 8000;        ///< 播放采样率（Hz）
+         static constexpr int channels = 1;            ///< 录音通道数
+         static constexpr int play_channels = 2;       ///< 播放通道数
+@@ -33,12 +34,13 @@
+  * @brief AudioDevice 可配置参数
+  *
+  * 默认使用 ALSA "default" 设备，由系统音频服务（PulseAudio/PipeWire/ALSA）自动路由。
+- * 板级默认值由 boards/<BOARD>.ini 提供；可通过 CLI --capture-device / --playback-device 覆盖。
++ * 板级默认值由 boards/<BOARD>.ini 提供；可通过 INI [audio] capture_device / playback_device 覆盖。
+  */
+ struct AudioDeviceConfig {
+     const char* capture_device_name = "default";
+     const char* playback_device_name = "default";
+     int play_rate = AudioFormat::play_rate;
++    bool capture_only = false; // Diagnostic tool does not need a playback device.
+ };
+ 
+ /**
+@@ -115,8 +117,20 @@
+ 
+         bool isPlayBufferEmpty() const;  ///< 播放缓冲区是否为空
+ 
++        struct CaptureStats {
++            uint64_t input, written, read, dropped, errors;
++            uint32_t high_water;
++        };
++        CaptureStats captureStats() const;
+         int getPlayRate() const;        ///< 当前播放采样率
+     private:
++        // rv64gc and x86-64 implement these atomics without callback-side locks.
++        static_assert(std::atomic<uint64_t>::is_always_lock_free, "64-bit lock-free atomics required");
++        std::atomic<uint64_t> capture_input_{0}, capture_written_{0}, capture_read_{0};
++        std::atomic<uint64_t> capture_dropped_{0}, capture_errors_{0};
++        std::atomic<uint32_t> capture_high_water_{0};
++        bool playback_ready_ = false, keyboard_ready_ = false;
++        int old_flags_ = -1;
+         AudioDeviceConfig config_;         ///< 设备配置参数
+         ma_device capture_device;          ///< miniaudio 录音设备实例
+         ma_device_config capture_config;   ///< 录音设备配置
+@@ -131,7 +145,7 @@
+         std::vector<ma_uint8> capture_rb_buffer; ///< 录音环形缓冲区底层内存
+ 
+         struct termios old_t;              ///< 终端原始配置（用于非阻塞键盘读取）
+-        uint32_t last_key_time;            ///< 上次按键时间戳（ms，用于消抖）
++        uint32_t last_key_time = 0;            ///< 上次按键时间戳（ms，用于消抖）
+ 
+         void init_keyboard();              ///< 初始化非阻塞键盘输入
+         void restore_keyboard();           ///< 恢复终端原始配置
+diff --git a/include/CaptureRing.hpp b/include/CaptureRing.hpp
+new file mode 100644
+--- /dev/null
++++ b/include/CaptureRing.hpp
+@@ -0,0 +1,35 @@
++#pragma once
++#include <miniaudio.h>
++#include <cstring>
++
++// Single producer. Retry a ring wrap, never wait for the consumer when full.
++namespace capture_ring {
++struct WriteResult { ma_uint32 written = 0; bool error = false; };
++inline WriteResult write(ma_pcm_rb* rb, const float* input, ma_uint32 frames) {
++    WriteResult result;
++    if (!input) { result.error = true; return result; }
++    while (result.written < frames) {
++        ma_uint32 n = frames - result.written;
++        void* target = nullptr;
++        if (ma_pcm_rb_acquire_write(rb, &n, &target) != MA_SUCCESS) { result.error = true; break; }
++        if (!n) break;
++        if (!target) { result.error = true; break; }
++        std::memcpy(target, input + result.written, n * sizeof(float));
++        if (ma_pcm_rb_commit_write(rb, n) != MA_SUCCESS) { result.error = true; break; }
++        result.written += n;
++    }
++    return result;
++}
++inline ma_uint32 read(ma_pcm_rb* rb, float* output, ma_uint32 requested, bool& error) {
++    error = false;
++    if (!output) { error = true; return 0; }
++    void* source = nullptr;
++    ma_uint32 n = requested;
++    if (ma_pcm_rb_acquire_read(rb, &n, &source) != MA_SUCCESS) { error = true; return 0; }
++    if (!n) return 0;
++    if (!source) { error = true; return 0; }
++    std::memcpy(output, source, n * sizeof(float));
++    if (ma_pcm_rb_commit_read(rb, n) != MA_SUCCESS) { error = true; return 0; }
++    return n;
++}
++} // namespace capture_ring
+diff --git a/include/IniParser.hpp b/include/IniParser.hpp
+--- a/include/IniParser.hpp
++++ b/include/IniParser.hpp
+@@ -5,6 +5,7 @@
+ #include <fstream>
+ #include <cstring>
+ #include <cctype>
++#include <stdexcept>
+ 
+ /**
+  * @brief 轻量级 INI 配置文件解析器
+@@ -71,16 +72,26 @@
+     int getInt(const std::string& section, const std::string& key, int default_val = 0) const {
+         std::string s = get(section, key);
+         if (s.empty()) return default_val;
+-        return std::atoi(s.c_str());
++        try {
++            size_t used = 0;
++            const int value = std::stoi(s, &used);
++            if (used != s.size()) throw std::invalid_argument("trailing characters");
++            return value;
++        } catch (const std::exception&) {
++            throw std::invalid_argument("Invalid integer: [" + section + "] " + key + "=" + s);
++        }
+     }
+ 
+     float getFloat(const std::string& section, const std::string& key, float default_val = 0.0f) const {
+         std::string s = get(section, key);
+         if (s.empty()) return default_val;
+         try {
+-            return std::stof(s);
+-        } catch (...) {
+-            return default_val;
++            size_t used = 0;
++            const float value = std::stof(s, &used);
++            if (used != s.size()) throw std::invalid_argument("trailing characters");
++            return value;
++        } catch (const std::exception&) {
++            throw std::invalid_argument("Invalid number: [" + section + "] " + key + "=" + s);
+         }
+     }
+ 
+diff --git a/include/SileroVAD.hpp b/include/SileroVAD.hpp
+--- a/include/SileroVAD.hpp
++++ b/include/SileroVAD.hpp
+@@ -48,7 +48,8 @@
+               float min_speech_duration = 0.25f,
+               float max_speech_duration = 20.0f,
+               int32_t window_size = 512,
+-              const std::string& provider = "cpu");
++              const std::string& provider = "cpu",
++              int32_t num_threads = 2);
+ 
+     bool isAvailable() const { return vad_ != nullptr; }
+ 
+diff --git a/include/VadSettings.hpp b/include/VadSettings.hpp
+new file mode 100644
+--- /dev/null
++++ b/include/VadSettings.hpp
+@@ -0,0 +1,24 @@
++#pragma once
++#include "IniParser.hpp"
++#include "SileroVAD.hpp"
++#include <stdexcept>
++
++// Same defaults as voice_bot; paths keep the historical process-CWD semantics.
++struct VadSettings {
++    std::string model = "../models/silero_vad.onnx", provider = "cpu";
++    float threshold = .5f, minSilence = .3f, minSpeech = .1f, maxSpeech = 20.f;
++    int window = 512, threads = 2;
++    void load(const IniParser& ini) {
++        model = ini.get("vad", "model", model);
++        provider = ini.get("vad", "provider", provider);
++        threshold = ini.getFloat("vad", "threshold", threshold);
++        minSilence = ini.getFloat("vad", "min_silence", minSilence);
++        minSpeech = ini.getFloat("vad", "min_speech", minSpeech);
++        maxSpeech = ini.getFloat("vad", "max_speech", maxSpeech);
++        window = ini.getInt("vad", "window_size", window);
++        threads = ini.getInt("vad", "threads", threads);
++    }
++    bool init(SileroVAD& vad) const {
++        return vad.init(model, threshold, minSilence, minSpeech, maxSpeech, window, provider, threads);
++    }
++};
+diff --git a/include/WavIO.hpp b/include/WavIO.hpp
+new file mode 100644
+--- /dev/null
++++ b/include/WavIO.hpp
+@@ -0,0 +1,105 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <fstream>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++namespace wav {
++inline uint16_t u16(const unsigned char* p) { return uint16_t(p[0]) | (uint16_t(p[1]) << 8); }
++inline uint32_t u32(const unsigned char* p) { return uint32_t(u16(p)) | (uint32_t(u16(p + 2)) << 16); }
++inline void read(std::istream& in, unsigned char* p, size_t n) {
++    if (!in.read(reinterpret_cast<char*>(p), static_cast<std::streamsize>(n)))
++        throw std::runtime_error("truncated WAV");
++}
++// Strict RIFF/PCM16 reader. Reject unsupported formats instead of interpreting them as PCM.
++inline std::vector<float> read16kMono(const std::string& path) {
++    std::ifstream in(path, std::ios::binary | std::ios::ate);
++    if (!in) throw std::runtime_error("cannot open WAV: " + path);
++    const auto size = in.tellg();
++    if (size < 12 || size > 256 * 1024 * 1024) throw std::runtime_error("WAV size outside 12 B..256 MiB");
++    in.seekg(0);
++    unsigned char h[12]; read(in, h, 12);
++    if (std::string(reinterpret_cast<char*>(h), 4) != "RIFF" ||
++        std::string(reinterpret_cast<char*>(h + 8), 4) != "WAVE")
++        throw std::runtime_error("expected RIFF/WAVE");
++    const uint64_t end = uint64_t(u32(h + 4)) + 8;
++    if (end < 12 || end > static_cast<uint64_t>(size)) throw std::runtime_error("invalid RIFF length");
++    bool haveFmt = false, haveData = false;
++    uint64_t dataOffset = 0;
++    uint32_t dataSize = 0;
++    for (uint64_t pos = 12; pos < end;) {
++        if (end - pos < 8) throw std::runtime_error("incomplete WAV chunk header");
++        in.seekg(static_cast<std::streamoff>(pos));
++        unsigned char chunk[8]; read(in, chunk, 8);
++        const uint32_t n = u32(chunk + 4);
++        const uint64_t next = pos + 8 + uint64_t(n) + (n & 1U);
++        if (next > end) throw std::runtime_error("WAV chunk exceeds RIFF boundary");
++        const std::string id(reinterpret_cast<char*>(chunk), 4);
++        if (id == "fmt ") {
++            if (haveFmt || n < 16) throw std::runtime_error("invalid/duplicate fmt chunk");
++            unsigned char fmt[16]; read(in, fmt, 16);
++            if (u16(fmt) != 1 || u16(fmt + 2) != 1 || u32(fmt + 4) != 16000 ||
++                u32(fmt + 8) != 32000 || u16(fmt + 12) != 2 || u16(fmt + 14) != 16)
++                throw std::runtime_error("need PCM16 mono 16000 Hz WAV (not float/extensible/stereo)");
++            haveFmt = true;
++        } else if (id == "data") {
++            if (haveData || n == 0 || n % 2) throw std::runtime_error("invalid/duplicate/empty data chunk");
++            haveData = true; dataOffset = pos + 8; dataSize = n;
++        }
++        pos = next;
++    }
++    if (!haveFmt || !haveData) throw std::runtime_error("WAV missing fmt/data");
++    in.seekg(static_cast<std::streamoff>(dataOffset));
++    std::vector<float> out(dataSize / 2);
++    for (auto& sample : out) {
++        unsigned char b[2]; read(in, b, 2);
++        const int v = u16(b);
++        sample = (v >= 32768 ? v - 65536 : v) / 32768.0f;
++    }
++    return out;
++}
++inline void put16(std::ostream& out, uint16_t v) {
++    const char b[] = {char(v & 255), char((v >> 8) & 255)}; out.write(b, 2);
++}
++inline void put32(std::ostream& out, uint32_t v) { put16(out, uint16_t(v)); put16(out, uint16_t(v >> 16)); }
++
++// Bounded in-memory capture: no file I/O on the capture callback or inference path.
++// PCM16 is for audible/replay diagnosis; nonfinite/clipped values are counted separately.
++class Capture {
++public:
++    explicit Capture(size_t maxSamples) : limit_(maxSamples) { pcm_.reserve(maxSamples); }
++    void append(const float* data, size_t n) {
++        n = std::min(n, limit_ - pcm_.size());
++        for (size_t i = 0; i < n; ++i) {
++            float v = data[i];
++            if (!std::isfinite(v)) { ++nonfinite_; v = 0; }
++            if (v < -1 || v >= 1) ++clipped_;
++            const int q = std::max(-32768, std::min(32767, int(std::lround(std::max(-1.f, std::min(1.f, v)) * 32768.f))));
++            pcm_.push_back(static_cast<int16_t>(q));
++        }
++    }
++    size_t size() const { return pcm_.size(); }
++    size_t nonfinite() const { return nonfinite_; }
++    size_t clipped() const { return clipped_; }
++    void save(const std::string& path) const {
++        // Refuse overwrites; use a fresh output name for each diagnostic run.
++        std::ifstream existing(path, std::ios::binary);
++        if (existing.good()) throw std::runtime_error("refusing to overwrite WAV: " + path);
++        std::ofstream out(path, std::ios::binary);
++        if (!out) throw std::runtime_error("cannot create WAV: " + path);
++        const uint32_t bytes = static_cast<uint32_t>(pcm_.size() * 2);
++        out.write("RIFF", 4); put32(out, 36 + bytes); out.write("WAVEfmt ", 8);
++        put32(out, 16); put16(out, 1); put16(out, 1); put32(out, 16000); put32(out, 32000);
++        put16(out, 2); put16(out, 16); out.write("data", 4); put32(out, bytes);
++        for (int16_t v : pcm_) put16(out, static_cast<uint16_t>(v));
++        out.flush();
++        if (!out) throw std::runtime_error("failed writing WAV: " + path);
++    }
++private:
++    size_t limit_, nonfinite_ = 0, clipped_ = 0;
++    std::vector<int16_t> pcm_;
++};
++} // namespace wav
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -90,6 +90,8 @@
+ 
+ ## 文档
+ 
++- [VF2 VAD 诊断修复版：构建、板测与验证限制](docs/03-VF2诊断版使用说明.md)
++
+ - [系统架构](docs/architecture.md)
+ - [交叉编译完整教程](docs/cross-compile-guide.md)
+ - [IME NORM 补丁详解](docs/ime-norm-patch-analysis.md)
+diff --git a/scripts/build_vad_diagnostics.sh b/scripts/build_vad_diagnostics.sh
+new file mode 100644
+--- /dev/null
++++ b/scripts/build_vad_diagnostics.sh
+@@ -0,0 +1,22 @@
++#!/usr/bin/env bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++target="${1:-vf2}"
++build_dir="${2:-build_vad_${target}}"
++case "$target" in
++  vf2)
++    cmake -S . -B "$build_dir" -DCMAKE_BUILD_TYPE=Release \
++      -DVAD_DIAGNOSTICS_ONLY=ON -DCMAKE_TOOLCHAIN_FILE=toolchain-riscv.cmake \
++      -DBOARD=generic_riscv "${@:3}"
++    ;;
++  x86)
++    cmake -S . -B "$build_dir" -DCMAKE_BUILD_TYPE=Release -DVAD_DIAGNOSTICS_ONLY=ON "${@:3}"
++    ;;
++  *) echo 'Usage: bash scripts/build_vad_diagnostics.sh vf2|x86 [build_dir] [cmake options...]' >&2; exit 1 ;;
++esac
++cmake --build "$build_dir" --target vad_probe -j "${JOBS:-2}"
++# File-only configurations intentionally do not have a capture target.
++if grep -q '^VAD_BUILD_CAPTURE:BOOL=ON$' "$build_dir/CMakeCache.txt" &&
++   [[ "$(uname -s)" == Linux ]]; then
++  cmake --build "$build_dir" --target vad_capture -j "${JOBS:-2}"
++fi
+diff --git a/scripts/collect_vf2_info.sh b/scripts/collect_vf2_info.sh
+new file mode 100644
+--- /dev/null
++++ b/scripts/collect_vf2_info.sh
+@@ -0,0 +1,11 @@
++#!/usr/bin/env bash
++set -u
++# Read-only environment report. Redirect stdout/stderr to a file for sharing.
++for command in 'uname -a' 'cat /proc/cpuinfo' 'cat /proc/asound/cards' 'arecord -l' 'aplay -l' 'ldd --version'; do
++  printf '\n### %s\n' "$command"
++  bash -c "$command" || true
++done
++printf '\n### Working directory\n'
++pwd
++printf '\n### Model hash (pass actual model as first argument)\n'
++if [[ -n "${1:-}" ]]; then sha256sum -- "$1"; else echo 'model path not supplied'; fi
+diff --git a/scripts/run_vf2_tool.sh b/scripts/run_vf2_tool.sh
+new file mode 100644
+--- /dev/null
++++ b/scripts/run_vf2_tool.sh
+@@ -0,0 +1,22 @@
++#!/usr/bin/env bash
++set -euo pipefail
++# Place this script in <deployment>/scripts and binaries in <deployment>.
++root="$(cd "$(dirname "$0")/.." && pwd)"
++cd "$root"
++tool="${1:-}"
++case "$tool" in
++  vad_probe|vad_capture|voice_bot) shift ;;
++  *) echo 'Usage: bash scripts/run_vf2_tool.sh vad_probe|vad_capture|voice_bot [arguments...]' >&2; exit 1 ;;
++esac
++[[ -f "$root/$tool" ]] || { echo "Missing executable: $root/$tool" >&2; exit 2; }
++# Existing private glibc is NOT guessed or replaced. Copy exact verified paths from old run.sh.
++if [[ -n "${VF2_LOADER:-}" ]]; then
++  [[ "$VF2_LOADER" = /* && -x "$VF2_LOADER" ]] || { echo 'VF2_LOADER must be an executable absolute path' >&2; exit 2; }
++  [[ -n "${VF2_LIBRARY_PATH:-}" ]] || { echo 'Set VF2_LIBRARY_PATH to the verified private runtime library directories' >&2; exit 2; }
++  exec "$VF2_LOADER" --library-path "$VF2_LIBRARY_PATH" "$root/$tool" "$@"
++fi
++if [[ -n "${VF2_LIBRARY_PATH:-}" ]]; then
++  echo 'VF2_LIBRARY_PATH requires VF2_LOADER; do not mix private libc with the system loader' >&2
++  exit 2
++fi
++exec "$root/$tool" "$@"
+diff --git a/src/AudioDevice.cpp b/src/AudioDevice.cpp
+--- a/src/AudioDevice.cpp
++++ b/src/AudioDevice.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include "AudioDevice.hpp"
+ #include <pthread.h>
++#include "CaptureRing.hpp"
+ 
+ const int buffersize = AudioFormat::buffer_frames;
+ 
+@@ -47,6 +48,12 @@
+     }
+     std::cout << "录音设备初始化成功，采样率: " << capture_device.sampleRate 
+               << "，声道: " << capture_device.capture.channels << std::endl;
++    std::cout << "[CAPTURE_FORMAT] app_rate=" << capture_device.sampleRate
++              << " backend_rate=" << capture_device.capture.internalSampleRate
++              << " backend_channels=" << capture_device.capture.internalChannels
++              << " backend_format=" << static_cast<int>(capture_device.capture.internalFormat) << std::endl;
++
++    if (config_.capture_only) { init_keyboard(); return; }
+ 
+     // ==================== 播放设备初始化 ====================
+     play_config = ma_device_config_init(ma_device_type_playback);
+@@ -89,6 +96,7 @@
+     std::cout << "播放设备初始化成功，采样率: " << play_device.sampleRate 
+               << "，声道: " << play_device.playback.channels << std::endl;
+ 
++    playback_ready_ = true;
+     init_keyboard();
+     std::cout << "AudioDevice 构造完成" << std::endl;
+ }
+@@ -97,9 +105,9 @@
+ 
+ AudioDevice::~AudioDevice(){
+     ma_device_uninit(&capture_device);
+-    ma_device_uninit(&play_device);
++    if (playback_ready_) ma_device_uninit(&play_device);
+     ma_pcm_rb_uninit(&capture_rb);
+-    ma_pcm_rb_uninit(&play_rb);
++    if (playback_ready_) ma_pcm_rb_uninit(&play_rb);
+     restore_keyboard(); 
+ }
+ 
+@@ -112,15 +120,15 @@
+         renamed = true;
+     }
+     
+-    void* pBuffer = nullptr;
+-    ma_uint32 framesToWrite = frameCount;  // 保存原始请求帧数
+-    
+-    ma_result result = ma_pcm_rb_acquire_write(&self->capture_rb, &framesToWrite, &pBuffer);
+-    
+-    if (result == MA_SUCCESS && framesToWrite > 0 && pBuffer != nullptr) {
+-        memcpy(pBuffer, pInput, framesToWrite * AudioFormat::channels * sizeof(float));
+-        ma_pcm_rb_commit_write(&self->capture_rb, framesToWrite);
+-    }
++    static_assert(AudioFormat::channels == 1, "CaptureRing expects mono float32");
++    const auto result = capture_ring::write(&self->capture_rb, static_cast<const float*>(pInput), frameCount);
++    self->capture_input_.fetch_add(frameCount, std::memory_order_relaxed);
++    self->capture_written_.fetch_add(result.written, std::memory_order_relaxed);
++    self->capture_dropped_.fetch_add(frameCount - result.written, std::memory_order_relaxed);
++    if (result.error) self->capture_errors_.fetch_add(1, std::memory_order_relaxed);
++    const auto queued = ma_pcm_rb_available_read(&self->capture_rb);
++    if (queued > self->capture_high_water_.load(std::memory_order_relaxed))
++        self->capture_high_water_.store(queued, std::memory_order_relaxed);
+ }
+ 
+ 
+@@ -182,6 +190,7 @@
+ }
+ 
+ bool AudioDevice::startPlaying() {
++    if (!playback_ready_) return false;
+     ma_pcm_rb_reset(&play_rb);  
+     ma_result result = ma_device_start(&play_device);
+ 
+@@ -193,6 +202,7 @@
+ }
+ 
+ bool AudioDevice::isPlaying() const {
++    if (!playback_ready_) return false;
+     ma_device_state current = ma_device_get_state(&play_device);
+     if(current == ma_device_state_started)
+         return true;
+@@ -201,6 +211,7 @@
+ }
+ 
+ bool AudioDevice::stopPlaying(){
++    if (!playback_ready_) return false;
+     ma_result result = ma_device_stop(&play_device);
+     if(result != MA_SUCCESS){
+         return false;
+@@ -212,13 +223,11 @@
+ }
+ 
+ ma_uint32 AudioDevice::readCaptureData(float* outputBuffer, ma_uint32 frameCount){
+-    void* pBuffer = nullptr;
+-    ma_result result = ma_pcm_rb_acquire_read(&capture_rb,&frameCount,&pBuffer);
+-    if(result == MA_SUCCESS && frameCount > 0 && pBuffer != nullptr){
+-        memcpy(outputBuffer,pBuffer,frameCount * AudioFormat::channels * sizeof(float));
+-        ma_pcm_rb_commit_read(&capture_rb, frameCount);
+-    }
+-    return frameCount;
++    bool error = false;
++    const auto read = capture_ring::read(&capture_rb, outputBuffer, frameCount, error);
++    capture_read_.fetch_add(read, std::memory_order_relaxed);
++    if (error) capture_errors_.fetch_add(1, std::memory_order_relaxed);
++    return read;
+ }
+ 
+ ma_uint32 AudioDevice::writePlayData(const float* inputBuffer, ma_uint32 frameCount){
+@@ -235,19 +244,27 @@
+ }
+ 
+ void AudioDevice::init_keyboard() {
+-    tcgetattr(STDIN_FILENO, &old_t);
++    if (!isatty(STDIN_FILENO) || tcgetattr(STDIN_FILENO, &old_t) != 0) return;
++    old_flags_ = fcntl(STDIN_FILENO, F_GETFL, 0);
++    if (old_flags_ < 0) return;
+     struct termios new_t = old_t;
+     new_t.c_lflag &= ~(ICANON | ECHO);
+-    tcsetattr(STDIN_FILENO, TCSANOW, &new_t);
+-    int flags = fcntl(STDIN_FILENO, F_GETFL, 0);
+-    fcntl(STDIN_FILENO, F_SETFL, flags | O_NONBLOCK);
++    if (tcsetattr(STDIN_FILENO, TCSANOW, &new_t) != 0) return;
++    if (fcntl(STDIN_FILENO, F_SETFL, old_flags_ | O_NONBLOCK) < 0) {
++        tcsetattr(STDIN_FILENO, TCSANOW, &old_t); return;
++    }
++    keyboard_ready_ = true;
+ }
+ 
+ void AudioDevice::restore_keyboard() {
+-    tcsetattr(STDIN_FILENO, TCSANOW, &old_t);
++    if (keyboard_ready_) {
++        tcsetattr(STDIN_FILENO, TCSANOW, &old_t);
++        fcntl(STDIN_FILENO, F_SETFL, old_flags_);
++    }
+ }
+ 
+ int AudioDevice::processInput() {
++    if (!keyboard_ready_) return 0;
+     char ch = 0;
+     int n = read(STDIN_FILENO, &ch, 1);
+     uint32_t current_time = std::chrono::duration_cast<std::chrono::milliseconds>(
+@@ -302,22 +319,32 @@
+     const int CHUNK_FRAMES = 256;
+     float temp_buf[CHUNK_FRAMES * AudioFormat::channels];
+     
+-    ma_uint32 frames_read = readCaptureData(temp_buf, CHUNK_FRAMES);
+-    while (frames_read > 0) {
+-        out.insert(out.end(), temp_buf, temp_buf + frames_read * AudioFormat::channels);
+-        frames_read = readCaptureData(temp_buf, CHUNK_FRAMES);
+-    }
+-
+-    // 16k 直采：输出即 ASR/VAD 所需采样率，无需重采样
++    ma_uint32 remaining = ma_pcm_rb_available_read(&capture_rb);
++    out.reserve(remaining);
++    while (remaining > 0) {
++        const auto n = readCaptureData(temp_buf, std::min<ma_uint32>(remaining, CHUNK_FRAMES));
++        if (!n) break;
++        out.insert(out.end(), temp_buf, temp_buf + n);
++        remaining -= n;
++    }
++
++    // 已由设备转换器提供应用层 16k 单声道 float32。
+     return out;
+ }
+ 
+ 
+ bool AudioDevice::isPlayBufferEmpty() const {
++    if (!playback_ready_) return true;
+     // 如果播放环形缓冲区里没有可读的数据了，说明播完了
+     return ma_pcm_rb_available_read(const_cast<ma_pcm_rb*>(&play_rb)) == 0;
+ }
+ 
++AudioDevice::CaptureStats AudioDevice::captureStats() const {
++    return {capture_input_.load(std::memory_order_relaxed), capture_written_.load(std::memory_order_relaxed),
++            capture_read_.load(std::memory_order_relaxed), capture_dropped_.load(std::memory_order_relaxed),
++            capture_errors_.load(std::memory_order_relaxed), capture_high_water_.load(std::memory_order_relaxed)};
++}
++
+ int AudioDevice::getPlayRate() const {
+     return config_.play_rate;
+-}
+\ No newline at end of file
++}
+diff --git a/src/main.cpp b/src/main.cpp
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -13,6 +13,8 @@
+ #include "LLM.hpp"
+ #include "TTS.hpp"
+ #include "IniParser.hpp"
++#include <limits.h>
++#include <unistd.h>
+ #include "ThreadAffinity.hpp"
+ #include "AecProcessor.hpp"
+ #include "FarEndRefBuffer.hpp"
+@@ -77,7 +79,7 @@
+     return out;
+ }
+ 
+-int main(int argc, char* argv[]) {
++int main(int argc, char* argv[]) try {
+     // ============ 默认值 ============
+     RunMode run_mode = RunMode::VAD;
+     std::string llm_model_path = "../models/Qwen3-1.7B-Q4_0.gguf";
+@@ -104,6 +106,8 @@
+     // 若板卡支持 SpacemiT ORT 等加速，由 boards/<BOARD>.ini 覆盖。
+     std::string asr_provider = "cpu";
+     std::string vad_provider = "cpu";
++    std::string vad_model_path = "../models/silero_vad.onnx";
++    int vad_threads = 2;
+     std::string tts_provider = "cpu";
+ 
+     // VAD 参数（默认值与原硬编码一致，ini [vad] 段可覆盖）
+@@ -119,9 +123,12 @@
+     // 默认读取 config/default.ini，--config <path> 可指定其他文件
+     {
+         std::string ini_path = "config/default.ini";
++        bool explicit_config = false;
+         for (int i = 1; i < argc; ++i) {
+-            if (std::strcmp(argv[i], "--config") == 0 && i + 1 < argc) {
++            if (std::strcmp(argv[i], "--config") == 0) {
++                if (i + 1 == argc) throw std::invalid_argument("--config requires a path");
+                 ini_path = argv[++i];
++                explicit_config = true;
+                 break;
+             }
+         }
+@@ -142,6 +149,8 @@
+             if (ini.hasKey("tts", "affinity"))  tts_affinity   = ini.get("tts", "affinity");
+             if (ini.hasKey("tts", "first_sentence_len")) tts_first_len = ini.getInt("tts", "first_sentence_len", 8);
+             if (ini.hasKey("asr", "provider")) asr_provider = ini.get("asr", "provider");
++            vad_model_path = ini.get("vad", "model", vad_model_path);
++            vad_threads = ini.getInt("vad", "threads", vad_threads);
+             if (ini.hasKey("vad", "provider")) vad_provider = ini.get("vad", "provider");
+             if (ini.hasKey("vad", "threshold"))        vad_threshold   = ini.getFloat("vad", "threshold", 0.5f);
+             if (ini.hasKey("vad", "min_silence"))      vad_min_silence = ini.getFloat("vad", "min_silence", 0.3f);
+@@ -154,6 +163,10 @@
+                 std::string mode = ini.get("mode", "type");
+                 if (mode == "manual") run_mode = RunMode::MANUAL;
+             }
++        } else if (explicit_config) {
++            throw std::runtime_error("Cannot read config: " + ini_path);
++        } else {
++            std::cerr << "[WARN] No config/default.ini; using built-in defaults" << std::endl;
+         }
+     }
+ 
+@@ -194,9 +207,13 @@
+     // 2. 加载 Silero VAD（唯一 VAD 引擎，带 AEC 打断支持）
+     SileroVAD silero_vad;
+     {
+-        bool vad_ok = silero_vad.init("../models/silero_vad.onnx",
++        char resolved[PATH_MAX];
++        if (!realpath(vad_model_path.c_str(), resolved))
++            throw std::runtime_error("VAD model path does not exist: " + vad_model_path);
++        vad_model_path = resolved;
++        bool vad_ok = silero_vad.init(vad_model_path,
+                                       vad_threshold, vad_min_silence, vad_min_speech,
+-                                      vad_max_speech, vad_window_size, vad_provider);
++                                      vad_max_speech, vad_window_size, vad_provider, vad_threads);
+         if (vad_ok) {
+             std::cout << "[SileroVAD] threshold=" << vad_threshold
+                       << " min_silence=" << vad_min_silence
+@@ -304,7 +321,7 @@
+                         if (audio_dev.isPlaying()) {
+                             audio_dev.stopPlaying();
+                         }
+-                        audio_dev.startRecording();
++                        if (!audio_dev.startRecording()) throw std::runtime_error("Manual capture start failed");
+                         state = TestState::RECORDING;
+                         std::cout << "\n[Listening]..." << std::flush;
+                     }
+@@ -315,7 +332,7 @@
+                             audio_dev.stopPlaying();
+                         }
+                         if (!audio_dev.startRecording()) {
+-                            std::cerr << "[ERROR] IDLE: startRecording() 失败!" << std::endl;
++                            throw std::runtime_error("VAD capture start failed");
+                         }
+                         // vad_carry：在途语音带回时保留 VAD 状态，收完用户这整句话
+                         if (!vad_carry) {
+@@ -340,6 +357,10 @@
+                                 std::cout << "[DBG] capture RMS " << std::fixed
+                                           << (20.0 * std::log10(rms + 1e-9))
+                                           << " dBFS" << std::endl;
++                                const auto stats = audio_dev.captureStats();
++                                std::cout << "[CAPTURE] input=" << stats.input << " written=" << stats.written
++                                          << " read=" << stats.read << " dropped=" << stats.dropped
++                                          << " errors=" << stats.errors << " high_water=" << stats.high_water << std::endl;
+                                 rms_acc = 0.0; rms_n = 0;
+                             }
+                         }
+@@ -679,4 +700,7 @@
+     }
+ 
+     return 0;
++} catch (const std::exception& e) {
++    std::cerr << "[FATAL] " << e.what() << std::endl;
++    return 2;
+ }
+diff --git a/src/SileroVAD.cpp b/src/SileroVAD.cpp
+--- a/src/SileroVAD.cpp
++++ b/src/SileroVAD.cpp
+@@ -2,6 +2,8 @@
+ #include <cstring>
+ #include <exception>
+ #include <iostream>
++#include <cmath>
++#include <stdexcept>
+ 
+ SileroVAD::SileroVAD() {}
+ 
+@@ -18,7 +20,16 @@
+                      float min_speech_duration,
+                      float max_speech_duration,
+                      int32_t window_size,
+-                     const std::string& provider) {
++                     const std::string& provider, int32_t num_threads) {
++    if (model_path.empty() || !std::isfinite(threshold) || threshold <= 0 || threshold >= 1 ||
++        !std::isfinite(min_silence_duration) || min_silence_duration <= 0 ||
++        !std::isfinite(min_speech_duration) || min_speech_duration <= 0 ||
++        !std::isfinite(max_speech_duration) || max_speech_duration <= min_speech_duration ||
++        max_speech_duration + min_silence_duration >= 29 || num_threads < 1 || num_threads > 64 ||
++        (window_size != 512 && window_size != 1024 && window_size != 1536)) {
++        throw std::invalid_argument("Invalid VAD configuration (durations must fit 30s buffer)");
++    }
++    if (vad_) { SherpaOnnxDestroyVoiceActivityDetector(vad_); vad_ = nullptr; }
+     SherpaOnnxVadModelConfig config;
+     memset(&config, 0, sizeof(config));
+ 
+@@ -30,7 +41,7 @@
+     config.silero_vad.window_size = window_size;
+ 
+     config.sample_rate = 16000;
+-    config.num_threads = 2;
++    config.num_threads = num_threads;
+     config.provider = provider.c_str();
+     config.debug = 0;
+ 
+@@ -46,18 +57,18 @@
+               << " | min_speech=" << min_speech_duration << "s"
+               << " | window=" << window_size
+               << " | provider=" << provider
++              << " | threads=" << num_threads << " | model=" << model_path
+               << std::endl;
+     return true;
+ }
+ 
+ void SileroVAD::acceptWaveform(const float* samples, int32_t n) {
+-    if (!vad_ || !samples || n <= 0) return;
+-    try {
+-        // EP 算子错误可能以 Ort::Exception 穿过 C API，接住防止 terminate 进程
+-        SherpaOnnxVoiceActivityDetectorAcceptWaveform(vad_, samples, n);
+-    } catch (const std::exception& e) {
+-        std::cerr << "[SileroVAD] 推理异常(可能为 EP 算子错误): " << e.what() << std::endl;
+-    }
++    if (!vad_) throw std::runtime_error("VAD is not initialized");
++    if (n < 0 || (n > 0 && !samples)) throw std::invalid_argument("Invalid VAD input");
++    for (int32_t i = 0; i < n; ++i)
++        if (!std::isfinite(samples[i])) throw std::runtime_error("Non-finite sample in VAD input");
++    // Propagate inference failure to the executable: it must not masquerade as silence.
++    if (n) SherpaOnnxVoiceActivityDetectorAcceptWaveform(vad_, samples, n);
+ }
+ 
+ bool SileroVAD::isEmpty() const {
+diff --git a/tests/check_probe_errors.py b/tests/check_probe_errors.py
+new file mode 100644
+--- /dev/null
++++ b/tests/check_probe_errors.py
+@@ -0,0 +1,26 @@
++"""Runs a probe linked with fake_vad_api, NOT real ONNX inference."""
++import os, pathlib, subprocess, sys, tempfile, wave
++exe = str(pathlib.Path(sys.argv[1]).resolve())
++with tempfile.TemporaryDirectory(prefix='vad-probe-tests-') as d:
++    root = pathlib.Path(d)
++    cfg = root / 'test.ini'
++    cfg.write_text('[vad]\nmodel = test-double-only.onnx\nthreads = 2\n', encoding='utf-8')
++    audio = root / '40s.wav'
++    with wave.open(str(audio), 'wb') as w:
++        w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
++        w.writeframes(b'\0\0' * 640000)
++    args = [exe, '--config', str(cfg), str(audio)]
++    clean_env = dict(os.environ); clean_env.pop('TEST_VAD_THROW', None)
++    r = subprocess.run(args, capture_output=True, text=True, env=clean_env)
++    assert r.returncode == 0 and 'status=ok segments=0' in r.stdout, (r.stdout, r.stderr)
++    env = dict(clean_env, TEST_VAD_THROW='1')
++    r = subprocess.run(args, capture_output=True, text=True, env=env)
++    assert r.returncode == 2 and 'injected inference error' in r.stderr
++    cfg.write_text('[vad]\nthreshold = nan\n', encoding='utf-8')
++    r = subprocess.run(args, capture_output=True, text=True, env=clean_env)
++    assert r.returncode == 2 and 'Invalid VAD configuration' in r.stderr
++    for key, value in [('threads', '2oops'), ('threshold', '0.5oops'), ('threads', '0')]:
++        cfg.write_text(f'[vad]\n{key} = {value}\n', encoding='utf-8')
++        r = subprocess.run(args, capture_output=True, text=True, env=clean_env)
++        assert r.returncode == 2, (key, value, r.stdout, r.stderr)
++print('PASS probe 40s chunking, zero-segment success, inference exception and invalid/nan/malformed config (test double only)')
+diff --git a/tests/check_wav_cases.py b/tests/check_wav_cases.py
+new file mode 100644
+--- /dev/null
++++ b/tests/check_wav_cases.py
+@@ -0,0 +1,46 @@
++"""Run against compiled test_wav_io. Standard library only; no speech model needed."""
++import pathlib, struct, subprocess, sys, tempfile, wave
++exe = str(pathlib.Path(sys.argv[1]).resolve())
++def chunk(name, data):
++    return name + struct.pack('<I', len(data)) + data + (b'\0' if len(data) % 2 else b'')
++fmt = struct.pack('<HHIIHH', 1, 1, 16000, 32000, 2, 16)
++pcm = struct.pack('<5h', -32768, -16384, 0, 16384, 32767)
++def riff(payload):
++    return b'RIFF' + struct.pack('<I', len(payload) + 4) + b'WAVE' + payload
++with tempfile.TemporaryDirectory(prefix='vad-wav-tests-') as d:
++    root = pathlib.Path(d)
++    valid = {
++        'canonical': riff(chunk(b'fmt ', fmt) + chunk(b'data', pcm)),
++        'odd_junk': riff(chunk(b'JUNK', b'abc') + chunk(b'fmt ', fmt) + chunk(b'LIST', b'hello') + chunk(b'data', pcm)),
++        'data_before_fmt': riff(chunk(b'data', pcm) + chunk(b'fmt ', fmt)),
++        'long_40s': riff(chunk(b'fmt ', fmt) + chunk(b'data', b'\0\0' * 640000)),
++    }
++    invalid = {
++        'truncated': valid['canonical'][:-1],
++        'float': riff(chunk(b'fmt ', struct.pack('<HHIIHH', 3, 1, 16000, 64000, 4, 32)) + chunk(b'data', pcm)),
++        '48k': riff(chunk(b'fmt ', struct.pack('<HHIIHH', 1, 1, 48000, 96000, 2, 16)) + chunk(b'data', pcm)),
++        'stereo': riff(chunk(b'fmt ', struct.pack('<HHIIHH', 1, 2, 16000, 64000, 4, 16)) + chunk(b'data', pcm)),
++        'empty': riff(chunk(b'fmt ', fmt) + chunk(b'data', b'')),
++        'odd_pcm': riff(chunk(b'fmt ', fmt) + chunk(b'data', b'abc')),
++        'no_fmt': riff(chunk(b'data', pcm)),
++        'duplicate_data': riff(chunk(b'fmt ', fmt) + chunk(b'data', pcm) + chunk(b'data', pcm)),
++        'chunk_overflow': riff(chunk(b'fmt ', fmt) + b'data\xff\xff\xff\xff'),
++        'short_fmt': riff(chunk(b'fmt ', b'abc') + chunk(b'data', pcm)),
++    }
++    for good, cases in ((True, valid), (False, invalid)):
++        for name, data in cases.items():
++            f = root / (name + '.wav'); f.write_bytes(data)
++            r = subprocess.run([exe, 'read', str(f)], text=True, capture_output=True)
++            assert (r.returncode == 0) == good, (name, r.returncode, r.stdout, r.stderr)
++            if good:
++                assert int(r.stdout.split()[0]) == (640000 if name == 'long_40s' else 5)
++                if name != 'long_40s':
++                    values = list(map(float, r.stdout.split()[1:]))
++                    assert all(abs(a-b) < 1e-5 for a,b in zip(values, [-1,-.5,0,.5,32767/32768]))
++    output = root / 'written.wav'
++    subprocess.run([exe, 'write', str(output)], check=True)
++    with wave.open(str(output)) as w:
++        assert (w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()) == (1,2,16000,5)
++        assert struct.unpack('<5h', w.readframes(5)) == (-32768,-16384,16384,32767,0)
++    assert subprocess.run([exe, 'write', str(output)], capture_output=True).returncode == 2
++print('PASS 14 WAV inputs, writer bounds/PCM conversion/nonfinite handling and overwrite protection')
+diff --git a/tests/fake_vad_api.cpp b/tests/fake_vad_api.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/fake_vad_api.cpp
+@@ -0,0 +1,23 @@
++// Test double for control flow / error propagation only. NOT a speech model.
++#include "sherpa-onnx/c-api/c-api.h"
++#include <cstdlib>
++#include <stdexcept>
++struct SherpaOnnxVoiceActivityDetector {};
++extern "C" {
++const SherpaOnnxVoiceActivityDetector* SherpaOnnxCreateVoiceActivityDetector(const SherpaOnnxVadModelConfig*, float) {
++    return new SherpaOnnxVoiceActivityDetector;
++}
++void SherpaOnnxDestroyVoiceActivityDetector(const SherpaOnnxVoiceActivityDetector* p) { delete p; }
++void SherpaOnnxVoiceActivityDetectorAcceptWaveform(const SherpaOnnxVoiceActivityDetector*, const float*, int32_t n) {
++    if (n > 512) throw std::runtime_error("probe must stream input in chunks <=512");
++    if (std::getenv("TEST_VAD_THROW")) throw std::runtime_error("injected inference error");
++}
++int32_t SherpaOnnxVoiceActivityDetectorEmpty(const SherpaOnnxVoiceActivityDetector*) { return 1; }
++int32_t SherpaOnnxVoiceActivityDetectorDetected(const SherpaOnnxVoiceActivityDetector*) { return 0; }
++void SherpaOnnxVoiceActivityDetectorPop(const SherpaOnnxVoiceActivityDetector*) {}
++void SherpaOnnxVoiceActivityDetectorClear(const SherpaOnnxVoiceActivityDetector*) {}
++void SherpaOnnxVoiceActivityDetectorReset(const SherpaOnnxVoiceActivityDetector*) {}
++void SherpaOnnxVoiceActivityDetectorFlush(const SherpaOnnxVoiceActivityDetector*) {}
++const SherpaOnnxSpeechSegment* SherpaOnnxVoiceActivityDetectorFront(const SherpaOnnxVoiceActivityDetector*) { return nullptr; }
++void SherpaOnnxDestroySpeechSegment(const SherpaOnnxSpeechSegment*) {}
++}
+diff --git a/tests/run_vad_checks.sh b/tests/run_vad_checks.sh
+new file mode 100644
+--- /dev/null
++++ b/tests/run_vad_checks.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++mkdir -p build_checks
++"${CXX:-g++}" -std=c++17 -Wall -Wextra -Werror -Iinclude tests/test_wav_io.cpp -o build_checks/test_wav_io
++python3 tests/check_wav_cases.py build_checks/test_wav_io
++"${CXX:-g++}" -std=c++17 -Iinclude -Ithird_party/miniaudio tests/test_capture_ring.cpp -pthread -ldl -lm -o build_checks/test_capture_ring
++build_checks/test_capture_ring
++"${CXX:-g++}" -std=c++17 -Wall -Wextra -Werror -Iinclude -Ithird_party/sherpa-onnx \
++  src/SileroVAD.cpp tools/vad_probe.cpp tests/fake_vad_api.cpp -o build_checks/test_probe_fake
++python3 tests/check_probe_errors.py build_checks/test_probe_fake
++bash -n scripts/build_vad_diagnostics.sh scripts/run_vf2_tool.sh scripts/collect_vf2_info.sh
+diff --git a/tests/test_capture_ring.cpp b/tests/test_capture_ring.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/test_capture_ring.cpp
+@@ -0,0 +1,38 @@
++#define MINIAUDIO_IMPLEMENTATION
++#define MA_NO_DEVICE_IO
++#define MA_NO_DECODING
++#define MA_NO_ENCODING
++#define MA_NO_RESOURCE_MANAGER
++#define MA_NO_NODE_GRAPH
++#define MA_NO_ENGINE
++#include "CaptureRing.hpp"
++#include <cassert>
++#include <iostream>
++int main() {
++    ma_pcm_rb rb;
++    assert(ma_pcm_rb_init(ma_format_f32, 1, 8, nullptr, nullptr, &rb) == MA_SUCCESS);
++    const float first[] = {0,1,2,3,4,5}, second[] = {6,7,8,9,10,11};
++    auto w = capture_ring::write(&rb, first, 6);
++    assert(!w.error && w.written == 6);
++    float out[8]{}; bool error = false;
++    assert(capture_ring::read(&rb, out, 5, error) == 5 && !error);
++    for (int i=0;i<5;++i) assert(out[i] == i);
++    w = capture_ring::write(&rb, second, 6); // Wrap at index 8; must not lose the final 4.
++    assert(!w.error && w.written == 6);
++    unsigned read = 0;
++    while (read < 7) {
++        unsigned n = capture_ring::read(&rb, out + read, 7 - read, error);
++        assert(!error && n); read += n;
++    }
++    for (int i=0;i<7;++i) assert(out[i] == i+5);
++    assert(capture_ring::read(&rb, out, 1, error) == 0 && !error);
++    const float ten[] = {0,1,2,3,4,5,6,7,8,9};
++    w = capture_ring::write(&rb, ten, 10); // Full ring, bounded return; 2 explicitly dropped.
++    assert(!w.error && w.written == 8);
++    assert(capture_ring::write(&rb, ten, 1).written == 0);
++    assert(capture_ring::write(&rb, nullptr, 2).error);
++    assert(capture_ring::read(nullptr, out, 1, error) == 0 && error);
++    assert(capture_ring::read(&rb, nullptr, 1, error) == 0 && error);
++    ma_pcm_rb_uninit(&rb);
++    std::cout << "PASS ring wrap/full/null/error and sample order\n";
++}
+diff --git a/tests/test_wav_io.cpp b/tests/test_wav_io.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/test_wav_io.cpp
+@@ -0,0 +1,19 @@
++#include "WavIO.hpp"
++#include <iostream>
++#include <limits>
++int main(int argc, char** argv) try {
++    if (argc != 3) return 3;
++    if (std::string(argv[1]) == "write") {
++        wav::Capture capture(5);
++        const float v[] = {-1, -.5f, .5f, 1, std::numeric_limits<float>::quiet_NaN(), 0};
++        capture.append(v, 6);
++        if (capture.size() != 5 || capture.nonfinite() != 1 || capture.clipped() != 1) return 4;
++        capture.save(argv[2]);
++    } else {
++        const auto samples = wav::read16kMono(argv[2]);
++        std::cout << samples.size();
++        for (size_t i = 0; i < std::min<size_t>(samples.size(), 5); ++i) std::cout << ' ' << samples[i];
++        std::cout << '\n';
++    }
++    return 0;
++} catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 2; }
+diff --git a/tools/vad_capture.cpp b/tools/vad_capture.cpp
+new file mode 100644
+--- /dev/null
++++ b/tools/vad_capture.cpp
+@@ -0,0 +1,108 @@
++#include "AudioDevice.hpp"
++#include "VadSettings.hpp"
++#include "WavIO.hpp"
++#include <chrono>
++#include <csignal>
++#include <iomanip>
++#include <iostream>
++
++static volatile std::sig_atomic_t stopped = 0;
++static void stop(int) { stopped = 1; }
++
++// Continuous capture using the real AudioDevice/VAD, without ASR/LLM/TTS.
++int main(int argc, char** argv) try {
++    if ((argc != 5 && argc != 6) || std::string(argv[1]) != "--config" ||
++        (argc == 6 && std::string(argv[5]) != "--record-only")) {
++        std::cerr << "Usage: vad_capture --config <ini> <seconds:1..120> <new-output.wav> [--record-only]\n";
++        return 1;
++    }
++    size_t parsed = 0;
++    const int seconds = std::stoi(argv[3], &parsed);
++    if (parsed != std::string(argv[3]).size() || seconds < 1 || seconds > 120)
++        throw std::runtime_error("seconds must be an integer in 1..120");
++    const bool recordOnly = argc == 6;
++    if (std::ifstream(argv[4]).good()) throw std::runtime_error("output WAV exists; choose a new name");
++    IniParser ini;
++    if (!ini.load(argv[2])) throw std::runtime_error("cannot read config");
++    VadSettings settings; settings.load(ini);
++    SileroVAD vad;
++    if (!recordOnly && !settings.init(vad)) throw std::runtime_error("VAD initialization failed");
++    const auto device = ini.get("audio", "capture_device", "default");
++    AudioDeviceConfig audioConfig;
++    audioConfig.capture_device_name = device.c_str(); audioConfig.capture_only = true;
++    AudioDevice audio(audioConfig);
++    wav::Capture capture(size_t(seconds) * 16000);
++    std::signal(SIGINT, stop); std::signal(SIGTERM, stop);
++    if (!audio.startRecording()) throw std::runtime_error("capture start failed");
++    std::cout << std::fixed << std::setprecision(6);
++    std::cout << "CAPTURE_BEGIN seconds=" << seconds << " device=" << device << " record_only=" << recordOnly << '\n';
++    const auto begin = std::chrono::steady_clock::now();
++    auto nextReport = begin + std::chrono::seconds(1);
++    int segments = 0;
++    size_t fed = 0, levelN = 0;
++    double inferenceSeconds = 0, sumSquares = 0, peak = 0;
++    bool previousDetected = false;
++    std::string failure;
++    auto drain = [&] {
++        while (!vad.isEmpty()) {
++            const auto seg = vad.front();
++            std::cout << "SEGMENT index=" << ++segments << " start=" << seg.start / 16000.0
++                      << " duration=" << seg.samples.size() / 16000.0 << '\n';
++            vad.pop();
++        }
++    };
++    try {
++        while (!stopped && capture.size() < size_t(seconds) * 16000 &&
++               std::chrono::steady_clock::now() - begin < std::chrono::seconds(seconds + 2)) {
++            if (audio.processInput() == 2) break;
++            const auto chunk = audio.fetchRecordedData();
++            const size_t n = std::min(chunk.size(), size_t(seconds) * 16000 - capture.size());
++            capture.append(chunk.data(), n);
++            for (size_t i = 0; i < n; ++i) {
++                if (std::isfinite(chunk[i])) { sumSquares += double(chunk[i]) * chunk[i]; peak = std::max(peak, std::abs(double(chunk[i]))); ++levelN; }
++            }
++            if (!recordOnly && n) {
++                const auto t = std::chrono::steady_clock::now();
++                vad.acceptWaveform(chunk.data(), static_cast<int32_t>(n)); fed += n;
++                inferenceSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
++                const bool detected = vad.isDetected();
++                if (detected != previousDetected) {
++                    std::cout << "STATE input_end=" << fed / 16000.0 << " detected=" << detected << '\n';
++                    previousDetected = detected;
++                }
++                drain();
++            }
++            if (std::chrono::steady_clock::now() >= nextReport) {
++                const auto s = audio.captureStats();
++                std::cout << "STATS input=" << s.input << " written=" << s.written << " read=" << s.read
++                          << " dropped=" << s.dropped << " errors=" << s.errors << " high_water=" << s.high_water
++                          << " rms_dbfs=" << 20 * std::log10(std::sqrt(sumSquares / std::max<size_t>(1, levelN)) + 1e-12)
++                          << " peak=" << peak << " inference_seconds=" << inferenceSeconds << std::endl;
++                sumSquares = 0; levelN = 0; peak = 0;
++                nextReport = std::chrono::steady_clock::now() + std::chrono::seconds(1);
++            }
++            std::this_thread::sleep_for(std::chrono::milliseconds(10));
++        }
++        if (!recordOnly) {
++            const auto t = std::chrono::steady_clock::now(); vad.flush();
++            inferenceSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
++            drain();
++        }
++    } catch (const std::exception& e) { failure = e.what(); }
++    if (!audio.stopRecording() && failure.empty()) failure = "capture stop failed";
++    capture.save(argv[4]); // Preserve input even after inference failure.
++    const auto s = audio.captureStats();
++    if (!capture.size() && failure.empty()) failure = "no audio captured";
++    if ((s.dropped || s.errors || capture.nonfinite()) && failure.empty()) failure = "capture data loss/error/nonfinite samples";
++    if (!stopped && capture.size() < size_t(seconds) * 16000 && failure.empty()) failure = "capture incomplete (timeout or ESC)";
++    std::cout << "RESULT status=" << (failure.empty() ? (stopped ? "interrupted" : "ok") : "error")
++              << " samples=" << capture.size() << " segments=" << segments
++              << " input=" << s.input << " written=" << s.written << " read=" << s.read
++              << " dropped=" << s.dropped << " errors=" << s.errors << " high_water=" << s.high_water
++              << " nonfinite=" << capture.nonfinite() << " clipped=" << capture.clipped()
++              << " rtf=" << (fed ? inferenceSeconds / (fed / 16000.0) : 0) << " wav=" << argv[4] << '\n';
++    if (!failure.empty()) { std::cerr << "ERROR " << failure << '\n'; return 2; }
++    return stopped ? 130 : 0;
++} catch (const std::exception& e) {
++    std::cerr << "RESULT status=error message=" << e.what() << '\n'; return 2;
++}
+diff --git a/tools/vad_probe.cpp b/tools/vad_probe.cpp
+--- a/tools/vad_probe.cpp
++++ b/tools/vad_probe.cpp
+@@ -1,106 +1,55 @@
+-// VAD 探针：用与 voice_bot 相同的 SherpaOnnx VAD 配置回放 16kHz WAV，
+-// 验证 silero 模型/阈值链能否检出语音段。诊断工具，不参与默认构建。
+-//
+-// 用法: vad_probe <silero_vad.onnx> <16k mono PCM16 wav> [threshold]
+-#include <cstdio>
+-#include <cstdlib>
+-#include <cstring>
+-#include <cstdint>
+-#include <vector>
++#include "VadSettings.hpp"
++#include "WavIO.hpp"
++#include <chrono>
+ #include <iostream>
++#include <iomanip>
+ 
+-#include "sherpa-onnx/c-api/c-api.h"
+-
+-static std::vector<float> loadWav16k(const char* path, int* rate_out) {
+-    FILE* f = fopen(path, "rb");
+-    if (!f) { fprintf(stderr, "cannot open %s\n", path); exit(1); }
+-    uint8_t hdr[44];
+-    if (fread(hdr, 1, 44, f) != 44 || memcmp(hdr, "RIFF", 4) || memcmp(hdr + 8, "WAVE", 4)) {
+-        fprintf(stderr, "not a wav file\n"); exit(1);
+-    }
+-    int rate = 0; uint16_t bits = 0, ch = 0; bool have_fmt = false, have_data = false;
+-    long data_pos = 0, data_len = 0;
+-    while (!have_data) {
+-        uint8_t chunk[8];
+-        if (fread(chunk, 1, 8, f) != 8) break;
+-        uint32_t sz = *(uint32_t*)(chunk + 4);
+-        if (!memcmp(chunk, "fmt ", 4)) {
+-            uint8_t fmt[16];
+-            if (fread(fmt, 1, 16, f) != 16) break;
+-            ch   = *(uint16_t*)(fmt + 2);
+-            rate = *(int*)(fmt + 4);
+-            bits = *(uint16_t*)(fmt + 14);
+-            have_fmt = true;
+-            if (sz > 16) fseek(f, sz - 16, SEEK_CUR);
+-        } else if (!memcmp(chunk, "data", 4)) {
+-            data_pos = ftell(f);
+-            data_len = sz;
+-            have_data = true;
+-        } else {
+-            fseek(f, sz + (sz & 1), SEEK_CUR);
+-        }
+-    }
+-    if (!have_fmt || !have_data || bits != 16 || ch != 1) {
+-        fprintf(stderr, "need 16-bit mono wav, got bits=%u ch=%u\n", bits, ch); exit(1);
+-    }
+-    std::vector<int16_t> raw(data_len / 2);
+-    fseek(f, data_pos, SEEK_SET);
+-    if (fread(raw.data(), 2, raw.size(), f) != raw.size()) {
+-        fprintf(stderr, "wav truncated\n"); exit(1);
+-    }
+-    fclose(f);
+-    *rate_out = rate;
+-    std::vector<float> out(raw.size());
+-    for (size_t i = 0; i < raw.size(); i++) out[i] = raw[i] / 32768.0f;
+-    return out;
+-}
+-
+-int main(int argc, char** argv) {
+-    if (argc < 3) {
+-        fprintf(stderr, "usage: %s <silero.onnx> <16k wav> [threshold]\n", argv[0]);
++int main(int argc, char** argv) try {
++    if (argc != 4 || std::string(argv[1]) != "--config") {
++        std::cerr << "Usage: vad_probe --config <ini> <16k-mono-pcm16.wav>\n";
+         return 1;
+     }
+-    float threshold = (argc > 3) ? atof(argv[3]) : 0.5f;
+-
+-    int rate = 0;
+-    std::vector<float> samples = loadWav16k(argv[2], &rate);
+-    printf("wav loaded: %zu samples @ %d Hz, threshold=%.2f\n", samples.size(), rate, threshold);
+-    if (rate != 16000) {
+-        fprintf(stderr, "!! wav rate must be 16000, file is %d Hz\n", rate);
+-        return 1;
++    IniParser ini;
++    if (!ini.load(argv[2])) throw std::runtime_error("cannot read config");
++    VadSettings settings; settings.load(ini);
++    const auto samples = wav::read16kMono(argv[3]);
++    SileroVAD vad;
++    if (!settings.init(vad)) throw std::runtime_error("VAD initialization failed");
++    std::cout << std::fixed << std::setprecision(6);
++    std::cout << "INPUT samples=" << samples.size() << " rate=16000 file=" << argv[3] << '\n';
++    int segments = 0;
++    double inferenceSeconds = 0;
++    bool previousDetected = false;
++    auto drain = [&] {
++        while (!vad.isEmpty()) {
++            const auto segment = vad.front();
++            if (segment.samples.empty()) throw std::runtime_error("empty VAD segment");
++            std::cout << "SEGMENT index=" << ++segments << " start=" << segment.start / 16000.0
++                      << " duration=" << segment.samples.size() / 16000.0 << '\n';
++            vad.pop();
++        }
++    };
++    for (size_t offset = 0; offset < samples.size(); offset += 512) {
++        const auto n = std::min<size_t>(512, samples.size() - offset);
++        const auto start = std::chrono::steady_clock::now();
++        vad.acceptWaveform(samples.data() + offset, static_cast<int32_t>(n));
++        inferenceSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
++        const bool detected = vad.isDetected();
++        if (detected != previousDetected) {
++            std::cout << "STATE input_end=" << (offset + n) / 16000.0 << " detected=" << detected << '\n';
++            previousDetected = detected;
++        }
++        drain();
+     }
+-
+-    SherpaOnnxVadModelConfig config;
+-    memset(&config, 0, sizeof(config));
+-    config.silero_vad.model = argv[1];
+-    config.silero_vad.threshold = threshold;
+-    config.silero_vad.min_silence_duration = 0.3f;
+-    config.silero_vad.min_speech_duration = 0.1f;
+-    config.silero_vad.window_size = 512;
+-    config.silero_vad.max_speech_duration = 20.0f;
+-    config.sample_rate = 16000;
+-    config.num_threads = 1;
+-    config.provider = "cpu";
+-
+-    const SherpaOnnxVoiceActivityDetector* vad =
+-        SherpaOnnxCreateVoiceActivityDetector(&config, 30.0f);
+-    if (!vad) { fprintf(stderr, "VAD create failed\n"); return 2; }
+-    printf("VAD created OK\n");
+-
+-    // 与 voice_bot 相同：整段喂入
+-    SherpaOnnxVoiceActivityDetectorAcceptWaveform(vad, samples.data(), (int32_t)samples.size());
+-    SherpaOnnxVoiceActivityDetectorFlush(vad);
+-
+-    int segments = 0;
+-    while (!SherpaOnnxVoiceActivityDetectorIsEmpty(vad)) {
+-        const SherpaOnnxSpeechSegment* seg =
+-            SherpaOnnxVoiceActivityDetectorFront(vad);
+-        printf("segment %d: start=%.2fs n=%d\n", ++segments,
+-               seg->start / 16000.0, seg->n);
+-        SherpaOnnxVoiceActivityDetectorPop(vad);
+-        SherpaOnnxFreeSpeechSegment(seg);
+-    }
+-    printf("RESULT: %d speech segment(s) detected in %.2fs audio\n",
+-           segments, samples.size() / 16000.0);
+-    return 0;
++    const auto flushStart = std::chrono::steady_clock::now();
++    vad.flush();
++    inferenceSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - flushStart).count();
++    drain();
++    std::cout << "RESULT status=ok segments=" << segments << " audio_seconds=" << samples.size() / 16000.0
++              << " inference_seconds=" << inferenceSeconds
++              << " rtf=" << inferenceSeconds / (samples.size() / 16000.0) << '\n';
++    return 0; // Zero segments is valid; inference errors exit 2.
++} catch (const std::exception& e) {
++    std::cerr << "RESULT status=error message=" << e.what() << '\n';
++    return 2;
+ }
