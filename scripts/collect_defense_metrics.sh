@@ -13,13 +13,15 @@
 # 未经答辩人亲自复现，不作答辩引用。PPT 数字全部来自本脚本的板上复测。
 #
 # 用法:
-#   collect_defense_metrics.sh [all|env|ime|bench|tts|dialog|report] [选项]
-#     all     依次跑 env → ime → bench → tts → dialog → report（默认）
+#   collect_defense_metrics.sh [all|env|ime|bench|tts|asr|dialog|report] [选项]
+#     all     依次跑 env → ime → bench → tts → asr → dialog → report（默认）
 #     env     环境快照（cpuinfo ISA / 频率 / 内存 / ini / 模型 / 二进制指纹）
 #     ime     IME 生效验证（objdump vmadot 计数 + NEEDED/RPATH）
 #     bench   llama-bench 裸模型基线（pp512/tg128，参数镜像运行时配置）
 #             --ab 追加开关阶梯复测：f16+noFA → q8KV → q8KV+FA（优化贡献叙事）
 #     tts     TTS RTF 复测（tools/tts_bench，配置与 src/TTS.cpp 一致）
+#     asr     ASR RTF 复测（tools/asr_bench，配置与 src/ASR.cpp 一致，
+#             固定 test_wavs/zh.wav 反复解码，输入可复现，并打印识别文本）
 #     dialog  真实对话分段计时（ASR RTF / TTFT / 生成时长 / 字每秒）
 #             + 资源监测 + 秒表首响手动录入
 #     report  汇总已有产物生成 report.md + summary.csv
@@ -30,6 +32,8 @@
 #   -m 路径    bench 用 gguf 模型（默认取 ini [models] llm）
 #   --bench-bin 路径  llama-bench 二进制（默认 PATH 或 voice_bot 同目录）
 #   --tts-bin 路径    tts_bench 二进制（默认 voice_bot 同目录或 build*/）
+#   --asr-bin 路径    asr_bench 二进制（默认 voice_bot 同目录或 build*/）
+#   --wav 路径        asr 阶段用测试音频（默认 <asr模型目录>/test_wavs/zh.wav）
 #   --ab       bench 阶段追加开关阶梯（约多 2 组 × 数分钟）
 #   -o 目录    输出目录（默认 ./defense_metrics/<时间戳>/；report 时指向已有目录）
 #   -h         帮助
@@ -56,13 +60,15 @@ INI=""
 MODEL=""
 BENCH_BIN=""
 TTS_BIN=""
+ASR_BIN=""
+WAV=""
 AB=0
 OUTDIR=""
 
 usage() { grep '^#' "$0" | grep -v '^#!' | sed 's/^# \{0,1\}//'; exit 0; }
 
 [ $# -ge 1 ] && case "$1" in
-    all|env|ime|bench|tts|dialog|report) STAGE="$1"; shift;;
+    all|env|ime|bench|tts|asr|dialog|report) STAGE="$1"; shift;;
     -h|--help) usage;;
 esac
 
@@ -73,6 +79,8 @@ while [ $# -gt 0 ]; do
         -m) MODEL="$2"; shift 2;;
         --bench-bin) BENCH_BIN="$2"; shift 2;;
         --tts-bin) TTS_BIN="$2"; shift 2;;
+        --asr-bin) ASR_BIN="$2"; shift 2;;
+        --wav) WAV="$2"; shift 2;;
         --ab) AB=1; shift;;
         -o) OUTDIR="$2"; shift 2;;
         -h|--help) usage;;
@@ -297,10 +305,12 @@ stage_bench() {
 
     # 预设：标签|fa|ctk|ctv。默认只测最终配置；--ab 追加开关阶梯，
     # 用同板同模型复测"每个优化开关的贡献"（替代不可复现的历史对比数字）
+    # 注意：llama.cpp 中 V cache 量化依赖 flash_attn（llama-context.cpp 报错
+    # "V cache quantization requires flash_attn"），故中间档只能 K 量化 + noFA
     local presets="q8KV+FA(最终配置)|1|q8_0|q8_0"
     if [ "$AB" -eq 1 ]; then
         presets="f16+noFA(近似优化前)|0|f16|f16
-q8KV+noFA|0|q8_0|q8_0
+q8K+noFA(仅K量化)|0|q8_0|f16
 q8KV+FA(最终配置)|1|q8_0|q8_0"
     fi
 
@@ -379,6 +389,66 @@ stage_tts() {
         log "tts: 完成 -> $f"
     else
         warn "tts: tts_bench 执行失败（见 tts_bench.log）"
+    fi
+}
+
+# ==========================================================================
+# asr 阶段：ASR RTF 复测（tools/asr_bench，配置与 src/ASR.cpp 一致，
+# 固定 wav 输入可复现；dialog 阶段的 ASR 计时是真实口径，这里是基准口径）
+# ==========================================================================
+stage_asr() {
+    find_binary; find_ini
+    local f="$OUTDIR/asr_rtf.csv"
+    local raw="$OUTDIR/asr_bench.log"
+
+    if [ -z "$ASR_BIN" ]; then
+        for c in ./asr_bench \
+                 "$(dirname "$BIN")/asr_bench" \
+                 "$(dirname "$BIN")/bin/asr_bench" \
+                 "$SCRIPT_DIR/../build/asr_bench" \
+                 "$SCRIPT_DIR/../build_riscv/asr_bench" \
+                 "$SCRIPT_DIR/../build_vf2/asr_bench"; do
+            [ -x "$c" ] && ASR_BIN="$c" && break
+        done
+    fi
+    if [ -z "$ASR_BIN" ] || [ ! -x "$ASR_BIN" ]; then
+        skip "asr: 找不到 asr_bench（cmake --build build_riscv --target asr_bench 后部署到 voice_bot 同目录，或用 --asr-bin 指定）"
+        return 0
+    fi
+
+    local model
+    model=$(ini_model asr)
+    [ -n "$model" ] && model=$(resolve_model_path "$model")
+    if [ -z "$model" ] || [ ! -d "$model" ]; then
+        skip "asr: 找不到 ASR 模型目录（检查 ini [models] asr）"
+        return 0
+    fi
+
+    local wav="$WAV"
+    [ -z "$wav" ] && wav="$model/test_wavs/zh.wav"
+    if [ ! -f "$wav" ]; then
+        skip "asr: 找不到测试音频 $wav（用 --wav 指定 16kHz wav）"
+        return 0
+    fi
+
+    local threads provider
+    threads=$(awk '/^\[asr\]/,/^\[/' "$INI" 2>/dev/null | sed -n 's/^threads[[:space:]]*=[[:space:]]*//p' | head -1)
+    provider=$(awk '/^\[asr\]/,/^\[/' "$INI" 2>/dev/null | sed -n 's/^provider[[:space:]]*=[[:space:]]*//p' | head -1)
+    threads=${threads:-4}; provider=${provider:-cpu}
+
+    log "asr: $(basename "$model") threads=$threads provider=$provider wav=$(basename "$wav")（3 轮）"
+    if LD_LIBRARY_PATH="$(dirname "$ASR_BIN"):$(dirname "$ASR_BIN")/bin:$(dirname "$ASR_BIN")/lib:${LD_LIBRARY_PATH:-}" \
+       "$ASR_BIN" "$model" "$threads" "$provider" 3 "$wav" > "$raw" 2>&1; then
+        {
+            echo "round,decode_s,audio_s,rtf"
+            sed -n 's/.*第\([0-9]*\)轮 | 识别 \([0-9]*\)ms | 音频 \([0-9.]*\)s | RTF=\([0-9.]*\).*/\1,\2,\3,\4/p' "$raw" \
+                | awk -F, '{printf "%s,%.3f,%.3f,%.3f\n", $1,$2/1000,$3,$4}'
+        } > "$f"
+        grep '汇总' "$raw" || true
+        grep -m1 '文本=' "$raw" | sed 's/^.*| 文本=/识别文本核对: /' || true
+        log "asr: 完成 -> $f"
+    else
+        warn "asr: asr_bench 执行失败（见 asr_bench.log）"
     fi
 }
 
@@ -494,8 +564,10 @@ stage_dialog() {
     if tail -1 "$raw" | grep -q '^Script done'; then
         tlen=$(tail -1 "$raw" | wc -c)
         sz=$(wc -c < "$raw")
-        truncate -s $((sz - tlen)) "$raw" 2>/dev/null || \
-            dd if="$raw" of="$raw.tmp" bs=1 count=$((sz - tlen)) 2>/dev/null && mv "$raw.tmp" "$raw"
+        if ! truncate -s $((sz - tlen)) "$raw" 2>/dev/null; then
+            dd if="$raw" of="$raw.tmp" bs=1 count=$((sz - tlen)) 2>/dev/null \
+                && mv "$raw.tmp" "$raw"
+        fi
     fi
 
     # ---- 提取标记事件（字节偏移 → 类型）----
@@ -529,6 +601,12 @@ stage_dialog() {
         printf '%s\tD\t\n' "${line%%:*}" >> "$events"
     done < <(LC_ALL=C grep -abo "$(printf '\033')\[0m" "$raw")
 
+    # llama.cpp 的 LLAMA_LOG_DEBUG("set_abort_callback: call") 会在 "[AI]: " 后、
+    # prefill 前独占一个写块，不剔除会被误认为首 token（TTFT≈0）
+    while IFS= read -r line; do
+        printf '%s\tN\t\n' "${line%%:*}" >> "$events"
+    done < <(LC_ALL=C grep -abo 'set_abort_callback' "$raw")
+
     # ---- 配对解析：偏移 → 写块时间戳 → 分段耗时 ----
     # mawk 兼容：不用 length(数组)/gettimeofday；
     # 计数器必须 BEGIN 显式初始化——awk 中未初始化变量做数组下标是空串键而非 0
@@ -546,13 +624,15 @@ stage_dialog() {
     END {
         if (nb==0 || ne==0) { print "round,audio_s,asr_s,asr_rtf,asr_to_ai_s,ttft_s,gen_s,ignored"; exit }
         bi=0; round=0; pending=0
+        for (e=0; e<ne; e++) if (ty[e]=="N") noff[off[e]]=1   # 日志噪声写块
         print "round,audio_s,asr_s,asr_rtf,asr_to_ai_s,ttft_s,gen_s,ignored"
         for (e=0; e<ne; e++) {
             o=off[e]
             while (bi<nb && o>=cum[bi]+len[bi]) bi++
             if (bi>=nb) bi=nb-1
             tm=t[bi]
-            if (ty[e]=="A") {
+            if (ty[e]=="N") {                                  # 噪声块只供 TTFT 跳过
+            } else if (ty[e]=="A") {
                 ta=tm; audio=ex[e]; pending=1; tyou=-1; tg=-1; ttft=-1
             } else if (ty[e]=="Y" && pending) {
                 tyou=tm; asr=tyou-ta; rtf=(audio+0>0)?asr/audio:-1
@@ -563,8 +643,8 @@ stage_dialog() {
                 }
             } else if (ty[e]=="G" && pending && tyou>=0) {
                 tg=tm; a2i=tg-tyou; goff=o
-                j=bi                                    # 首个起始于 "[AI]: " 之后的写块 = 首 token
-                while (j<nb && cum[j]<o+6) j++
+                j=bi                                    # 首个起始于 "[AI]: " 之后的非噪声写块 = 首 token
+                while (j<nb && (cum[j]<o+6 || (cum[j] in noff))) j++
                 if (j<nb) ttft=t[j]-tg
             } else if (ty[e]=="D" && pending && tg>=0) {
                 gen=tm-tg; round++
@@ -668,6 +748,7 @@ stage_report() {
     local f_ime="$OUTDIR/ime_check.txt"
     local f_bench="$OUTDIR/bench_baseline.csv"
     local f_tts="$OUTDIR/tts_rtf.csv"
+    local f_asr="$OUTDIR/asr_rtf.csv"
     local f_dlg="$OUTDIR/dialog_timing.csv"
     local f_fr="$OUTDIR/first_response_manual.csv"
 
@@ -689,6 +770,7 @@ stage_report() {
     bench_txt=""
     if [ -f "$f_bench" ] && [ "$(wc -l < "$f_bench")" -gt 1 ]; then
         bench_txt=$(awk -F, '
+        { gsub(/"/, "") }                  # llama-bench CSV 所有字段带引号，先剥掉
         NR==1 {
             for (i=1;i<=NF;i++) {
                 if ($i=="n_threads") ct=i
@@ -713,6 +795,12 @@ stage_report() {
     if [ -f "$f_tts" ] && [ "$(wc -l < "$f_tts")" -gt 1 ]; then
         tts_txt=$(awk -F, 'NR>1 { s+=$5; if(NR==2||$5<min)min=$5; if($5>max)max=$5; n++ }
         END { if (n>0) printf "n=%d, RTF均值 %.3f, 最小 %.3f, 最大 %.3f", n, s/n, min, max }' "$f_tts")
+    fi
+
+    asr_txt=""
+    if [ -f "$f_asr" ] && [ "$(wc -l < "$f_asr")" -gt 1 ]; then
+        asr_txt=$(awk -F, 'NR>1 { s+=$4; if(NR==2||$4<min)min=$4; if($4>max)max=$4; n++ }
+        END { if (n>0) printf "n=%d, RTF均值 %.3f, 最小 %.3f, 最大 %.3f", n, s/n, min, max }' "$f_asr")
     fi
 
     dlg_txt=""
@@ -747,6 +835,7 @@ stage_report() {
         echo "ime_verdict,\"${ime_verdict}\",,ime_check.txt"
         [ -n "$bench_txt" ] && echo "llama_bench,\"$bench_txt\",tok/s,bench_baseline.csv"
         [ -n "$tts_txt" ] && echo "tts_rtf,\"$tts_txt\",ratio,tts_rtf.csv"
+        [ -n "$asr_txt" ] && echo "asr_rtf,\"$asr_txt\",ratio,asr_rtf.csv"
         [ -n "$dlg_txt" ] && echo "dialog_timing,\"$dlg_txt\",s,dialog_timing.csv"
         [ -n "$fr_txt" ] && echo "first_response_manual,\"$fr_txt\",s,first_response_manual.csv"
     } > "$sum"
@@ -781,6 +870,11 @@ stage_report() {
         else
             echo "| TTS RTF | 未采集 | 未跑 tts 阶段（构建 tools/tts_bench 后复测） |"
         fi
+        if [ -n "$asr_txt" ]; then
+            echo "| ASR RTF（基准口径） | ${asr_txt} | asr_bench 固定 zh.wav×3 轮，配置同 src/ASR.cpp，asr_rtf.csv |"
+        else
+            echo "| ASR RTF（基准口径） | 未采集 | 未跑 asr 阶段（构建 tools/asr_bench 后复测） |"
+        fi
         if [ -n "$dlg_txt" ]; then
             echo "| 对话分段耗时（均值） | ${dlg_txt} | stdout 写块时间戳外部还原，dialog_timing.csv |"
         else
@@ -799,7 +893,8 @@ stage_report() {
         echo "## 2. 复测方法与可复现性"
         echo
         echo "- 每个数字都能用同目录产物复算：dialog_timing.csv（逐轮原始值）、"
-        echo "  bench_baseline.csv（llama-bench 原生行）、tts_rtf.csv（逐句原始值）。"
+        echo "  bench_baseline.csv（llama-bench 原生行）、tts_rtf.csv（逐句原始值）、"
+        echo "  asr_rtf.csv（固定音频逐轮原始值，asr_bench.log 附识别文本供核对）。"
         echo "- 优化开关贡献（如 PPT 需要\"优化前→后\"阶梯）：用 \`--ab\` 复测，预设为"
         echo "  f16+noFA → q8KV+noFA → q8KV+FA（最终配置），同板同模型单变量，含义直接。"
         echo "- 绑核/亲和反例如需数字：改 ini 单变量后重跑 dialog/bench 对照即可。"
@@ -853,6 +948,7 @@ case "$STAGE" in
     ime)    stage_ime;;
     bench)  stage_bench;;
     tts)    stage_tts;;
+    asr)    stage_asr;;
     dialog) stage_dialog;;
     report) stage_report;;
     all)
@@ -860,6 +956,7 @@ case "$STAGE" in
         stage_ime
         stage_bench
         stage_tts
+        stage_asr
         stage_dialog
         stage_report
         ;;

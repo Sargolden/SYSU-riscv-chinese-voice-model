@@ -1,0 +1,7 @@
+[monitor] 监测 PID=2366, 间隔 1s, 输出 /root/voice_bot_prj/defense_metrics/20261018_204617
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/2366/task/5091/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/2366/task/5094/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/2366/task/5095/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/2366/task/5096/stat: 没有那个文件或目录
+
+[monitor] 已停止, 共 84 个采样点, 数据: /root/voice_bot_prj/defense_metrics/20261018_204617/res_20261018_212359.csv

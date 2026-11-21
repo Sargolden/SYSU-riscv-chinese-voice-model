@@ -1,0 +1,1 @@
+/root/voice_bot_prj/voice_bot/voice_bot --config /root/voice_bot_prj/voice_bot/config/default.ini

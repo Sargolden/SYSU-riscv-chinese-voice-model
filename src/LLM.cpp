@@ -231,27 +231,38 @@ void LLMContext::generate_response(const std::string& prompt, std::function<void
         "<|im_start|>system\n你是小萨，用户的生活朋友，回答遵循中国大陆标准。"
         "请用口语化中文简短回答，数字用中文数字，不用emoji，答案务必精简。<|im_end|>\n";
 
-    std::vector<llama_token> tokens;
-    if (n_past == 0) {
-        // 第一轮对话：冷启动，需要加载 System Prompt
-        if (sys_tokens_.empty()) {
-            // 记录 System Prompt 的 token（含 BOS），后续驱逐时钉在头部
-            sys_tokens_ = tokenize(sys_prompt, true, true);
+    const bool cold_start = n_past == 0;
+    auto build_tokens = [&](bool include_system) {
+        std::vector<llama_token> result;
+        if (include_system) {
+            if (sys_tokens_.empty()) {
+                // 记录 System Prompt 的 token（含 BOS），后续驱逐时钉在头部
+                sys_tokens_ = tokenize(sys_prompt, true, true);
+            }
+            result = sys_tokens_;
         }
-        tokens = sys_tokens_;
+
+        // EOG 只用于停止采样，不会在生成循环中 decode。热运行追加新轮次前，
+        // 先补齐上一轮 assistant 的结束序列，保持增量 KV 中的 ChatML 边界完整。
+        const std::string assistant_end = include_system ? "" : "<|im_end|>\n";
         std::vector<llama_token> user_tokens = tokenize(
-            "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n" + no_think_block_,
+            assistant_end + "<|im_start|>user\n" + prompt +
+                "<|im_end|>\n<|im_start|>assistant\n" + no_think_block_,
             false, true);
-        tokens.insert(tokens.end(), user_tokens.begin(), user_tokens.end());
-    } else {
-        // 后续对话：热运行中，只需追加新的 User Prompt
-        tokens = tokenize(
-            "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n" + no_think_block_,
-            false, true);
-    }
+        result.insert(result.end(), user_tokens.begin(), user_tokens.end());
+        return result;
+    };
+
+    std::vector<llama_token> tokens = build_tokens(cold_start);
 
     // KV Cache 滑动窗口回收（在 decode 之前检查）
     sliding_window_evict(static_cast<int>(tokens.size()));
+
+    // 热运行中的极端驱逐可能清空全部 KV；此时按冷启动重新补齐 System Prompt，
+    // 且不能再为已随 KV 清空的上一轮添加 assistant 结束序列。
+    if (!cold_start && n_past == 0) {
+        tokens = build_tokens(true);
+    }
 
     llama_batch batch = llama_batch_init(512, 0, 1);
 

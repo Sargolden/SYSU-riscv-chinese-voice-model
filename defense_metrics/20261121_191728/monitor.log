@@ -1,0 +1,17 @@
+[monitor] 监测 PID=4431, 间隔 1s, 输出 /root/voice_bot_prj/defense_metrics/20261121_191728
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7835/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7836/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7837/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7838/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7831/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7832/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7833/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/7834/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/8571/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/9510/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/9511/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/9512/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/9513/stat: 没有那个文件或目录
+/root/voice_bot_prj/monitor_res.sh: 行 129: /proc/4431/task/9948/stat: 没有那个文件或目录
+
+[monitor] 已停止, 共 102 个采样点, 数据: /root/voice_bot_prj/defense_metrics/20261121_191728/res_20261121_201356.csv

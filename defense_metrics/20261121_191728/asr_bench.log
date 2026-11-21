@@ -1,0 +1,6 @@
+[asr_bench] load 13.2953s | provider=cpu threads=4
+[asr_bench] 音频: /root/voice_bot_prj/voice_bot/../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/test_wavs/zh.wav | 时长 5.592s | 16000Hz
+[asr_bench] 第1轮 | 识别 1210ms | 音频 5.592s | RTF=0.216486 | 文本=开放时间早上9点至下午5点。
+[asr_bench] 第2轮 | 识别 1156ms | 音频 5.592s | RTF=0.206839 | 文本=开放时间早上9点至下午5点。
+[asr_bench] 第3轮 | 识别 1153ms | 音频 5.592s | RTF=0.206344 | 文本=开放时间早上9点至下午5点。
+[asr_bench] 汇总 | n=3 | RTF均值=0.20989 最小=0.206344 最大=0.216486

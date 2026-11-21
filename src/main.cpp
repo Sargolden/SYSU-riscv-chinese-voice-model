@@ -360,6 +360,32 @@ int main(int argc, char* argv[]) {
                         was_detected = false;
                     }
 
+                    // 逃逸舱 watchdog：sherpa-onnx 在内部缓冲超过 max_speech 后会把
+                    // 判定阈值静默提到 0.90（voice-activity-detector.cc），持续环境
+                    // 噪音下语音段可能永不闭合、缓冲永不排空，表现为"贴麦也不触发"。
+                    // isDetected 连续超过 max_speech+5s 视为卡死，reset 恢复阈值
+                    // 与模型状态。正常语音会在 max_speech 处被强制收尾，不会误伤
+                    static bool vad_stuck_timing = false;
+                    static auto vad_detect_since = std::chrono::steady_clock::now();
+                    if (silero_vad.isDetected()) {
+                        if (!vad_stuck_timing) {
+                            vad_detect_since = std::chrono::steady_clock::now();
+                            vad_stuck_timing = true;
+                        } else if (std::chrono::steady_clock::now() - vad_detect_since >
+                                   std::chrono::milliseconds(
+                                       static_cast<int>((vad_max_speech + 5.0f) * 1000))) {
+                            std::cout << "\n[VAD] 语音段持续超过 "
+                                      << (vad_max_speech + 5.0f)
+                                      << "s 未闭合（疑似噪音触发库内逃逸舱），已复位"
+                                      << std::endl;
+                            silero_vad.reset();
+                            vad_stuck_timing = false;
+                            was_detected = false;
+                        }
+                    } else {
+                        vad_stuck_timing = false;
+                    }
+
                     if (!silero_vad.isEmpty()) {
                         auto seg = silero_vad.front();
                         audio_dev.stopRecording();
@@ -594,6 +620,10 @@ int main(int argc, char* argv[]) {
                         if (!keep_vad) {
                             audio_dev.stopRecording();
                             silero_vad.reset();
+                        } else {
+                            // 保留在途语音，但丢弃已闭合的陈旧段（多为播放期间
+                            // 环境噪音的产物），避免带回 IDLE 被当成幻影问句送 ASR
+                            silero_vad.clear();
                         }
                         far_end_ref.clear();
                         aec.reset();
@@ -625,6 +655,13 @@ int main(int argc, char* argv[]) {
                                 barge_detect_frames = 0;
                             }
                             offset += AEC_FRAME;
+                        }
+
+                        // 已闭合的语音段在 PLAYBACK 没有消费者（打断判定只用在途
+                        // 状态），多为环境噪音或库内逃逸舱的收尾产物；逐帧丢弃，
+                        // 防止在段队列中积压后被带回 IDLE 误识别
+                        while (!silero_vad.isEmpty()) {
+                            silero_vad.pop();
                         }
                     }
 

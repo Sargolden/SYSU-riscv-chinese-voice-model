@@ -1,0 +1,11 @@
+metric,value,unit,source
+arch,riscv64,,env_snapshot.txt
+ncores,8,,env_snapshot.txt
+binary_sha256,ac68ae4a8761949c7fe1ffd18ffcc4d9430847b1b19146c7226c44985667eb97,,env_snapshot.txt
+ime_vmadot_count,160,instructions,ime_check.txt
+ime_verdict,"PASS — IME (xsmtvdotii) 矩阵指令已编入 ggml-cpu 后端",,ime_check.txt
+llama_bench,"f16+noFA(近似优化前): pp512@4t=23.00 tg128@4t=3.98 pp512@8t=20.61 tg128@8t=0.95 ；q8K+noFA(仅K量化): pp512@4t=20.95 tg128@4t=4.03 pp512@8t=19.38 tg128@8t=0.95 ；q8KV+FA(最终配置): pp512@4t=20.19 tg128@4t=4.21 pp512@8t=18.88 tg128@8t=1.05 ",tok/s,bench_baseline.csv
+tts_rtf,"n=9, RTF均值 0.374, 最小 0.257, 最大 0.616",ratio,tts_rtf.csv
+asr_rtf,"n=3, RTF均值 0.210, 最小 0.206, 最大 0.216",ratio,asr_rtf.csv
+dialog_timing,"n=9, ASR 0.62s/RTF 0.335, ASR→AI 0.01s, TTFT 1.92s, 生成 6.53s, 生成速度 7.1 字/s",s,dialog_timing.csv
+first_response_manual,"n=6, 均值 3.72s, 最小 3.00s, 最大 5.10s, 标准差 0.69s",s,first_response_manual.csv

@@ -234,6 +234,11 @@ target_link_libraries(vad_probe PRIVATE sherpa-onnx-c-api)
 add_executable(tts_bench EXCLUDE_FROM_ALL tools/tts_bench.cpp)
 target_link_libraries(tts_bench PRIVATE sherpa-onnx-c-api)
 
+# ASR RTF 基准（诊断工具，不参与默认构建）：asr_bench <model_dir> [threads] [provider] [rounds] [wav]
+# 配置与 src/ASR.cpp 一致，固定 wav 反复解码计时（输入可复现，区别于 dialog 顺带计时）
+add_executable(asr_bench EXCLUDE_FROM_ALL tools/asr_bench.cpp)
+target_link_libraries(asr_bench PRIVATE sherpa-onnx-c-api)
+
 # ==========================================================================
 # 9. 编译定义 (根据架构)
 # ==========================================================================

@@ -1,0 +1,57 @@
+== 采集时间: 2026-10-18 20:46:17 +0800
+== 主机: milkv-jupiter | arch: riscv64 | kernel: 6.6.63 | ncores: 8
+== git: n/a
+
+-- voice_bot 二进制 --
+path: /root/voice_bot_prj/voice_bot/voice_bot
+sha256: c41ede420908a158851bee3823b03bfff1ebf81b0b19b0d83dacb0d318f23995
+-rwxrwxr-x 1 1000 1000 714120  9月29日 20:38 /root/voice_bot_prj/voice_bot/voice_bot
+
+-- CPU --
+hart		: 0
+hart		: 1
+hart		: 2
+hart		: 3
+hart		: 4
+hart		: 5
+hart		: 6
+hart		: 7
+isa		: rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt
+mmu		: sv39
+processor	: 0
+processor	: 1
+processor	: 2
+processor	: 3
+processor	: 4
+processor	: 5
+processor	: 6
+processor	: 7
+uarch		: spacemit,x60
+ISA 核对: 含 RVV (vector) ✅
+ISA 核对: 未见 xsmtvdotii（cpuinfo 可能不暴露自定义扩展，以 objdump 为准）
+
+-- 频率/调频 --
+cpu0: governor=performance cur=1600000kHz max=1600000kHz
+cpu1: governor=performance cur=1600000kHz max=1600000kHz
+cpu2: governor=performance cur=1600000kHz max=1600000kHz
+cpu3: governor=performance cur=1600000kHz max=1600000kHz
+cpu4: governor=performance cur=1600000kHz max=1600000kHz
+cpu5: governor=performance cur=1600000kHz max=1600000kHz
+cpu6: governor=performance cur=1600000kHz max=1600000kHz
+cpu7: governor=performance cur=1600000kHz max=1600000kHz
+
+-- 内存 --
+MemTotal:       16268244 kB
+MemAvailable:   15395092 kB
+
+-- 温度 --
+top_thermal: 23C
+gpu_thermal: 23C
+cluster0_thermal: 23C
+cluster1_thermal: 23C
+
+-- 配置快照: /root/voice_bot_prj/voice_bot/config/default.ini --
+-- 模型文件（相对 voice_bot 目录解析）--
+llm: ../models/Qwen3-1.7B-Q4_0.gguf (1008M)
+asr: ../models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/ (230M)
+tts: ../models/vits-icefall-zh-aishell3/ (204M)

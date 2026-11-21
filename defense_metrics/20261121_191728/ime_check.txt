@@ -1,0 +1,28 @@
+== IME 生效验证（2026-11-21 19:17:29）==
+
+-- 动态链接（NEEDED / RPATH / RUNPATH）--
+ 0x0000000000000001 (NEEDED)             共享库：[libllama.so.0]
+ 0x0000000000000001 (NEEDED)             共享库：[libsherpa-onnx-c-api.so]
+ 0x0000000000000001 (NEEDED)             共享库：[libggml.so.0]
+ 0x0000000000000001 (NEEDED)             共享库：[libggml-cpu.so.0]
+ 0x0000000000000001 (NEEDED)             共享库：[libggml-base.so.0]
+ 0x0000000000000001 (NEEDED)             共享库：[libspacemit_ep.so.2]
+ 0x0000000000000001 (NEEDED)             共享库：[libonnxruntime.so.1]
+ 0x0000000000000001 (NEEDED)             共享库：[libm.so.6]
+ 0x0000000000000001 (NEEDED)             共享库：[libatomic.so.1]
+ 0x0000000000000001 (NEEDED)             共享库：[libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             共享库：[libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             共享库：[libc.so.6]
+ 0x000000000000000f (RPATH)              Library rpath: [$ORIGIN/lib:/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/bin:/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/_deps/onnxruntime-src/lib:/home/sargolden/SYSU-riscv-chinese-voice-model/build_riscv/lib:$ORIGIN]
+
+-- 关键库解析（ldd）--
+	libggml.so.0 => /root/voice_bot_prj/voice_bot/lib/libggml.so.0 (0x0000003f85c59000)
+	libggml-cpu.so.0 => /root/voice_bot_prj/voice_bot/lib/libggml-cpu.so.0 (0x0000003f854d0000)
+	libggml-base.so.0 => /root/voice_bot_prj/voice_bot/lib/libggml-base.so.0 (0x0000003f8597a000)
+	libspacemit_ep.so.2 => /root/voice_bot_prj/voice_bot/lib/libspacemit_ep.so.2 (0x0000003f85000000)
+	libonnxruntime.so.1 => /root/voice_bot_prj/voice_bot/lib/libonnxruntime.so.1 (0x0000003f83e00000)
+
+-- IME 指令检查 --
+libggml-cpu: /root/voice_bot_prj/voice_bot/lib/libggml-cpu.so.0
+vmadot 指令命中数: 160
+VERDICT: PASS — IME (xsmtvdotii) 矩阵指令已编入 ggml-cpu 后端

@@ -142,6 +142,49 @@ SPACEMIT_EP_DISABLE_FLOAT16_EPILOGUE=1  # 禁止近似后处理
 
 ---
 
+## 2026-10-18
+
+### VAD 噪音卡死修复 + 采集脚本三处 bug 修复 + asr_bench 新增
+
+**VAD 卡死根因（实锤，库内隐藏机制）**：sherpa-onnx `voice-activity-detector.cc`
+的 AcceptWaveform 在内部缓冲超过 `max_speech`（ini 20s）后，会把判定阈值**静默**
+切换为硬编码 0.90 / min_silence 0.1s（逃逸舱，`new_threshold_=0.90`），缓冲排空才
+恢复。持续环境噪音（实测：室友打游戏）使语音段永不闭合 → 缓冲只涨不消 → 阈值永久
+0.90，表现为"贴麦说话也不触发"。闭合条件随阈值联动恶化（neg_threshold=0.75），
+形成卡死闭环。VAD 本身**没有**任何"环境噪音校准"机制。
+
+**应用层修复（`src/main.cpp`，不改第三方库）**：
+
+1. PLAYBACK 逐帧丢弃已闭合段——打断判定只用在途状态，闭合段无消费者，
+   积压后会被带回 IDLE 误识别为幻影问句；
+2. `leavePlayback(keep_vad=true)` 时 `silero_vad.clear()`——保留在途语音
+   （vad_carry 设计意图）但丢弃陈旧闭合段；
+3. IDLE watchdog：`isDetected()` 连续超过 `max_speech+5s` 判定逃逸舱卡死，
+   主动 `reset()` 恢复阈值与模型 RNN 状态并打印日志。正常语音在 max_speech
+   处已被强制收尾，不误伤。
+
+**采集脚本 bug（20261018_204617 复测暴露，均已修复验证）**：
+
+- bench `--ab` 中间档 `q8KV+noFA` 非法：llama.cpp 中 V cache 量化强制要求
+  flash_attn（llama-context.cpp:2895 报错），阶梯改为
+  `f16+noFA → q8K+noFA(仅K量化) → q8KV+FA`；
+- report 的 bench 行全是 0.00：llama-bench CSV 所有字段带引号，awk 解析前
+  未剥引号导致数值字段全部归零；
+- dialog TTFT≈0：llama.cpp `LLAMA_LOG_DEBUG("set_abort_callback: call")`
+  在 "[AI]: " 后独占一个写块被误认为首 token，现按噪声块偏移跳过；
+  用旧数据验证恢复出 TTFT≈2.1s（首轮 2.95s 含 system prompt prefill，
+  后续轮 1.6-1.7s，KV 跨轮复用的直接证据）。
+
+**bench 复测新发现**：tg128@8t ≈ 1.0 tok/s vs @4t 4.2 tok/s——8 线程 decode
+比 4 线程慢 4 倍（疑似跨簇同步开销），从反面佐证运行时 decode=4 线程的决策；
+KV 量化+FA 在 128 token 短上下文差异甚微（KV 访存占比小），展示该优化价值
+需长上下文档位（llama-bench `-d`）。
+
+**asr_bench 新增**：`tools/asr_bench.cpp`（EXCLUDE_FROM_ALL，照 tts_bench
+模式），固定 test_wavs/zh.wav 解码 3 轮测 ASR RTF（输入可复现，附识别文本
+核对）；采集脚本新增 `asr` 阶段（`--asr-bin`/`--wav`），report/summary 已收编。
+板上实测 RTF 均值 0.212-0.215，识别文本正确。
+
 ## 2026-09-29
 
 ### 答辩收尾：新增 `scripts/collect_defense_metrics.sh` 外部测量采集脚本
